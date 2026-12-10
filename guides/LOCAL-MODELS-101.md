@@ -183,8 +183,8 @@ vllm serve <hf-org>/<model> \
 - Tool calling needs the right parser flags for your model
   (`--enable-auto-tool-choice --tool-call-parser <name>`) **[VERIFY name per model in vLLM docs]**.
 - Hardware support differs by format (vLLM quantization table): FP8 W8A8 wants Ada/Hopper-class or
-  newer; AWQ runs on Turing and newer; GPTQ on Volta and newer; GGUF in vLLM is
-  experimental and limited, prefer llama.cpp for GGUF.
+  newer; AWQ runs on Turing and newer; GPTQ on Volta and newer; GGUF is listed in vLLM with narrower hardware support (our recollection: experimental) [VERIFY];
+  prefer llama.cpp for GGUF.
 - vLLM preallocates memory (`--gpu-memory-utilization`), so `nvidia-smi` shows a near-full card
   regardless of load. It is not a leak.
 
