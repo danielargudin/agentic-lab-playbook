@@ -129,3 +129,5 @@ Public since 2026-12-10 under the MIT licence. Issues and ideas welcome.
 ## Licence
 
 MIT (see `LICENSE`). Use it, fork it, adapt it; examples are ours, so verify before you adopt. Cite it with `CITATION.cff`. Changes: `CHANGELOG.md`.
+
+Not affiliated with or endorsed by Alibaba/Qwen, Ollama, Hugging Face, Anthropic or any other project named here; names are used to describe tools and models.
