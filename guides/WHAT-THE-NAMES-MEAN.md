@@ -28,13 +28,16 @@ for each word*. Big library, short reading list per question.
 add up to about 49 GB (45.6 GiB) on disk (measured from the shard sizes on 2026-12-11). The whole
 download folder is about 51.6 GB (48.1 GiB), because it also holds a small vision-projector file (about 0.6 GB) and a
 multi-token-prediction file (about 2 GB). Simple arithmetic (35e9 parameters x 8.5 bits / 8)
-predicts about 37 GB; real files come out larger because some tensors are kept at higher
-precision, so **trust the file size on the download page, not the formula** **[ESTIMATE]**.
+predicts about 37 GB. The gap has a reason in our own records: llama.cpp counts about 55.5 billion
+parameters in this file, because the file also holds a roughly 20B-entry n-gram lookup table, which the
+publisher stores at 4-bit class (IQ4_NL) rather than Q8_0. Rough arithmetic: 35e9 x 8.5 / 8 is about 37 GB,
+plus 20e9 x 4.5 / 8 is about 11 GB, so about 48 GB, close to the 49 GB measured **[ESTIMATE]**. We have not
+confirmed it with a tensor-type dump of the file, so **trust the file size on the download page, not the formula**.
 Running adds memory on top of the weights: the KV cache and working buffers. With the
 server we run (llama.cpp build 12977, Q8_0 weights, q8_0 KV cache, 4 parallel slots, a 1,048,576-token
 context pool) the process holds about 62 GiB (63,444 MiB) of one GPU's memory, per `nvidia-smi` on 2026-12-11.
 The model card says "35B MoE (3B active)", while llama.cpp reports about 55.5 billion parameters in the file,
-because it also counts a roughly 20B-entry lookup table that is lazy-loaded from disk rather than held in GPU memory. A Q4_K_M file of the same model would be
+because it also counts the roughly 20B-entry lookup table described above, which is lazy-loaded from disk rather than held in GPU memory. A Q4_K_M file of the same model would be
 roughly half the Q8_0 size **[ESTIMATE]**.
 
 Why run it anyway? Because of the `A3B`: only about 3B parameters are read per token, so

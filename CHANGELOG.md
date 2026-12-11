@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.4 - 2026-12-11
+- README: leads with what is distinctive (agent-factory rules, ADRs, lane lock, never-twice ledger, gates, receipts); beginner local-model guides moved below; removed duplicated sections; replaced "eight months" with the provenance window (about six weeks of receipts); corrected counts (9 features, 3 tools, 99 tests).
+- Added `AGENTS.md`, `llms.txt` and `CLAIMS-AND-EVIDENCE.md` (claim, evidence, status).
+- Added a short AI-assistance paragraph to Provenance.
+- Linked the companion measurements repository (genesis-recipes).
+- Names guide: explained the Q8_0 size gap (n-gram table at 4-bit class) as an ESTIMATE; Local Models 101 section 11 gained a metadata block and fixed the `--parallel` wording (4 slots configured).
+- ADR 0008: resolved the hardware `[VERIFY]` hedge. Guides: removed prompt-provenance wording.
+- CI: runs `python -m unittest discover -s tests` (99 tests; pytest collected only 26 and skipped the feature tests); workflow keeps `permissions: contents: read`.
+- Added `.gitignore`; `CITATION.cff` version synced to 0.2.4.
+
 ## 0.2.3 - 2026-12-11
 - Names guide and Local Models 101: re-measured the served Qwen4-35B-A3B Q8_0 setup (49 GB weights across 3 shards, about 62 GiB GPU memory, 4 slots, 1,048,576-token pool, llama.cpp build 12977); noted the roughly 20B lookup table behind llama.cpp's 55.5B parameter count.
 - ADR 0008: the 90.8 GB reading was the whole card, not the model alone.
