@@ -1,0 +1,11 @@
+name: Bug or wrong claim
+description: A script fails, a command drifted, or a claim is wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What is wrong, description: "File, line, command, and your OS / tool version"}
+    validations: {required: true}
+  - type: textarea
+    id: source
+    attributes: {label: Source or evidence}

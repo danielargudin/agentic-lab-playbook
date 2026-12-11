@@ -1,0 +1,8 @@
+name: Idea or recipe
+description: Suggest a recipe, skill, ADR or tool
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: What would you add, description: "Say who it helps and how you would verify it"}
+    validations: {required: true}

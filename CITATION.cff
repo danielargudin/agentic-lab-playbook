@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this playbook, please cite it."
+title: "Agentic Lab Playbook"
+type: software
+authors:
+  - family-names: Argudin
+    given-names: Danny
+repository-code: "https://github.com/danielargudin/agentic-lab-playbook"
+license: MIT
+version: 0.2.0
+date-released: 2026-12-11
+keywords: [agents, llm, local-llm, quantization, adr, claude-code, skills]
