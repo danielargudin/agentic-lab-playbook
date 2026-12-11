@@ -1,0 +1,55 @@
+# Claims and evidence
+
+Each headline claim in this repository, the exact evidence behind it, and its status. Written 2026-12-11 against `main` at commit 61dd8e1 plus this change set.
+
+Status labels: **VERIFIED** (you can re-run it from this repo), **REPORTED** (transcribed from our records; the source is not in this repo), **MEASURED-EXTERNAL** (raw file with a hash in the companion repository https://github.com/BeeatriceAI/genesis-recipes), **ESTIMATE**, **UNVERIFIED** (we cannot show it from public material), **UNKNOWN** (not measured).
+
+## A. What you can re-run
+
+| # | Claim | Evidence | Status |
+|---|---|---|---|
+| A1 | The 3 tools and 9 reference features have unit tests, and all pass. | `python -m unittest discover -s tests` prints `Ran 99 tests ... OK`. Run 2026-12-11, Python 3.14.4. Split: tools 26 (`tests/`), features 73 (`features/*/test_*.py`). | VERIFIED |
+| A2 | `python -m pytest -q tests` collects only 26 tests, not 99. | `pytest --collect-only -q tests` on 2026-12-11. The feature tests load through a `unittest` shim, so CI now uses `unittest` (see `CHANGELOG.md` 0.2.4). | VERIFIED |
+| A3 | The repo holds 10 ADRs, 12 skills, 9 features, 3 tools. | `ls docs/adr skills features tools` | VERIFIED |
+| A4 | The VRAM calculator follows `weights = params x bits / 8` plus KV cache `2 x layers x kv_heads x head_dim x bytes x context`, times a 1.15 overhead factor. | `tools/vram_calc.py` source; `tests/test_vram_calc.py`. The 1.15 factor is a rule of thumb, not a measurement (stated in the source). | VERIFIED (arithmetic only; not a memory measurement) |
+| A5 | The never-twice ledger blocks a duplicate irreversible action and blocks a blind retry after an unknown outcome. | `features/never_twice/never_twice.py`, 11 tests in `test_never_twice.py`; design in ADR 0007. | VERIFIED for the reference code. The incidents that motivated it: REPORTED (B1). |
+| A6 | The lane lock makes acquisition atomic with an `O_EXCL` guard file and detects stale locks. | `features/lane_lock/lane_lock.py` lines about `_guarded`; 9 tests. No multi-process race test exists. A file mutex on one machine is the stated scope. | VERIFIED (single-process tests); concurrency under load UNKNOWN |
+| A7 | An empty preflight gate or a raising check returns HOLD. | `features/preflight_gate/`, 10 tests. | VERIFIED |
+| A8 | A missing measurement prints UNKNOWN, never 0. | `features/unknown_not_zero/`, 9 tests; ADR 0009. | VERIFIED |
+| A9 | A written lesson can be turned into an executable lint and uncovered lessons are listed. | `features/lessons_to_gate/`, 7 tests. | VERIFIED |
+
+## B. Incident-backed claims (sources private)
+
+| # | Claim | Where stated | Status |
+|---|---|---|---|
+| B1 | The ADRs record real incidents with dates (for example ADR 0002 band-tee art printed too high on 2026-11-23 and 2026-12-07; ADR 0007 duplicate comments after a retry). | `docs/adr/0002`, `0007`, `0009` | REPORTED. Lesson files and release logs are in a private repository. Not reproducible from public material. |
+| B2 | Before 2026-12-04, 272 of 273 agents used one resident model; about 10,000 requests; average about 122k prompt tokens. | ADR 0008, Context | REPORTED. Source counters not published. |
+| B3 | Median 20.9 s and p95 168 s for a first benchmark, with the disk share UNKNOWN. | ADR 0008, Context | REPORTED. Sample size not recorded here. |
+| B4 | The rules "held" for us. | README Honest limits | UNVERIFIED. One studio, weeks, no controlled comparison, no before/after measurement. |
+
+## C. Serving and measurement claims
+
+| # | Claim | Evidence | Status |
+|---|---|---|---|
+| C1 | Cold-start disk effect: first request of about 101,747 prompt tokens took about 990 s on a hard disk with a fresh server; a fresh server with page cache evicted took 43 s for 225,044 tokens on NVMe; a warm server on the hard disk took 94 s for 249,173 tokens. | genesis-recipes `recipes/028-qwen4-35b-a3b-llamacpp/RECIPE.md` section 3 (one sample each, 2026-12-04). The prompts are not identical and no matched A/B was run, so we give no speed-up ratio. | REPORTED. Hashes in that recipe are of private originals. |
+| C2 | The served setup: llama.cpp build b12977, Q8_0 weights in 3 shards (about 49 GB), q8_0 KV cache, 4 slots sharing a 1,048,576-token pool, MTP draft depth 3; the process held about 62 GiB of one GPU per `nvidia-smi` on 2026-12-11. | `guides/LOCAL-MODELS-101.md` section 11 (metadata block); command, commit and file hashes in genesis-recipes `recipes/028-qwen4-35b-a3b-llamacpp/CONFIG.md`. | REPORTED. We cannot show the `nvidia-smi` output here. |
+| C3 | Q8_0 weights of Qwen4-35B-A3B are about 49 GB on disk while 35e9 x 8.5 / 8 predicts about 37 GB. | `guides/WHAT-THE-NAMES-MEAN.md`. Reason from our data: llama.cpp counts about 55.5B parameters, including a roughly 20B-entry n-gram table that the publisher stores at 4-bit class (IQ4_NL), per genesis-recipes 028 `CONFIG.md`. Arithmetic: about 35B x 8.5 / 8 + 20B x 4.5 / 8 is about 48 GB. | ESTIMATE. Consistent with the 49 GB shard sizes (measured 2026-12-11). Not confirmed by a tensor-type dump. |
+| C4 | Image-model seconds per image on one card, from 253 jobs. | genesis-recipes `recipes/016-.../raw/image-job-timings-20261106.csv`; its `SHA256SUMS.txt` verifies for the CSV (checked 2026-12-11 with CR characters stripped from the sums file). | MEASURED-EXTERNAL |
+| C5 | Kinetic prompts versus label-only prompts, frame-difference proxy: 1.4 and 2.6 versus 10.1 to 19.3. | genesis-recipes recipe 023, `raw/kinetic-ab-metrics.csv`. One seed per variant; a proxy, not a quality score. | MEASURED-EXTERNAL (small sample) |
+| C6 | Held frames: 33.5 s of a 195 s cut (17.2 percent). | genesis-recipes recipe 024. The fix is stated as not yet run. | MEASURED-EXTERNAL |
+| C7 | A second large-context request overran a 262,144-token shared cache in four episodes. | genesis-recipes recipe 018, `raw/`. One evening, one engine. | MEASURED-EXTERNAL |
+| C8 | Quality parity with hosted models, "better", "cheaper" or "faster than X". | Not claimed. ADR 0008 says none of our files support it. | UNKNOWN |
+| C9 | Throughput with more than one concurrent request on the Qwen4 setup; Q8_0 versus FP8/BF16 quality deltas; tool-call pass-through beyond light testing. | `guides/LOCAL-MODELS-101.md` section 11, "Known open items". | UNKNOWN |
+
+## D. Provenance and housekeeping
+
+| # | Claim | Evidence | Status |
+|---|---|---|---|
+| D1 | The text and code were written with AI assistance and approved by the owner. | README Provenance. Commit trailers name the AI co-author where present. | REPORTED (our statement) |
+| D2 | Commands in the guides were "checked against upstream docs on 2026-12-10/11". | Point-in-time. Flags change; each guide carries `[VERIFY]` where we could not confirm. | REPORTED |
+| D3 | `assets/hero.png` is the hero image. | Generation tool and licence not recorded in this repo. | UNVERIFIED (provenance UNKNOWN) |
+| D4 | Third-party facts in `guides/ENTERPRISE-OPEN-WEIGHTS.md` (a named vendor model). | Read from two web pages in December 2026; the guide labels them "not verified". Re-read before relying on them. | UNVERIFIED |
+
+## How to add a claim
+
+Add a row with the exact file, command or receipt, the date you ran it, and one of the labels above. If you cannot name a file or command, the row is UNVERIFIED.

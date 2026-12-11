@@ -1,0 +1,30 @@
+# Agentic Lab Playbook
+
+> Rules, architecture decision records, skills and small tested reference code from a solo, agent-run studio. Evidence base is roughly Nov-Dec 2026, one studio, no controlled comparisons. MIT licence, Python standard library only. Claims and their evidence status are listed in CLAIMS-AND-EVIDENCE.md.
+
+## Start here
+- [AGENTS.md](AGENTS.md): what this repo is, structure, how to evaluate it in five checks
+- [CLAIMS-AND-EVIDENCE.md](CLAIMS-AND-EVIDENCE.md): headline claims mapped to files, commands and status (verified, reported, unverified)
+- [GLOSSARY.md](GLOSSARY.md): vocabulary used everywhere else
+
+## Rules and decisions
+- [AGENT_STANDARDS.md](AGENT_STANDARDS.md): numbered rules for agent behaviour
+- [docs/adr/0002-lessons-become-gates-not-notes.md](docs/adr/0002-lessons-become-gates-not-notes.md): incidents become executable checks
+- [docs/adr/0004-one-chrome-lane-lock-and-single-writer.md](docs/adr/0004-one-chrome-lane-lock-and-single-writer.md): lane lock, single writer
+- [docs/adr/0007-never-twice-posting-ledger-and-identity-read-back.md](docs/adr/0007-never-twice-posting-ledger-and-identity-read-back.md): intent ledger, unknown outcomes block retries
+- [docs/adr/0008-local-first-models-where-it-pays.md](docs/adr/0008-local-first-models-where-it-pays.md): local serving, measured cold-start disk effect
+- [docs/adr/0009-unknown-is-not-zero-reporting.md](docs/adr/0009-unknown-is-not-zero-reporting.md): UNKNOWN is not zero
+
+## Reference code (tested, stdlib only)
+- [features/README.md](features/README.md): never_twice, decisions_ledger, lane_lock, preflight_gate, handoff_bundle, unknown_not_zero, gpu_hum, standup_digest, lessons_to_gate
+- [tools/verify_handoff.py](tools/verify_handoff.py), [tools/vram_calc.py](tools/vram_calc.py), [tools/token_estimate.py](tools/token_estimate.py)
+
+## Local-model guides
+- [guides/LOCAL-MODELS-101.md](guides/LOCAL-MODELS-101.md): section 11 records the setup we run, with a metadata block
+- [guides/WHAT-THE-NAMES-MEAN.md](guides/WHAT-THE-NAMES-MEAN.md): reading model names; size arithmetic for Qwen4-35B-A3B Q8_0
+- [guides/RECIPES.md](guides/RECIPES.md): beginner recipes
+
+## Optional
+- [CHANGELOG.md](CHANGELOG.md)
+- [skills/](skills/red-seat/SKILL.md): 12 SKILL.md files
+- Companion measurements with raw files and SHA256SUMS: https://github.com/BeeatriceAI/genesis-recipes

@@ -380,29 +380,49 @@ engine version and the exact model revision hash with every result.
 
 ## 11. What we run (facts read from our own notes, 2026-12-10)
 
-We publish no tokens/second or benchmark numbers here; the notes carry quality scores from our own task
-suite that we have not independently reproduced, so we do not repeat them.
+We publish no tokens/second or benchmark numbers in this guide; the notes carry quality scores from our own task
+suite that we have not independently reproduced, so we do not repeat them. Measured and reported numbers with
+their labels are in the companion repository, https://github.com/BeeatriceAI/genesis-recipes (see `CLAIMS-AND-EVIDENCE.md`).
 
 - **Box:** one Linux machine with two NVIDIA RTX PRO 6000 Blackwell Max-Q cards, 96 GB each (recorded in
   our hardware prep notes), 256 GB RAM. NVIDIA driver 580.196.07 (CUDA 13.0) as of this week; a newer driver
   branch for vLLM 0.35 is planned and untested (our vLLM 0.35 canary failed with a PTX/toolchain error on 580).
-- **Main driver:** Qwen4 (35B-A3B MoE, per our cutover package) served **today by llama.cpp** from a GGUF at
+- **Main driver:** Qwen4 (35B-A3B MoE, per our own cutover notes) served **today by llama.cpp** from a GGUF at
   Q8_0 with a 4-bit n-gram table, flash attention, q8_0 KV cache, an MTP draft model for speculative decoding,
   and a 1,048,576-token context pool shared by 4 parallel slots (`-c 1048576 --parallel 4 --kv-unified`), on one
   GPU (GPU 0, about 62 GiB held by that process per `nvidia-smi` on 2026-12-11; llama.cpp build 12977;
   model card licence: Apache-2.0; MTP draft depth 3; a vision projector is loaded too).
   The previous driver, Qwen 3.8, ran under vLLM and remains installed as the rollback. An FP8 + vLLM
   deployment of Qwen4 was the "original target" in our notes, waiting on a driver upgrade; we found no record
-  of it running, and no record of tensor parallel 2 for Qwen4. **Correction to the brief we were given:
-  "Qwen4 on vLLM, FP8, TP2" is not what our notes say is running.** Check live state before repeating it.
+  of it running, and no record of tensor parallel 2 for Qwen4. **Correction to an earlier summary we
+  received: "Qwen4 on vLLM, FP8, TP2" is not what our notes say is running.** Check live state before repeating it.
 - **Second GPU:** shared lane for local image and video generation under an exclusive lease, plus small
   helper models; it cannot also host a large LLM at the same time.
 - **Images:** Qwen-Image-2512 (local image generation).
 - **Video/image:** MiniMax H3, under a licence we treat as **local use only; derived weights are never
   published**.
-- **Known open items from our own notes:** concurrency of the llama.cpp server is `--parallel 1` and unmeasured
-  at higher values; quality deltas of Q8_0 vs FP8/BF16 are unmeasured; tool-call pass-through is only
+- **Known open items from our own notes:** throughput of the llama.cpp server with more than one request in
+  flight is unmeasured (it is configured with 4 slots); quality deltas of Q8_0 vs FP8/BF16 are unmeasured; tool-call pass-through is only
   lightly tested. We list them because they are exactly the questions in sections 9 and 10.
+
+Metadata block for the serving setup above (status: REPORTED; see `CLAIMS-AND-EVIDENCE.md` C2; command, commit
+and file hashes are in the companion repository's recipe 028):
+
+```yaml
+recipe: qwen4-35b-a3b-q8_0-llamacpp
+status: REPORTED          # numbers read from our notes and one nvidia-smi reading; no raw log in this repo
+date: 2026-12-11
+hardware: 2x NVIDIA RTX PRO 6000 Blackwell Max-Q 96 GB, 256 GB RAM; this model on one card
+driver: 580.196.07 (CUDA 13.0)
+engine: llama.cpp build 12977
+model: Qwen4-35B-A3B, GGUF Q8_0, 3 shards, about 49 GB on disk (n-gram table at 4-bit class)
+kv_cache: q8_0
+context: 1048576 tokens, one unified pool shared by 4 slots
+speculative: MTP draft model, depth 3
+vram: about 62 GiB held by the server process (63,444 MiB, nvidia-smi, GPU 0)
+throughput: UNKNOWN       # no tokens/s published here; see genesis-recipes 028 RESULTS.md
+command: https://github.com/BeeatriceAI/genesis-recipes/blob/main/recipes/028-qwen4-35b-a3b-llamacpp/CONFIG.md
+```
 
 ## 12. Order of operations (checklist)
 

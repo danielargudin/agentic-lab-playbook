@@ -5,7 +5,7 @@ once the model file is downloaded. Good for privacy, flights, and curiosity.
 
 Commands were checked against upstream docs on 2026-12-11. Flags change between
 releases: run `<tool> --help`. Items marked **[VERIFY]** we could not confirm.
-No speed claims: measure your own machine.
+No speed claims: measure your own machine. The sizes in the table below are calculator estimates, not measurements. A measured setup with a metadata block is in [`LOCAL-MODELS-101.md`](LOCAL-MODELS-101.md) section 11.
 New to the jargon? Read [`WHAT-THE-NAMES-MEAN.md`](WHAT-THE-NAMES-MEAN.md) first (5 minutes).
 
 ## 0. Which model fits my machine?

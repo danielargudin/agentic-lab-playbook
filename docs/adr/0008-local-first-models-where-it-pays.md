@@ -4,7 +4,7 @@ Status: Accepted (2026-12-04 routing direction); numbers below are from files on
 
 ## Context
 
-The studio runs a local inference server on two 96 GB workstation GPUs (RTX PRO 6000 class, per the owner's description of the machine `[VERIFY]` against a current device query). From 2026-12-04 the default route moved from an older 27B-class model to Qwen4. What we have on disk:
+The studio runs a local inference server on two 96 GB workstation GPUs (RTX PRO 6000 Blackwell Max-Q class; recorded in our hardware notes and in `guides/LOCAL-MODELS-101.md` section 11). From 2026-12-04 the default route moved from an older 27B-class model to Qwen4. What we have on disk:
 
 - Before that, on 2026-11-17: everything ran on one resident model (272 of 273 agents on it), a smaller second model got 10 of about 10,000 requests, and the average request was about 122k prompt tokens, so prompt size, caching and slots mattered as much as model size.
 - Disk lesson (2026-12-04): the Qwen4 weights sat on a rotational disk with lazy memory-mapping; a cold 100k-token prompt took about 990 s there versus 43 s to first token for 225k on NVMe. How much of the first benchmark's median (20.9 s) and p95 (168 s) was disk is UNKNOWN until the warm NVMe rerun.

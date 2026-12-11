@@ -10,42 +10,59 @@
 
 # Agentic Lab Playbook
 
-**What we learned running AI agents every day for eight months, as rules you can copy, scripts you can run, and a guide to running small models on your own laptop.**
+**Operating rules, decision records and small tested reference code from a studio where many AI agents work on shared files, accounts and queues. Every rule is tied to a dated incident. Where we could not measure something, we say so.**
 
-- **No API key, no GPU, no pip installs.** The tools are pure Python standard library (Python 3 required) and run offline.
-- **Tested.** 9 reference tools and 2 calculators with unit tests.
-- **Honest.** Every number carries a source type or a `[VERIFY]` flag.
+Machine-readable entry points: [`AGENTS.md`](AGENTS.md), [`llms.txt`](llms.txt), [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md).
 
-## Try it in 30 seconds
+## What is distinctive here
+
+| Idea | Where | What it does |
+|---|---|---|
+| Multi-agent factory rules | [`AGENT_STANDARDS.md`](AGENT_STANDARDS.md), [`GLOSSARY.md`](GLOSSARY.md) | One rulebook for agents that share work: facts need a source, a pass on a fixture is not a claim about production, no turn ends on a promise. |
+| Architecture decision records | [`docs/adr/`](docs/adr/) (10) | Each ADR names the incident, the decision and what it cost. |
+| Lane lock and single writer | [`features/lane_lock`](features/lane_lock/), ADR 0004 | A file mutex with stale-lock detection so two agents never drive one browser profile at once. |
+| Never-twice ledger | [`features/never_twice`](features/never_twice/), ADR 0007 | Append-only intent ledger for irreversible actions. A missing response is an unknown outcome and blocks a blind retry until live state is read. |
+| Lessons become gates | [`features/lessons_to_gate`](features/lessons_to_gate/), ADR 0002 | A written lesson only counts once it is an executable check; a report lists lessons that are still prose. |
+| Fail-closed preflight | [`features/preflight_gate`](features/preflight_gate/) | An empty gate or a raising check is HOLD, not PASS. |
+| UNKNOWN is not zero | [`features/unknown_not_zero`](features/unknown_not_zero/), ADR 0009 | A value that was not read prints UNKNOWN, never 0. |
+| Red-seat review | [`skills/red-seat`](skills/red-seat/SKILL.md), ADR 0006 | Named failure classes (false green, done without evidence, stale count, claim past evidence) applied to public output. |
+| Receipts and verified handoffs | ADR 0003, [`tools/verify_handoff.py`](tools/verify_handoff.py) | Hash-checked checkpoint bundles. |
+| Measured bake-offs and serving recipes | [genesis-recipes](https://github.com/BeeatriceAI/genesis-recipes) | Our companion repository: recipes with raw files and SHA256SUMS, each number labelled MEASURED or REPORTED, failures included. |
+
+Start with [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md): every headline claim, the file or command behind it, and what we could not verify.
+
+## Verify in 30 seconds
 
 ```bash
 git clone https://github.com/danielargudin/agentic-lab-playbook.git
 cd agentic-lab-playbook
-python tools/vram_calc.py --params 8 --quant q4_k_m --context 8192   --layers 32 --kv-heads 8 --head-dim 128 --vram 12
-# bits per weight : 4.89 (approximate, q4_k_m)
-# total x 1.15    :  6.86 GB ...  verdict: FITS COMFORTABLY
-python -m unittest discover -s tests   # no install needed (or: pip install pytest && python -m pytest -q tests)
+python -m unittest discover -s tests   # 99 tests: the 3 tools and all 9 features; no install needed
+python tools/vram_calc.py --params 8 --quant q4_k_m --context 8192 --layers 32 --kv-heads 8 --head-dim 128 --vram 12
 ```
 
-## Run a model on your own laptop in about 10 minutes
+The test result says the code does what its tests say. It says nothing about your environment, and nothing about whether the rules in the ADRs are right.
 
-```bash
-# install Ollama from https://ollama.com/download, then:
-ollama run llama3.2:3b
-```
+## What is inside
 
-The 10 minutes assumes a normal home connection: Ollama and the roughly 2 GB model download first, then it runs with no internet. Slow connection, longer wait. Speed and quality depend on your hardware.
-
-Your prompts stay on your machine. Not sure what "Qwen4-35B-A3B" means or what fits your hardware?
-
-| Start here | What you get |
+| Path | What it is |
 |---|---|
-| [`guides/WHAT-THE-NAMES-MEAN.md`](guides/WHAT-THE-NAMES-MEAN.md) | Parameters, "A3B" (mixture of experts), tokens, context, GGUF, quantization names, with analogies. |
-| [`guides/RECIPES.md`](guides/RECIPES.md) | Ollama, LM Studio and llama.cpp recipes, a "which model fits my machine" table, ten fun mini-projects. |
-| [`guides/LOCAL-MODELS-101.md`](guides/LOCAL-MODELS-101.md) | Deeper: quantizing, serving a team, measuring. |
-| [`guides/ENTERPRISE-OPEN-WEIGHTS.md`](guides/ENTERPRISE-OPEN-WEIGHTS.md) | Licence, security and data checklist before using open weights at work. |
-| [`guides/FAQ.md`](guides/FAQ.md) | Short answers. |
-| [`guides/WHAT-PEOPLE-WANT-LOCAL-AI.md`](guides/WHAT-PEOPLE-WANT-LOCAL-AI.md) | The questions people ask about local AI, and where this repo answers each. |
+| `AGENTS.md`, `llms.txt` | Orientation for agents and crawlers. |
+| `CLAIMS-AND-EVIDENCE.md` | Claim -> evidence -> status table. |
+| `GLOSSARY.md` | The vocabulary (gate, red seat, ledger, never-twice, lane, slice ...). |
+| `AGENT_STANDARDS.md` | Coding-standards-style rules for agent behaviour: facts, evidence, deletion, writers, posting, untrusted input. |
+| `docs/adr/` | 10 architecture decision records (Context, Decision, Consequences, Status). |
+| `skills/` | 12 `SKILL.md` files in Claude Code skill format. Copy a folder into `.claude/skills/`. |
+| `features/` | 9 small standard-library reference implementations with unit tests. Index: `features/README.md`. |
+| `tools/` | `vram_calc.py` (memory estimate), `token_estimate.py` (approximate token count), `verify_handoff.py`. |
+| `guides/` | Local-model material, below. |
+
+## How to use it
+
+1. Read `GLOSSARY.md` once. The other files use its terms.
+2. Point your agent at `AGENT_STANDARDS.md` from its main instruction file. Cut rules you cannot enforce.
+3. Read the ADRs for the reasoning; each says what it cost us.
+4. Install the skills you need; each is short and ends with a worked example.
+5. Turn at least one rule into a check the same day (ADR 0002).
 
 ## How the pieces fit
 
@@ -62,69 +79,44 @@ flowchart LR
   R --> I
 ```
 
-The loop: every failure becomes a gate, not a reminder (see ADR 0002).
-
-## What is inside
-
-| Path | What it is |
-|---|---|
-| `GLOSSARY.md` | The vocabulary (gate, red seat, ledger, never-twice, lane, slice ...) readable cold by a human or an agent. |
-| `AGENT_STANDARDS.md` | Coding-standards-style rules for agent behaviour: facts, evidence, deletion, writers, posting, untrusted input. |
-| `docs/adr/` | 10 architecture decision records, each tied to a real incident or ruling. |
-| `skills/` | 12 `SKILL.md` files in Claude Code skill format. Copy a folder into `.claude/skills/`. |
-| `features/` | 9 small tested reference implementations (never-twice ledger, decisions ledger, lane lock, preflight gate, handoff bundle, unknown-not-zero, GPU idle check, standup digest, lesson-to-lint). Index: `features/README.md`. |
-| `guides/` | Local-model guides and recipes (above). |
-| `tools/` | `vram_calc.py` (memory estimate), `token_estimate.py` (approximate token count), `verify_handoff.py`. |
-
 ## Who this is for
 
 - Anyone running more than one agent session against the same files, accounts or queues.
 - Solo builders and small teams who found agents fail in boring, repeatable ways (claiming done without evidence, double posting, stale numbers) and want fixes written as rules and gates.
-- Curious people who want to run a language model locally and understand the vocabulary.
 
-## How to use it
+## Local-model guides (beginner track)
 
-1. Read `GLOSSARY.md` once. The other files use its terms.
-2. Point your agent at `AGENT_STANDARDS.md` from its main instruction file. Cut rules you cannot enforce.
-3. Read the ADRs for the reasoning; each says what it cost us.
-4. Install the skills you need; each is short and ends with a worked example.
-5. Turn at least one rule into a check the same day (ADR 0002).
+These are secondary to the operating material above. The first two are onboarding; the last two hold the measured serving facts.
 
-## Contributing
-
-Starter tasks: [`GOOD-FIRST-ISSUES.md`](GOOD-FIRST-ISSUES.md). Rules: [`CONTRIBUTING.md`](CONTRIBUTING.md). Security: [`SECURITY.md`](SECURITY.md). If it helped, a star helps others find it.
+| Guide | What you get |
+|---|---|
+| [`guides/RECIPES.md`](guides/RECIPES.md) | Run a small model on a laptop (for example `ollama run llama3.2:3b`; the download is about 2 GB, then it runs offline), a "which model fits" table, mini-projects. |
+| [`guides/WHAT-THE-NAMES-MEAN.md`](guides/WHAT-THE-NAMES-MEAN.md) | Parameters, "A3B" (mixture of experts), tokens, context, GGUF, quantization names. |
+| [`guides/LOCAL-MODELS-101.md`](guides/LOCAL-MODELS-101.md) | Quantizing, serving a team, measuring. Section 11 records what we run, with a metadata block. |
+| [`guides/ENTERPRISE-OPEN-WEIGHTS.md`](guides/ENTERPRISE-OPEN-WEIGHTS.md) | Licence, security and data checklist before using open weights at work. |
+| [`guides/FAQ.md`](guides/FAQ.md), [`guides/WHAT-PEOPLE-WANT-LOCAL-AI.md`](guides/WHAT-PEOPLE-WANT-LOCAL-AI.md) | Short answers; questions people ask about local AI. |
 
 ## Provenance (read this before adopting anything)
 
-Distilled from real receipts of a solo agent-run studio: dated lesson entries, decision ledgers, ingest logs and retros from roughly November to December 2026. The examples are ours. Numbers quoted here come from those files and are labelled with their source type; anything we could not trace is marked `[VERIFY]`. This is not a benchmark, not a product and not advice. Verify before you adopt: your accounts, platforms and risk tolerance differ, and some rules here exist because of one specific incident.
+Distilled from receipts of a solo agent-run studio: dated lesson entries, decision ledgers, ingest logs and retros from roughly November to December 2026 (about six weeks of receipts). The examples are ours. Numbers quoted here come from those files; where we could trace a number we label its source type, and anything we could not trace is marked `[VERIFY]`, `UNKNOWN` or "unverified" in `CLAIMS-AND-EVIDENCE.md`. This is not a benchmark, not a product and not advice. Verify before you adopt: your accounts, platforms and risk tolerance differ, and some rules here exist because of one specific incident.
 
-Public since 2026-12-10 under the MIT licence. Issues and ideas welcome.
+**How this was made.** This playbook was drafted by AI agents (Claude Code sessions and local models) from the studio's own logs, then reviewed and approved by the human owner, Danny Argudin, who is accountable for what is published. The incidents are real; the prose and the reference code were written with AI assistance, tested by the included test suite, and checked against upstream docs on the dates shown. Where we could not verify something we say so. `rafikiAOS` is the studio account used for commits.
 
-## Layout
-
-| Path | What it is |
-|---|---|
-| `GLOSSARY.md` | The domain vocabulary (gate, red seat, ledger, never-twice, lane, slice ...) written so a human or an agent can read it cold. |
-| `AGENT_STANDARDS.md` | The equivalent of a coding-standards file, for agent behaviour: facts, evidence, deletion, writers, posting, untrusted input. |
-| `docs/adr/` | Ten architecture decision records (Context, Decision, Consequences, Status), each tied to a real incident or ruling. |
-| `skills/` | Twelve `SKILL.md` files in Claude Code skill format: reusable prompts distilled from what we do. Copy a folder into `.claude/skills/` to use it. |
-| `features/` | Nine small standard-library Python reference implementations with unit tests (never-twice ledger, decisions ledger, lane lock, preflight gate, handoff bundle, unknown-not-zero reporting, GPU idle check, standup digest, lesson-to-lint). Index: `features/README.md`. |
-| `guides/`, `tools/` | Local-model guides and a VRAM calculator (maintained separately; see their own files). |
-
-## How to use it
-
-1. Read `GLOSSARY.md` once. The other files use its terms without re-defining them.
-2. Point your agent at `AGENT_STANDARDS.md` from its main instruction file. Keep the list short; cut rules you cannot enforce.
-3. Read the ADRs for the reasoning. Each one says what it cost us, not only what it bought.
-4. Install the skills you need. Each is 25 to 60 lines and ends with a worked example from our work.
-5. Turn at least one rule into a check (a lint, a test, a gate script) the same day. See ADR 0002: a rule that lives only as prose did not hold for us.
+Public since 2026-12-10 under the MIT licence.
 
 ## Honest limits
 
 - One owner, one machine room. Rules about multi-person approval are absent because we had none.
-- Many of our gates are scripts in a private repository that are not included. The ADRs describe their contract, not their code.
+- Many of our gates are scripts in a private repository that are not included. The ADRs describe their contract; `features/` is the public, generic subset, written fresh for this repo.
 - "It worked for us" means one studio over weeks. We did not run controlled comparisons.
+- Receipts behind the incident numbers are private. The reproducible raw data lives in the companion repository, and only for the recipes that say MEASURED.
+- The reference features are single-machine, file-based and unaudited for adversarial use.
+- Open questions we have not measured: throughput at more than one concurrent request, quality difference between Q8_0 and FP8/BF16, tool-call pass-through beyond light testing.
 - The agents that wrote the original receipts also made the mistakes recorded in them. The retros are the point.
+
+## Contributing
+
+Starter tasks: [`GOOD-FIRST-ISSUES.md`](GOOD-FIRST-ISSUES.md). Rules: [`CONTRIBUTING.md`](CONTRIBUTING.md). Security: [`SECURITY.md`](SECURITY.md). If it helped, a star helps others find it.
 
 ## Licence
 

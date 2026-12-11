@@ -7,6 +7,6 @@ authors:
     given-names: Danny
 repository-code: "https://github.com/danielargudin/agentic-lab-playbook"
 license: MIT
-version: 0.2.0
+version: 0.2.4
 date-released: 2026-12-11
 keywords: [agents, llm, local-llm, quantization, adr, claude-code, skills]
