@@ -14,7 +14,7 @@ It is the "what do we hand an agent so it makes the right call" layer: a shared 
 
 Distilled from real receipts of a solo agent-run studio: dated lesson entries, decision ledgers, ingest logs and retros from roughly November to December 2026. The examples are ours. Numbers quoted here come from those files and are labelled with their source type; anything we could not trace is marked `[VERIFY]`. This is not a benchmark, not a product and not advice. Verify before you adopt: your accounts, platforms and risk tolerance differ, and some rules here exist because of one specific incident.
 
-Nothing in this repo was published to a remote when it was created. It is a local git repository.
+Public since 2026-12-10 under the MIT licence. Issues and ideas welcome.
 
 ## Layout
 
