@@ -388,7 +388,9 @@ suite that we have not independently reproduced, so we do not repeat them.
   branch for vLLM 0.35 is planned and untested (our vLLM 0.35 canary failed with a PTX/toolchain error on 580).
 - **Main driver:** Qwen4 (35B-A3B MoE, per our cutover package) served **today by llama.cpp** from a GGUF at
   Q8_0 with a 4-bit n-gram table, flash attention, q8_0 KV cache, an MTP draft model for speculative decoding,
-  and a very long context window, on one GPU (GPU 0, about 63 GB resident per our notes).
+  and a 1,048,576-token context pool shared by 4 parallel slots (`-c 1048576 --parallel 4 --kv-unified`), on one
+  GPU (GPU 0, about 62 GiB held by that process per `nvidia-smi` on 2026-12-11; llama.cpp build 12977;
+  model card licence: Apache-2.0; MTP draft depth 3; a vision projector is loaded too).
   The previous driver, Qwen 3.8, ran under vLLM and remains installed as the rollback. An FP8 + vLLM
   deployment of Qwen4 was the "original target" in our notes, waiting on a driver upgrade; we found no record
   of it running, and no record of tensor parallel 2 for Qwen4. **Correction to the brief we were given:

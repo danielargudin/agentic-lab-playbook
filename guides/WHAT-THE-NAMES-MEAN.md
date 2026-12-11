@@ -25,13 +25,16 @@ So "35B-A3B" reads: *35 billion parameters in memory, roughly 3 billion doing th
 for each word*. Big library, short reading list per question.
 
 **What does it cost?** On our lab machine the Q8_0 weights are split into 3 shard files that
-add up to about 45 GB on disk (measured from the shard sizes). The whole download folder is
-about 48 GiB, because it also holds a small vision-projector file (about 0.6 GB) and a
+add up to about 49 GB (45.6 GiB) on disk (measured from the shard sizes on 2026-12-11). The whole
+download folder is about 51.6 GB (48.1 GiB), because it also holds a small vision-projector file (about 0.6 GB) and a
 multi-token-prediction file (about 2 GB). Simple arithmetic (35e9 parameters x 8.5 bits / 8)
 predicts about 37 GB; real files come out larger because some tensors are kept at higher
 precision, so **trust the file size on the download page, not the formula** **[ESTIMATE]**.
-Running adds memory on top of the weights: the KV cache and working buffers. With a long
-context we see about 63 GB of GPU memory in use. A Q4_K_M file of the same model would be
+Running adds memory on top of the weights: the KV cache and working buffers. With the
+server we run (llama.cpp build 12977, Q8_0 weights, q8_0 KV cache, 4 parallel slots, a 1,048,576-token
+context pool) the process holds about 62 GiB (63,444 MiB) of one GPU's memory, per `nvidia-smi` on 2026-12-11.
+The model card says "35B MoE (3B active)", while llama.cpp reports about 55.5 billion parameters in the file,
+because it also counts a roughly 20B-entry lookup table that is lazy-loaded from disk rather than held in GPU memory. A Q4_K_M file of the same model would be
 roughly half the Q8_0 size **[ESTIMATE]**.
 
 Why run it anyway? Because of the `A3B`: only about 3B parameters are read per token, so

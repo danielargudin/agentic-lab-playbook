@@ -12,7 +12,7 @@
 
 **What we learned running AI agents every day for eight months, as rules you can copy, scripts you can run, and a guide to running small models on your own laptop.**
 
-- **No API key, no GPU, no install.** Pure Python standard library; everything runs offline.
+- **No API key, no GPU, no pip installs.** The tools are pure Python standard library (Python 3 required) and run offline.
 - **Tested.** 9 reference tools and 2 calculators with unit tests.
 - **Honest.** Every number carries a source type or a `[VERIFY]` flag.
 
@@ -24,15 +24,17 @@ cd agentic-lab-playbook
 python tools/vram_calc.py --params 8 --quant q4_k_m --context 8192   --layers 32 --kv-heads 8 --head-dim 128 --vram 12
 # bits per weight : 4.89 (approximate, q4_k_m)
 # total x 1.15    :  6.86 GB ...  verdict: FITS COMFORTABLY
-python -m pytest -q tests        # 26 tests, under a second
+python -m unittest discover -s tests   # no install needed (or: pip install pytest && python -m pytest -q tests)
 ```
 
-## Run a model on your own laptop in 10 minutes
+## Run a model on your own laptop in about 10 minutes
 
 ```bash
 # install Ollama from https://ollama.com/download, then:
 ollama run llama3.2:3b
 ```
+
+The 10 minutes assumes a normal home connection: Ollama and the roughly 2 GB model download first, then it runs with no internet. Slow connection, longer wait. Speed and quality depend on your hardware.
 
 Your prompts stay on your machine. Not sure what "Qwen4-35B-A3B" means or what fits your hardware?
 
@@ -43,6 +45,7 @@ Your prompts stay on your machine. Not sure what "Qwen4-35B-A3B" means or what f
 | [`guides/LOCAL-MODELS-101.md`](guides/LOCAL-MODELS-101.md) | Deeper: quantizing, serving a team, measuring. |
 | [`guides/ENTERPRISE-OPEN-WEIGHTS.md`](guides/ENTERPRISE-OPEN-WEIGHTS.md) | Licence, security and data checklist before using open weights at work. |
 | [`guides/FAQ.md`](guides/FAQ.md) | Short answers. |
+| [`guides/WHAT-PEOPLE-WANT-LOCAL-AI.md`](guides/WHAT-PEOPLE-WANT-LOCAL-AI.md) | The questions people ask about local AI, and where this repo answers each. |
 
 ## How the pieces fit
 
