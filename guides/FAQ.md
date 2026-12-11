@@ -18,6 +18,6 @@ that reads instruction files. Copy a folder from `skills/` into `.claude/skills/
 **A claim looks wrong.** Open an issue with the source. Every number is labelled by source
 type or marked `[VERIFY]`; corrections are welcome.
 
-**Why "Qwen3-30B-A3B"?** See `WHAT-THE-NAMES-MEAN.md`.
+**Why "Qwen4-35B-A3B"?** See `WHAT-THE-NAMES-MEAN.md`.
 
 **How do I run the tests?** `python -m pytest -q tests` (or `python -m unittest discover -s tests`).

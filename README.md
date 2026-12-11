@@ -34,7 +34,7 @@ python -m pytest -q tests        # 26 tests, under a second
 ollama run llama3.2:3b
 ```
 
-Your prompts stay on your machine. Not sure what "Qwen3-30B-A3B" means or what fits your hardware?
+Your prompts stay on your machine. Not sure what "Qwen4-35B-A3B" means or what fits your hardware?
 
 | Start here | What you get |
 |---|---|

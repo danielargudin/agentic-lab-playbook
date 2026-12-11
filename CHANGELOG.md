@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1 - 2026-12-11
+- Names guide now decodes `Qwen4-35B-A3B` (the model our lab runs); size figures marked as estimate or [VERIFY].
+
 ## 0.2.0 - 2026-12-11
 - Added `guides/RECIPES.md` (run small models locally, quantization picker, ten mini-projects).
 - Added `guides/WHAT-THE-NAMES-MEAN.md` (parameters, MoE "A3B", tokens, context, GGUF) and `guides/FAQ.md`.

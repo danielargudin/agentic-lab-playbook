@@ -1,4 +1,4 @@
-# What the names mean: "Qwen3-30B-A3B" is not a Star Wars droid
+# What the names mean: "Qwen4-35B-A3B" is not a Star Wars droid
 
 Model names look like droid serial numbers. They are actually a compact label with
 five or six parts. Once you can read them you can tell, in five seconds, whether a
@@ -9,19 +9,30 @@ model will fit on your machine.
 
 ## Read a name like a label
 
-Take a real example from the Qwen family: `Qwen3-30B-A3B-Instruct-Q4_K_M.gguf`.
+Our own example is the model our lab runs: `Qwen4-35B-A3B-Q8_0.gguf`.
+(Qwen3-30B-A3B, an earlier model from the same family, follows the identical pattern,
+so you can practise on its [model card](https://huggingface.co/Qwen).)
 
 | Piece | Meaning |
 |---|---|
-| `Qwen3` | The **family** (made by Alibaba's Qwen team) and its generation. Newer generations keep the same naming pattern. |
-| `30B` | **30 billion parameters in total.** This decides how much memory the file needs. |
-| `A3B` | **Active 3 billion.** It is a *mixture of experts* (MoE): only about 3B of the 30B are used for each token. This decides how fast it runs. |
-| `Instruct` | Tuned to follow instructions and chat. (`Base` = raw next-word predictor.) |
-| `Q4_K_M` | The **quantization**: weights stored in about 4.9 bits instead of 16. |
+| `Qwen4` | The **family** (made by Alibaba's Qwen team) and its generation. |
+| `35B` | **35 billion parameters in total.** This decides how much memory the file needs. |
+| `A3B` | **Active 3 billion.** It is a *mixture of experts* (MoE): only about 3B of the 35B are used for each token. This decides how fast it runs. |
+| `Q8_0` | The **quantization**: weights stored in about 8.5 bits (roughly 1 byte) each instead of 16. |
 | `.gguf` | The **file format** used by llama.cpp, Ollama and LM Studio. |
 
-So "35B-A3B" reads: *35 billion parameters on disk, roughly 3 billion working per word*.
-Big library, small reading list per question.
+So "35B-A3B" reads: *35 billion parameters in memory, roughly 3 billion doing the work
+for each word*. Big library, short reading list per question.
+
+**What does it cost?** Q8_0 is about 1 byte per parameter, so the weights alone are about
+35 GB by arithmetic (35e9 x 8.5 bits / 8 = about 37 GB **[ESTIMATE]**). Our lab measures the
+GGUF it actually runs at about 63 GB on disk, which is larger than that arithmetic; we have
+not yet traced why (extra tensors kept at higher precision, or a different file variant, are
+possible) **[VERIFY]**. Use the file size shown on the download page, not our estimate, and add
+context memory on top. A Q4_K_M file of the same model would be roughly half the Q8_0 size **[ESTIMATE]**.
+
+Why run it anyway? Because of the `A3B`: only about 3B parameters are read per token, so
+once it fits in memory it generates quickly compared with a dense 35B model **[approx]**.
 
 ## What is a parameter?
 
@@ -49,7 +60,7 @@ The 4-bit and 8-bit figures are measured effective bits per weight from the llam
 quantize README; they vary by model **[approx]**. That is why a "4-bit" model is a few
 tenths of a bit more than 4.0: the scale values stored beside the weights count too.
 
-**Mixture of experts catch:** all 30B (or 35B) parameters must sit in memory, even
+**Mixture of experts catch:** all 35B parameters must sit in memory, even
 though only 3B are used per token. MoE saves *time*, not *memory*.
 
 ## What is a token?
