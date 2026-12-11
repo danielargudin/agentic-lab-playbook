@@ -1,0 +1,4 @@
+First comment, fine.
+---
+Second comment starts here
+and continues on a second line.

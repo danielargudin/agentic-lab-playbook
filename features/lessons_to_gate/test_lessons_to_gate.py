@@ -1,0 +1,46 @@
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import lessons_to_gate as lg  # noqa: E402
+
+
+class LessonsToGateTests(unittest.TestCase):
+    def test_single_line_comments_pass(self):
+        self.assertEqual(lg.run_lints("one\n---\ntwo\n---\n\nthree\n"), [])
+
+    def test_multi_line_comment_fails_with_line_number(self):
+        f = lg.run_lints("ok\n---\nline a\nline b\n")
+        self.assertEqual(len(f), 1)
+        self.assertEqual((f[0].lesson_id, f[0].line), ("L-001", 3))
+
+    def test_blank_lines_inside_block_do_not_hide_a_split(self):
+        f = lg.run_lints("line a\n\nline b\n")
+        self.assertEqual(len(f), 1)
+
+    def test_empty_draft_passes(self):
+        self.assertEqual(lg.run_lints(""), [])
+
+    def test_coverage_lists_prose_only_lessons(self):
+        md = open(os.path.join(HERE, "example_lessons.md"), encoding="utf-8").read()
+        gated, prose = lg.coverage(md)
+        self.assertEqual(gated, ["L-001"])
+        self.assertEqual(prose, ["L-002"])
+
+    def test_example_bad_draft_file_fails_via_cli(self):
+        self.assertEqual(lg.main([os.path.join(HERE, "example_draft_bad.txt")]), 1)
+
+    def test_register_new_rule(self):
+        @lg.lesson("L-TEST", "no shouting")
+        def no_shout(text):
+            return [lg.Finding("L-TEST", 1, "caps")] if text.isupper() else []
+        try:
+            self.assertEqual(len(lg.run_lints("HELLO", only={"L-TEST"})), 1)
+        finally:
+            del lg.REGISTRY["L-TEST"]
+
+
+if __name__ == "__main__":
+    unittest.main()

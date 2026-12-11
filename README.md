@@ -24,6 +24,7 @@ Nothing in this repo was published to a remote when it was created. It is a loca
 | `AGENT_STANDARDS.md` | The equivalent of a coding-standards file, for agent behaviour: facts, evidence, deletion, writers, posting, untrusted input. |
 | `docs/adr/` | Ten architecture decision records (Context, Decision, Consequences, Status), each tied to a real incident or ruling. |
 | `skills/` | Twelve `SKILL.md` files in Claude Code skill format: reusable prompts distilled from what we do. Copy a folder into `.claude/skills/` to use it. |
+| `features/` | Nine small standard-library Python reference implementations with unit tests (never-twice ledger, decisions ledger, lane lock, preflight gate, handoff bundle, unknown-not-zero reporting, GPU idle check, standup digest, lesson-to-lint). Index: `features/README.md`. |
 | `guides/`, `tools/` | Local-model guides and a VRAM calculator (maintained separately; see their own files). |
 
 ## How to use it
@@ -43,4 +44,4 @@ Nothing in this repo was published to a remote when it was created. It is a loca
 
 ## Licence
 
-No licence has been chosen yet `[VERIFY]` (owner decision). Until one is added, treat the contents as all rights reserved.
+Licensed under the MIT License (see `LICENSE`). Use it, fork it, adapt it; examples are ours, so verify before you adopt.
