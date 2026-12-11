@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.2 - 2026-12-11
+- Names guide: Qwen4-35B-A3B Q8_0 sizes now use measured figures (about 45 GB weights on disk, about 63 GB GPU memory in use with long context).
+
 ## 0.2.1 - 2026-12-11
 - Names guide now decodes `Qwen4-35B-A3B` (the model our lab runs); size figures marked as estimate or [VERIFY].
 

@@ -24,12 +24,15 @@ so you can practise on its [model card](https://huggingface.co/Qwen).)
 So "35B-A3B" reads: *35 billion parameters in memory, roughly 3 billion doing the work
 for each word*. Big library, short reading list per question.
 
-**What does it cost?** Q8_0 is about 1 byte per parameter, so the weights alone are about
-35 GB by arithmetic (35e9 x 8.5 bits / 8 = about 37 GB **[ESTIMATE]**). Our lab measures the
-GGUF it actually runs at about 63 GB on disk, which is larger than that arithmetic; we have
-not yet traced why (extra tensors kept at higher precision, or a different file variant, are
-possible) **[VERIFY]**. Use the file size shown on the download page, not our estimate, and add
-context memory on top. A Q4_K_M file of the same model would be roughly half the Q8_0 size **[ESTIMATE]**.
+**What does it cost?** On our lab machine the Q8_0 weights are split into 3 shard files that
+add up to about 45 GB on disk (measured from the shard sizes). The whole download folder is
+about 48 GiB, because it also holds a small vision-projector file (about 0.6 GB) and a
+multi-token-prediction file (about 2 GB). Simple arithmetic (35e9 parameters x 8.5 bits / 8)
+predicts about 37 GB; real files come out larger because some tensors are kept at higher
+precision, so **trust the file size on the download page, not the formula** **[ESTIMATE]**.
+Running adds memory on top of the weights: the KV cache and working buffers. With a long
+context we see about 63 GB of GPU memory in use. A Q4_K_M file of the same model would be
+roughly half the Q8_0 size **[ESTIMATE]**.
 
 Why run it anyway? Because of the `A3B`: only about 3B parameters are read per token, so
 once it fits in memory it generates quickly compared with a dense 35B model **[approx]**.
