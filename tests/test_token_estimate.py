@@ -18,6 +18,16 @@ class TokenEstimateTests(unittest.TestCase):
         lo, hi = t.estimate("{a:[1,2,3]};{b:(x)=>y;}" * 5)
         self.assertGreater(hi, lo)
 
+    def test_help_does_not_count_the_flag_as_text(self):
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = t.main(["token_estimate.py", "--help"])
+        self.assertEqual(rc, 0)
+        self.assertIn("usage:", buf.getvalue())
+        self.assertNotIn("tokens (approximation", buf.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

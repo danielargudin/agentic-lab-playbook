@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.5 - 2026-12-14
+- Fixed: 14 `open()` calls in features and their tests leaked file handles (ResourceWarning); they now close deterministically. The suite passes with `-W error::ResourceWarning`.
+- Fixed: five CLI tests printed demo output (including `RESULT: FAIL`) during a passing run; output is now captured.
+- Fixed: `tools/token_estimate.py --help` counted the flag as text; it now prints usage.
+- Fixed: `CONTRIBUTING.md` told contributors to run pytest, which skips the feature tests; it now names the unittest command.
+- Added `tests/test_repo_consistency.py` (7 tests): doc counts, relative links, skill front matter, ADR sections, a privacy pattern screen, commit-email check.
+- CI: runs on Ubuntu and Windows; test count claims updated to 107 (README, AGENTS.md, CLAIMS-AND-EVIDENCE.md).
+- Added `SCORECARD.md` (baseline and v2 self-assessment against a stated rubric).
+
 ## 0.2.4 - 2026-12-11
 - README: leads with what is distinctive (agent-factory rules, ADRs, lane lock, never-twice ledger, gates, receipts); beginner local-model guides moved below; removed duplicated sections; replaced "eight months" with the provenance window (about six weeks of receipts); corrected counts (9 features, 3 tools, 99 tests).
 - Added `AGENTS.md`, `llms.txt` and `CLAIMS-AND-EVIDENCE.md` (claim, evidence, status).

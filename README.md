@@ -36,9 +36,11 @@ Start with [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md): every headline cl
 ```bash
 git clone https://github.com/danielargudin/agentic-lab-playbook.git
 cd agentic-lab-playbook
-python -m unittest discover -s tests   # 99 tests: the 3 tools and all 9 features; no install needed
+python -m unittest discover -s tests   # 107 tests: 3 tools, 9 features, repo checks; no install needed
 python tools/vram_calc.py --params 8 --quant q4_k_m --context 8192 --layers 32 --kv-heads 8 --head-dim 128 --vram 12
 ```
+
+Expect `Ran 107 tests ... OK` in well under a second. Use `python3` or `py` if `python` is not on your PATH; Python 3.10 or newer should work, but only 3.12 (CI) and 3.14 (author) have been run. The vram command ends with `verdict : FITS COMFORTABLY (57% of VRAM)`.
 
 The test result says the code does what its tests say. It says nothing about your environment, and nothing about whether the rules in the ADRs are right.
 

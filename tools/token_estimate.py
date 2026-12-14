@@ -32,6 +32,10 @@ def main(argv):
     if len(argv) < 2:
         print(__doc__)
         return 2
+    if argv[1] in ("-h", "--help"):
+        print(__doc__)
+        print("usage: token_estimate.py TEXT...   or   token_estimate.py -  (read stdin)")
+        return 0
     text = sys.stdin.read() if argv[1] == "-" else " ".join(argv[1:])
     lo, hi = estimate(text)
     print("about %d to %d tokens (approximation, not a real tokenizer)" % (lo, hi))

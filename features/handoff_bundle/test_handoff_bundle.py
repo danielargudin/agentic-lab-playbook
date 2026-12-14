@@ -1,3 +1,6 @@
+import contextlib
+import io
+import pathlib
 import json
 import os
 import sys
@@ -81,13 +84,15 @@ class HandoffBundleTests(unittest.TestCase):
 
     def test_hashes_tsv_format(self):
         self.build()
-        rows = open(os.path.join(self.root, "b1", "hashes.tsv"), encoding="utf-8").read().splitlines()
+        rows = pathlib.Path(os.path.join(self.root, "b1", "hashes.tsv")).read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(rows), 2)
         self.assertEqual(len(rows[0].split("\t")[0]), 64)
 
     def test_cli_verify(self):
         self.build()
-        self.assertEqual(hb.main(["verify", os.path.join(self.root, "b1")]), 0)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = hb.main(["verify", os.path.join(self.root, "b1")])
+        self.assertEqual(rc, 0)
 
 
 if __name__ == "__main__":

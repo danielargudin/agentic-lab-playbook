@@ -10,6 +10,7 @@ Rules the renderer enforces:
     never as an exact sum.
 Standard library only.
 """
+import pathlib
 import sys
 
 UNKNOWN = "UNKNOWN"
@@ -70,7 +71,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="render metrics from a JSON list of {name,value,source,as_of,unit}")
     p.add_argument("json_file")
     a = p.parse_args(argv)
-    ms = [Metric(**row) for row in json.load(open(a.json_file, encoding="utf-8"))]
+    ms = [Metric(**row) for row in json.loads(pathlib.Path(a.json_file).read_text(encoding="utf-8"))]
     print(render_table(ms))
     print(total(ms))
     return 0

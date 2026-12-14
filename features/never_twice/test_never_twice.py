@@ -1,3 +1,6 @@
+import contextlib
+import io
+import pathlib
 import os
 import sys
 import tempfile
@@ -64,9 +67,9 @@ class NeverTwiceTests(unittest.TestCase):
 
     def test_log_is_append_only(self):
         a = self.ledger.record_intent("acme", "x")
-        before = open(self.ledger.path, encoding="utf-8").read()
+        before = pathlib.Path(self.ledger.path).read_text(encoding="utf-8")
         self.ledger.resolve(a, "done")
-        after = open(self.ledger.path, encoding="utf-8").read()
+        after = pathlib.Path(self.ledger.path).read_text(encoding="utf-8")
         self.assertTrue(after.startswith(before))
         self.assertEqual(len(after.splitlines()), 2)
 
@@ -77,7 +80,9 @@ class NeverTwiceTests(unittest.TestCase):
             self.ledger.resolve("A9999", "done")
 
     def test_cli(self):
-        self.assertEqual(nt.main([self.ledger.path, "acme", "text"]), 0)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = nt.main([self.ledger.path, "acme", "text"])
+        self.assertEqual(rc, 0)
 
 
 if __name__ == "__main__":

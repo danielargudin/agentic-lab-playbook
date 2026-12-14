@@ -10,6 +10,7 @@ Design rules (each earned by a failure mode):
 Built-in check factories: identity_matches, spacing_ok, text_lint, not_duplicate.
 Standard library only.
 """
+import pathlib
 import re
 import sys
 
@@ -116,7 +117,7 @@ def main(argv=None):
     p.add_argument("context_json")
     p.add_argument("--min-minutes", type=float, default=60)
     a = p.parse_args(argv)
-    ctx = json.load(open(a.context_json, encoding="utf-8"))
+    ctx = json.loads(pathlib.Path(a.context_json).read_text(encoding="utf-8"))
     ctx.setdefault("now_ts", time.time())
     gate = (Gate().add("identity", identity_matches())
             .add("spacing", spacing_ok(a.min_minutes))

@@ -18,6 +18,7 @@ tools/verify_handoff.py in this repository (it reads members as bytes and never
 extracts or executes anything). verify_dir() is the folder equivalent.
 Standard library only.
 """
+import pathlib
 import datetime
 import hashlib
 import importlib.util
@@ -139,7 +140,7 @@ def verify_dir(bundle_dir):
         return False, ["manifest.json unreadable: %s" % e]
     tsv = {}
     try:
-        for line in open(os.path.join(bundle_dir, "hashes.tsv"), encoding="utf-8"):
+        for line in pathlib.Path(bundle_dir, "hashes.tsv").read_text(encoding="utf-8").splitlines(True):
             if line.strip():
                 h, p = line.rstrip("\n").split("\t", 1)
                 tsv[p] = h
@@ -166,7 +167,7 @@ def unfilled(bundle_dir):
     out = []
     for meta in ("STATUS.md", "NEEDS-OWNER.md"):
         p = os.path.join(bundle_dir, meta)
-        if os.path.exists(p) and "- TODO" in open(p, encoding="utf-8").read():
+        if os.path.exists(p) and "- TODO" in pathlib.Path(p).read_text(encoding="utf-8"):
             out.append(meta)
     return out
 

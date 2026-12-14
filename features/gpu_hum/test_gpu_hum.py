@@ -1,3 +1,4 @@
+import pathlib
 import io
 import os
 import sys
@@ -45,7 +46,7 @@ class GpuHumTests(unittest.TestCase):
 
     def test_fixture_parse_and_cli_dry_run(self):
         path = os.path.join(HERE, "fixture_idle.csv")
-        snaps = gh.parse_fixture(open(path, encoding="utf-8").read())
+        snaps = gh.parse_fixture(pathlib.Path(path).read_text(encoding="utf-8"))
         self.assertEqual(len(snaps), 3)
         buf = io.StringIO()
         with redirect_stdout(buf):

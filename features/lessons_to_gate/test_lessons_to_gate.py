@@ -1,3 +1,6 @@
+import contextlib
+import io
+import pathlib
 import os
 import sys
 import unittest
@@ -24,13 +27,15 @@ class LessonsToGateTests(unittest.TestCase):
         self.assertEqual(lg.run_lints(""), [])
 
     def test_coverage_lists_prose_only_lessons(self):
-        md = open(os.path.join(HERE, "example_lessons.md"), encoding="utf-8").read()
+        md = pathlib.Path(os.path.join(HERE, "example_lessons.md")).read_text(encoding="utf-8")
         gated, prose = lg.coverage(md)
         self.assertEqual(gated, ["L-001"])
         self.assertEqual(prose, ["L-002"])
 
     def test_example_bad_draft_file_fails_via_cli(self):
-        self.assertEqual(lg.main([os.path.join(HERE, "example_draft_bad.txt")]), 1)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = lg.main([os.path.join(HERE, "example_draft_bad.txt")])
+        self.assertEqual(rc, 1)
 
     def test_register_new_rule(self):
         @lg.lesson("L-TEST", "no shouting")

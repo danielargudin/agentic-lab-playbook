@@ -10,6 +10,7 @@ Input is the CSV that this command prints:
 Fixture mode (--fixture FILE) reads one or more snapshots separated by a blank
 line, so the logic is testable on a machine without a GPU. Standard library only.
 """
+import pathlib
 import subprocess
 import sys
 
@@ -89,7 +90,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     tr = IdleTracker(a.threshold, a.consecutive)
     if a.fixture:
-        snaps = parse_fixture(open(a.fixture, encoding="utf-8").read())
+        snaps = parse_fixture(pathlib.Path(a.fixture).read_text(encoding="utf-8"))
     else:
         snaps = None
     last = []

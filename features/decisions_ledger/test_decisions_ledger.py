@@ -1,3 +1,5 @@
+import contextlib
+import io
 import os
 import sys
 import tempfile
@@ -44,7 +46,9 @@ class DecisionsLedgerTests(unittest.TestCase):
         self.assertEqual(len(hits), 2)
 
     def test_cli_no_match_exit_code(self):
-        self.assertEqual(dl.main([self.led.path, "check", "nothing here"]), 1)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = dl.main([self.led.path, "check", "nothing here"])
+        self.assertEqual(rc, 1)
 
 
 if __name__ == "__main__":

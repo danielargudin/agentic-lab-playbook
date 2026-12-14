@@ -1,3 +1,4 @@
+import pathlib
 import os
 import sys
 import tempfile
@@ -32,7 +33,7 @@ class LaneLockTests(unittest.TestCase):
         self.assertEqual(self.lk.state()[:2], ("ACTIVE", "a"))
         self.assertTrue(self.lk.release("a"))
         self.assertEqual(self.lk.state()[0], "FREE")
-        lines = open(self.path, encoding="utf-8").read().splitlines()
+        lines = pathlib.Path(self.path).read_text(encoding="utf-8").splitlines()
         self.assertIn("ACTIVE a batch", lines[0])
         self.assertIn("RELEASED a", lines[1])
 
@@ -57,7 +58,7 @@ class LaneLockTests(unittest.TestCase):
         self.assertEqual(self.lk.state()[0], "STALE")
         self.assertTrue(self.lk.try_acquire("b"))
         self.assertEqual(self.lk.state()[:2], ("ACTIVE", "b"))
-        self.assertIn("stale-broken-by:b", open(self.path, encoding="utf-8").read())
+        self.assertIn("stale-broken-by:b", pathlib.Path(self.path).read_text(encoding="utf-8"))
 
     def test_stale_not_broken_when_disabled(self):
         self.lk.try_acquire("a")

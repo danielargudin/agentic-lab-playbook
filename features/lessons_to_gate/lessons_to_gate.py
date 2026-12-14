@@ -17,6 +17,7 @@ every block must be a single non-empty line.
 To add a rule: write a function(text) -> [Finding], register it with `lesson()`,
 and add a test that fails on the bad input first. Standard library only.
 """
+import pathlib
 import re
 import sys
 
@@ -95,11 +96,11 @@ def main(argv=None):
     p.add_argument("draft")
     p.add_argument("--lessons", help="lessons markdown, to report prose-only lessons")
     a = p.parse_args(argv)
-    findings = run_lints(open(a.draft, encoding="utf-8").read())
+    findings = run_lints(pathlib.Path(a.draft).read_text(encoding="utf-8"))
     for f in findings:
         print("FAIL", f)
     if a.lessons:
-        _, prose = coverage(open(a.lessons, encoding="utf-8").read())
+        _, prose = coverage(pathlib.Path(a.lessons).read_text(encoding="utf-8"))
         for i in prose:
             print("PROSE-ONLY (no gate yet):", i)
     print("RESULT: " + ("FAIL" if findings else "PASS"))
