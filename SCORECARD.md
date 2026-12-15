@@ -32,15 +32,34 @@ Baseline mean: 4.1.
 
 v2 mean: 4.5.
 
+## v3 (v0.3.0, 2026-12-14)
+
+Still a self-assessment; no independent grader output exists for this repository. Scores are held down where a limit is real.
+
+| Criterion | Score | What changed and the evidence |
+|---|---|---|
+| Accuracy | 4.7 | Stated counts are now enforced two ways: `tests/test_repo_consistency.py` and a CI step running `tools/repo_check.py` with `--claim` (fails if the README says another ADR or skill count, or if the claim matches no text). Test totals re-counted after the change: 198 total, 125 in `tests/` (`pytest --collect-only` also reports 125). `CLAIMS-AND-EVIDENCE.md` gains A11 (fail-closed behaviour) and A12 (examples run). Incident claims remain REPORTED, so not 5. |
+| Reproducibility | 4.7 | `python -W error::ResourceWarning -m unittest discover -s tests` prints `Ran 198 tests ... OK` locally on Python 3.11, 3.13 and 3.14 (Windows 11). CI (commit d2b88ee) passed on Ubuntu with 3.10, 3.12, 3.13 and on Windows with 3.12. The worked-example commands are executed by `tests/test_examples.py`. Python 3.12 has not been run locally, only in CI; macOS is untested. |
+| Clarity | 4.7 | `docs/START-HERE.md` (a path per goal, one command each), `docs/ARCHITECTURE.md` (two diagrams, layer table), `docs/FAQ.md`, `tools/README.md` (CLI and exit codes for every tool), eight new glossary terms. Output blocks in the examples are hand-copied from real runs; the test asserts only their load-bearing lines. |
+| Safety and privacy | 4.6 | `tools/repo_check.py` makes the privacy screen reusable with custom deny patterns and runs in CI on every push. Pre-push review for this release: tree grep for private addresses, share paths, employer marker, tokens, non-noreply emails, host or user names found only regex definitions in tool and test source; the maintainers' public-text gate flagged only the repository URL and one pattern definition. Still a pattern screen: `docs/LIMITS.md` says it cannot see names or prose. |
+| Usefulness | 4.6 | Seven new generic tools (89 tests) a stranger can point at their own files, three worked examples, a limits page. Not 5: still one studio's evidence, no external adopter, and the tools have been exercised on synthetic data only. |
+| Maintenance | 4.7 | CODEOWNERS, `.gitattributes`, four-job CI matrix plus a consistency step, a consistency test that fails when a tool is missing from `tools/README.md` or has no test file, release notes `docs/releases/v0.3.0.md`, tagged release. No linter, no dependabot, no release automation. |
+| Honesty | 5 | `docs/LIMITS.md` lists what does not work (evidence, code, missing on purpose, rough edges); this scorecard states it is self-graded and names what keeps each score below 5. |
+
+v3 mean: 4.71 (4.7+4.7+4.7+4.6+4.6+4.7+5 = 33.0, divided by 7 = 4.71). Baseline 4.1, v2 4.5.
+
 ## Re-run it
 
 ```bash
-python -W error::ResourceWarning -m unittest discover -s tests   # expect: Ran 107 tests ... OK
+python -W error::ResourceWarning -m unittest discover -s tests   # expect: Ran 198 tests ... OK
+python tools/repo_check.py .                                       # expect: RESULT: PASS (0 finding(s))
 python tools/token_estimate.py --help
 ```
 
 ## Still open
 
-- Python 3.10 and 3.11 are untested; add them to the CI matrix once run.
+- Python 3.12 runs only in CI, not locally; macOS and Python 3.9 are untested.
+- The new tools have only seen synthetic data. A first real adopter's feedback is the next evidence.
+- No outside review of this scorecard exists.
 - Throughput, quality parity and concurrent-request behaviour for the local-model guides stay UNKNOWN (see `CLAIMS-AND-EVIDENCE.md` C8, C9).
 - Incident receipts behind the ADRs are private and cannot be reproduced from this repo.
