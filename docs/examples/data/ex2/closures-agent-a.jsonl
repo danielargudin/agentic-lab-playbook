@@ -1,0 +1,2 @@
+{"id": "T-01", "ts": "2026-02-01T09:00:00Z", "status": "done", "by": "agent-a", "note": "digest drafted", "flags": ""}
+{"id": "T-02", "ts": "2026-02-01T09:05:00Z", "status": "done", "by": "agent-a", "note": "table matches source", "flags": "two prices could not be re-read"}

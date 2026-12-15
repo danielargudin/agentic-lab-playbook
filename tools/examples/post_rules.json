@@ -1,0 +1,8 @@
+{
+  "_comment": "Synthetic example rules. Limits are placeholders: set yours from the platform's current documentation.",
+  "banned_phrases": ["game-changer", "revolutionary", "guaranteed results", "click the link in my bio"],
+  "platforms": {
+    "short": {"min_chars": 20, "max_chars": 280, "min_hashtags": 0, "max_hashtags": 2, "url_in_body": false},
+    "long":  {"min_chars": 200, "max_chars": 3000, "min_hashtags": 3, "max_hashtags": 5, "url_in_body": true}
+  }
+}

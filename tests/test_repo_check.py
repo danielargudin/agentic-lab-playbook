@@ -1,0 +1,102 @@
+import io
+import os
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+import repo_check as rc  # noqa: E402
+
+
+class RepoCheckTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = self.tmp.name
+
+    def put(self, rel, text):
+        path = os.path.join(self.root, *rel.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def kinds(self, **kw):
+        return [(os.path.relpath(p, self.root) if os.path.isabs(p) else p, n, c) for p, n, c, _ in rc.run(self.root, **kw)]
+
+    def test_clean_repo(self):
+        self.put("README.md", "# hi\nsee [guide](docs/g.md#top) and [web](https://example.com)\n")
+        self.put("docs/g.md", "guide\n")
+        self.assertEqual(rc.run(self.root), [])
+
+    def test_broken_link_found_with_line(self):
+        self.put("README.md", "ok\n[x](missing.md)\n")
+        self.assertEqual(self.kinds(), [("README.md", 2, "links")])
+
+    def test_links_in_code_fences_and_images_ignored(self):
+        self.put("README.md", "```\n[x](nope.md)\n```\n![img](nope.png)\n")
+        self.assertEqual(rc.run(self.root), [])
+
+    def test_anchor_only_and_mailto_ignored(self):
+        self.put("README.md", "[a](#sec) [m](mailto:a@b.c)\n")
+        self.assertEqual(rc.run(self.root), [])
+
+    def test_builtin_deny_patterns(self):
+        bad = {"a.md": "host " + "192." + "168.1.20 here", "b.md": "path C:\\Users\\someone\\x",
+               "c.md": "share \\\\fileserver\\media", "d.md": "key ghp_" + "a" * 24,
+               "e.md": "-----BEGIN RSA PRIVATE " + "KEY-----", "f.md": "172." + "20.0.5"}
+        for k, v in bad.items():
+            self.put(k, v + "\n")
+        hit = {p for p, _, _ in self.kinds()}
+        self.assertEqual(hit, set(bad))
+
+    def test_public_ip_and_normal_text_not_flagged(self):
+        self.put("a.md", "docs at 8.8.8.8 and version 10.2 and 1.2.3\n")
+        self.assertEqual(rc.run(self.root), [])
+
+    def test_custom_deny(self):
+        self.put("a.md", "contact Project-Falcon team\n")
+        self.assertEqual(self.kinds(deny=[r"project-falcon"]), [("a.md", 1, "deny")])
+
+    def test_claims_match_and_mismatch(self):
+        for i in range(3):
+            self.put("docs/adr/000%d-x.md" % i, "adr\n")
+        self.put("README.md", "We keep 3 decision records.\n")
+        self.assertEqual(rc.run(self.root, claims=[r"(\d+) decision records=docs/adr/*.md"]), [])
+        self.put("README.md", "We keep 4 decision records.\n")
+        self.assertEqual(self.kinds(claims=[r"(\d+) decision records=docs/adr/*.md"]), [("README.md", 1, "claims")])
+
+    def test_unused_claim_is_a_finding(self):
+        self.put("README.md", "nothing here\n")
+        self.assertEqual(len(rc.run(self.root, claims=[r"(\d+) widgets=*.md"])), 1)
+        self.assertEqual(rc.run(self.root, claims=[r"(\d+) widgets=*.md"], allow_unused=True), [])
+
+    def test_malformed_claim_reported(self):
+        self.assertEqual(len(rc.run(self.root, claims=["nogroup"])), 1)
+
+    def test_skip_and_git_dir_ignored(self):
+        self.put(".git/x.md", "192." + "168.0.1\n")
+        self.put("a.md", "[x](gone.md)\n")
+        self.assertEqual(rc.run(self.root, skip=["links"]), [])
+
+    def test_cli_exit_codes(self):
+        self.put("a.md", "fine\n")
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(rc.main([self.root]), 0)
+            self.put("b.md", "[x](gone.md)\n")
+            self.assertEqual(rc.main([self.root]), 1)
+        self.assertIn("b.md:1 [links]", buf.getvalue())
+
+    def test_deny_file_skips_itself(self):
+        self.put("deny.txt", "# patterns\nsecret-word\n")
+        self.put("a.md", "has secret-word\n")
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = rc.main([self.root, "--deny-file", os.path.join(self.root, "deny.txt")])
+        self.assertEqual(code, 1)
+        self.assertNotIn("deny.txt:", buf.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

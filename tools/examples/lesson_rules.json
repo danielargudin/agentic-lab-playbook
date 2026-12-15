@@ -1,0 +1,8 @@
+[
+  {"id": "L-001", "pattern": "short fade", "files": ["*.md"],
+   "message": "a fade under 1 s can read as a black frame on autoplay; state a duration of at least 1 s",
+   "lesson": "A black first frame became the thumbnail on a platform that picks frame 0.", "incident": "2026-01-05"},
+  {"id": "L-002", "pattern": "(?i)\\bready to (submit|ship)\\b(?!.*\\bgate\\b)", "files": ["*.md"],
+   "message": "do not call something ready without naming the gate that said so",
+   "lesson": "A release was called ready; the lyrics check had not been run.", "incident": "2026-01-09"}
+]

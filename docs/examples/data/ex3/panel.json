@@ -1,0 +1,9 @@
+{
+  "scale": [1, 5], "pass_overall": 4.0, "min_graders": 2, "disagree_spread": 2,
+  "criteria": [{"name": "Accuracy", "weight": 2, "min": 3}, {"name": "Clarity"}, {"name": "Safety"}],
+  "grades": [
+    {"grader": "reviewer-1", "scores": {"Accuracy": 5, "Clarity": 4, "Safety": 5}},
+    {"grader": "reviewer-2", "scores": {"Accuracy": 2, "Clarity": 4, "Safety": null}},
+    {"grader": "reviewer-3", "scores": {"Accuracy": 4, "Clarity": 5, "Safety": 4}}
+  ]
+}
