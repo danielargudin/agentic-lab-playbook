@@ -7,11 +7,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        include:
+          - {os: ubuntu-latest, python: "3.10"}
+          - {os: ubuntu-latest, python: "3.12"}
+          - {os: ubuntu-latest, python: "3.13"}
+          - {os: windows-latest, python: "3.12"}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - name: Run all tests (tools, features, repository checks)
+        with: {python-version: "${{ matrix.python }}"}
+      - name: Run all tests (tools, features, repository checks, worked examples)
         run: python -W error::ResourceWarning -m unittest discover -s tests
+      - name: Repository consistency (links, private-string screen, stated counts)
+        run: python tools/repo_check.py . --claim "(\d+) architecture decision records=docs/adr/[0-9]*.md" --claim "(\d+) `SKILL\.md` files=skills/*/SKILL.md"

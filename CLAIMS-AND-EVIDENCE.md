@@ -8,9 +8,9 @@ Status labels: **VERIFIED** (you can re-run it from this repo), **REPORTED** (tr
 
 | # | Claim | Evidence | Status |
 |---|---|---|---|
-| A1 | The 3 tools and 9 reference features have unit tests, and all pass. | `python -m unittest discover -s tests` prints `Ran 107 tests ... OK`. Run 2026-12-14, Python 3.14.4, Windows 11, also with `-W error::ResourceWarning`. Split: tools 27 and repository-consistency checks 7 (`tests/`), features 73 (`features/*/test_*.py`). | VERIFIED |
-| A2 | `python -m pytest -q tests` collects only 34 tests (tools and consistency checks), not 107. | `pytest --collect-only -q tests` on 2026-12-14. The feature tests load through a `unittest` shim, so CI now uses `unittest` (see `CHANGELOG.md` 0.2.4). | VERIFIED |
-| A3 | The repo holds 10 ADRs, 12 skills, 9 features, 3 tools. | `ls docs/adr skills features tools`; `tests/test_repo_consistency.py` fails if a count, a relative link, a skill front-matter name or an ADR section drifts. | VERIFIED |
+| A1 | The 10 tools and 9 reference features have unit tests, and all pass. | `python -W error::ResourceWarning -m unittest discover -s tests` prints `Ran 198 tests ... OK`. Run 2026-12-14, Python 3.14.4, Windows 11. Split: 125 in `tests/` (tools, repository checks, worked-example runner), 73 in `features/*/test_*.py`. | VERIFIED |
+| A2 | `python -m pytest -q tests` collects only the 125 tests in `tests/`, not the 198 total (counted 2026-12-14 in the 0.2.5 state: 34 of 107). | `pytest --collect-only -q tests` on 2026-12-14. The feature tests load through a `unittest` shim, so CI now uses `unittest` (see `CHANGELOG.md` 0.2.4). | VERIFIED |
+| A3 | The repo holds 10 ADRs, 12 skills, 9 features, 10 tools. | `ls docs/adr skills features tools`; `tests/test_repo_consistency.py` fails if a count, a relative link, a skill front-matter name or an ADR section drifts. | VERIFIED |
 | A10 | The working tree has no private LAN address, UNC or user-profile path, employer marker, token-shaped string, or non-noreply commit email. | `tests/test_repo_consistency.py` `PrivacyScreen` (a pattern screen, not a secret scanner; it cannot catch names or prose). | VERIFIED (screen only) |
 | A4 | The VRAM calculator follows `weights = params x bits / 8` plus KV cache `2 x layers x kv_heads x head_dim x bytes x context`, times a 1.15 overhead factor. | `tools/vram_calc.py` source; `tests/test_vram_calc.py`. The 1.15 factor is a rule of thumb, not a measurement (stated in the source). | VERIFIED (arithmetic only; not a memory measurement) |
 | A5 | The never-twice ledger blocks a duplicate irreversible action and blocks a blind retry after an unknown outcome. | `features/never_twice/never_twice.py`, 11 tests in `test_never_twice.py`; design in ADR 0007. | VERIFIED for the reference code. The incidents that motivated it: REPORTED (B1). |
@@ -18,6 +18,8 @@ Status labels: **VERIFIED** (you can re-run it from this repo), **REPORTED** (tr
 | A7 | An empty preflight gate or a raising check returns HOLD. | `features/preflight_gate/`, 10 tests. | VERIFIED |
 | A8 | A missing measurement prints UNKNOWN, never 0. | `features/unknown_not_zero/`, 9 tests; ADR 0009. | VERIFIED |
 | A9 | A written lesson can be turned into an executable lint and uncovered lessons are listed. | `features/lessons_to_gate/`, 7 tests. | VERIFIED |
+| A11 | The seven gate tools fail closed: empty input, an unknown platform, a missing score, an empty checksum file and an unusable path are failures, not passes. | One test per case in `tests/test_post_lint.py`, `test_rubric_panel.py`, `test_sha_verify.py`, `test_retro_gate.py`, `test_closure_merge.py`, `test_lesson_lint.py`, `test_repo_check.py`. | VERIFIED (synthetic data) |
+| A12 | The commands in `docs/examples/` produce the output shown there. | `tests/test_examples.py` runs them. Output blocks are hand-copied; the test asserts the load-bearing lines. | VERIFIED (fixtures; not a claim about production) |
 
 ## B. Incident-backed claims (sources private)
 

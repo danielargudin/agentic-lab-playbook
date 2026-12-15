@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 - 2026-12-14
+- Added seven tested, stdlib-only CLI tools (89 new tests): `sha_verify`, `closure_merge`, `rubric_panel`, `retro_gate`, `lesson_lint`, `post_lint`, `repo_check`. Index and exit-code contracts: `tools/README.md`. Synthetic example inputs in `tools/examples/`.
+- Added `docs/`: `START-HERE.md`, `ARCHITECTURE.md` (two mermaid diagrams), `FAQ.md`, `LIMITS.md`, three worked examples whose commands are run by `tests/test_examples.py`, and `releases/v0.3.0.md`.
+- Glossary: eight new terms (closure, deny pattern, disagree, fail closed, HOLD, receipt id, retro gate, single writer).
+- Hygiene: `.gitattributes` (LF), `CODEOWNERS`, CI matrix extended (Python 3.10, 3.12, 3.13 on Ubuntu; 3.12 on Windows) plus a `repo_check` step; consistency test now fails when a tool is missing from `tools/README.md`.
+- Tests: 198 (was 107). `CLAIMS-AND-EVIDENCE.md` A1, A2, A3 updated; A11 and A12 added. `SCORECARD.md` gains a v3 table.
+
 ## 0.2.5 - 2026-12-14
 - Fixed: 14 `open()` calls in features and their tests leaked file handles (ResourceWarning); they now close deterministically. The suite passes with `-W error::ResourceWarning`.
 - Fixed: five CLI tests printed demo output (including `RESULT: FAIL`) during a passing run; output is now captured.

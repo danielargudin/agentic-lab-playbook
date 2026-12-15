@@ -12,7 +12,7 @@
 
 **Operating rules, decision records and small tested reference code from a studio where many AI agents work on shared files, accounts and queues. Every rule is tied to a dated incident. Where we could not measure something, we say so.**
 
-Machine-readable entry points: [`AGENTS.md`](AGENTS.md), [`llms.txt`](llms.txt), [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md).
+New here? [`docs/START-HERE.md`](docs/START-HERE.md) is the ten-minute path; [`docs/LIMITS.md`](docs/LIMITS.md) is what does not work. Machine-readable entry points: [`AGENTS.md`](AGENTS.md), [`llms.txt`](llms.txt), [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md).
 
 ## What is distinctive here
 
@@ -26,7 +26,9 @@ Machine-readable entry points: [`AGENTS.md`](AGENTS.md), [`llms.txt`](llms.txt),
 | Fail-closed preflight | [`features/preflight_gate`](features/preflight_gate/) | An empty gate or a raising check is HOLD, not PASS. |
 | UNKNOWN is not zero | [`features/unknown_not_zero`](features/unknown_not_zero/), ADR 0009 | A value that was not read prints UNKNOWN, never 0. |
 | Red-seat review | [`skills/red-seat`](skills/red-seat/SKILL.md), ADR 0006 | Named failure classes (false green, done without evidence, stale count, claim past evidence) applied to public output. |
-| Receipts and verified handoffs | ADR 0003, [`tools/verify_handoff.py`](tools/verify_handoff.py) | Hash-checked checkpoint bundles. |
+| Receipts and verified handoffs | ADR 0003, [`tools/verify_handoff.py`](tools/verify_handoff.py), [`tools/sha_verify.py`](tools/README.md#sha_verify) | Hash-checked checkpoint bundles and `SHA256SUMS` files. |
+| Gate tools you can run on your own files | [`tools/README.md`](tools/README.md) | `retro_gate` (a retro must name a mechanism and a check), `lesson_lint` (rules carry their incident), `post_lint` (pre-publish lint with a receipt id), `rubric_panel` (UNKNOWN is not zero; disagreement holds), `closure_merge` (single-writer ledger), `repo_check` (links, deny patterns, stated counts). |
+| Worked examples | [`docs/examples/`](docs/examples/01-incident-to-gate.md) | Three end-to-end walkthroughs whose commands are run by the test suite. |
 | Measured bake-offs and serving recipes | [genesis-recipes](https://github.com/BeeatriceAI/genesis-recipes) | Our companion repository: recipes with raw files and SHA256SUMS, each number labelled MEASURED or REPORTED, failures included. |
 
 Start with [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md): every headline claim, the file or command behind it, and what we could not verify.
@@ -36,11 +38,11 @@ Start with [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md): every headline cl
 ```bash
 git clone https://github.com/danielargudin/agentic-lab-playbook.git
 cd agentic-lab-playbook
-python -m unittest discover -s tests   # 107 tests: 3 tools, 9 features, repo checks; no install needed
+python -W error::ResourceWarning -m unittest discover -s tests   # 198 tests: 10 tools, 9 features, repo checks; no install needed
 python tools/vram_calc.py --params 8 --quant q4_k_m --context 8192 --layers 32 --kv-heads 8 --head-dim 128 --vram 12
 ```
 
-Expect `Ran 107 tests ... OK` in well under a second. Use `python3` or `py` if `python` is not on your PATH; Python 3.10 or newer should work, but only 3.12 (CI) and 3.14 (author) have been run. The vram command ends with `verdict : FITS COMFORTABLY (57% of VRAM)`.
+Expect `Ran 198 tests ... OK` in a couple of seconds. Use `python3` or `py` if `python` is not on your PATH; the CI matrix and the versions actually run are listed in [`SCORECARD.md`](SCORECARD.md). The vram command ends with `verdict : FITS COMFORTABLY (57% of VRAM)`.
 
 The test result says the code does what its tests say. It says nothing about your environment, and nothing about whether the rules in the ADRs are right.
 
@@ -55,7 +57,8 @@ The test result says the code does what its tests say. It says nothing about you
 | `docs/adr/` | 10 architecture decision records (Context, Decision, Consequences, Status). |
 | `skills/` | 12 `SKILL.md` files in Claude Code skill format. Copy a folder into `.claude/skills/`. |
 | `features/` | 9 small standard-library reference implementations with unit tests. Index: `features/README.md`. |
-| `tools/` | `vram_calc.py` (memory estimate), `token_estimate.py` (approximate token count), `verify_handoff.py`. |
+| `tools/` | 10 stdlib command-line tools with tests; index in `tools/README.md`. |
+| `docs/` | [`START-HERE.md`](docs/START-HERE.md) (ten minutes), [`ARCHITECTURE.md`](docs/ARCHITECTURE.md) (diagrams), [`FAQ.md`](docs/FAQ.md), [`LIMITS.md`](docs/LIMITS.md) (what does not work), `examples/`, `releases/`. |
 | `guides/` | Local-model material, below. |
 
 ## How to use it

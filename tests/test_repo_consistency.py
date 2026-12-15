@@ -70,6 +70,19 @@ class CountsMatchDocs(unittest.TestCase):
                 for f in ("README.md", name + ".py", "test_" + name + ".py"):
                     self.assertTrue(os.path.exists(os.path.join(d, f)), "%s/%s" % (name, f))
 
+    def test_every_tool_is_documented_and_tested(self):
+        index = read(os.path.join(ROOT, "tools", "README.md"))
+        for path in tracked("tools/*.py"):
+            name = os.path.basename(path)
+            self.assertIn(name, index, "%s missing from tools/README.md" % name)
+            self.assertTrue(os.path.exists(os.path.join(ROOT, "tests", "test_" + name)), "no tests/test_%s" % name)
+
+    def test_docs_pages_exist(self):
+        for rel in ("docs/START-HERE.md", "docs/ARCHITECTURE.md", "docs/FAQ.md", "docs/LIMITS.md",
+                    "docs/examples/01-incident-to-gate.md", "docs/examples/02-closure-merge.md",
+                    "docs/examples/03-publish-gate.md", "docs/releases/v0.3.0.md"):
+            self.assertTrue(os.path.exists(os.path.join(ROOT, *rel.split("/"))), rel)
+
 
 class LinksResolve(unittest.TestCase):
     def test_relative_markdown_links(self):
