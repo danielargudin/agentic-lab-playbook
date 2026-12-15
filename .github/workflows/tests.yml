@@ -20,4 +20,6 @@ jobs:
       - name: Run all tests (tools, features, repository checks, worked examples)
         run: python -W error::ResourceWarning -m unittest discover -s tests
       - name: Repository consistency (links, private-string screen, stated counts)
-        run: python tools/repo_check.py . --claim "(\d+) architecture decision records=docs/adr/[0-9]*.md" --claim "(\d+) `SKILL\.md` files=skills/*/SKILL.md"
+        shell: bash
+        run: |
+          python tools/repo_check.py .             --claim '(\d+) architecture decision records=docs/adr/[0-9]*.md'             --claim '(\d+) `SKILL\.md` files=skills/*/SKILL.md'
