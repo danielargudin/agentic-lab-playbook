@@ -1,0 +1,36 @@
+# What does not work, and the limits
+
+Read this before adopting anything. It is deliberately blunt.
+
+## Evidence limits
+
+- **One studio, a few weeks.** The incidents behind the ADRs come from one operator running many agent sessions between roughly November and December 2026. There is no control group and no before/after measurement. "It held for us" is [UNVERIFIED](../CLAIMS-AND-EVIDENCE.md) for you.
+- **Receipts are private.** The incident counts, request counts and timings quoted in ADRs are labelled REPORTED. You cannot reproduce them from this repository.
+- **Self-assessment.** [`SCORECARD.md`](../SCORECARD.md) is the maintainers' own grade against their own rubric. It has not been reviewed by an outside party. Treat it as a changelog with numbers, not as a rating.
+
+## Code limits
+
+- **Single machine, file based.** Every tool reads and writes local files. There is no cross-host locking, no database and no network service.
+- **No concurrency guarantee.** [`closure_merge`](../tools/README.md#closure_merge) writes atomically and backs up, but two simultaneous runs can race. `features/lane_lock` has single-process tests only; behaviour under heavy contention is UNKNOWN.
+- **Not a security boundary.** The privacy and deny-pattern screens ([`repo_check`](../tools/README.md#repo_check)) match shapes such as private IP ranges and token prefixes. They cannot see a name, a secret that looks ordinary, or private facts written in prose. They are a last line of cheap defence, not a secret scanner. Use a dedicated scanner and human review before publishing.
+- **Regex is not understanding.** [`lesson_lint`](../tools/README.md#lesson_lint) and [`post_lint`](../tools/README.md#post_lint) catch wording. A rephrased mistake gets through. A rule that matches too much trains people to suppress it.
+- **A gate can only check what it was told to check.** [`retro_gate`](../tools/README.md#retro_gate) verifies a retro has a mechanism and a check; it cannot tell whether the mechanism is correct. [`rubric_panel`](../tools/README.md#rubric_panel) aggregates numbers; it cannot tell whether the graders were independent.
+- **Placeholder platform rules.** The limits in `tools/examples/post_rules.json` are invented for the example. Platforms change their limits; set yours from current documentation.
+- **Python versions.** CI runs the full suite on the versions listed in `.github/workflows/tests.yml`. Others are untested.
+
+## Things that are missing on purpose
+
+- No agent runtime, no scheduler, no model, no hosted service.
+- No multi-person approval flow. The owner was one person; rules about two-person review are absent because we never needed them.
+- No controlled comparison of the local-model serving guides: throughput under concurrent requests, quality difference between quantizations and tool-call pass-through beyond light testing are UNKNOWN ([`CLAIMS-AND-EVIDENCE.md`](../CLAIMS-AND-EVIDENCE.md) C8, C9).
+
+## Known rough edges
+
+- `closure_merge` compares `ts` as text; mixed time formats sort wrongly.
+- `repo_check --claim` takes one capture group; it cannot compare two numbers in one sentence.
+- `sha_verify` follows the `sha256sum` text format only (no manifest signing). A hash list proves a file is unchanged since the list was made, not that the list is trustworthy; sign or publish it separately if that matters.
+- The worked examples use fixture data. A pass on a fixture is not a claim about your production system.
+
+## If you find a limit not listed here
+
+Open an issue using the bug template. A limit nobody wrote down is a bug in this page.
