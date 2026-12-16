@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased - 2026-12-16
+- Added `tests/test_public_tree_denylist.py` and `tests/fixtures/public_tree_denylist.json`: a denylist screen over every tracked file, file name and commit message, with must-match and must-not-match examples per rule, plus a hashed list of private machine and user names (7 tests).
+- Added `tests/test_workflow.py` (5 tests): actions pinned by full commit SHA, read-only token, no secrets, timeouts.
+- CI: pinned `actions/checkout` and `actions/setup-python` by SHA, `persist-credentials: false`, `timeout-minutes`, concurrency, push runs on `main` only plus pull requests.
+- Docs: `docs/examples/01-result-card.md` (one-page card for the first walkthrough, checked by `test_examples.py`); `docs/FIRST-READER-RUN-20261216.md`; START-HERE path table now says what you should see; README gains a work-in-progress note.
+- Tests: 211 (was 198). The commit-email check also accepts GitHub's private-address form.
+
 ## 0.3.0 - 2026-12-14
 - Added seven tested, stdlib-only CLI tools (89 new tests): `sha_verify`, `closure_merge`, `rubric_panel`, `retro_gate`, `lesson_lint`, `post_lint`, `repo_check`. Index and exit-code contracts: `tools/README.md`. Synthetic example inputs in `tools/examples/`.
 - Added `docs/`: `START-HERE.md`, `ARCHITECTURE.md` (two mermaid diagrams), `FAQ.md`, `LIMITS.md`, three worked examples whose commands are run by `tests/test_examples.py`, and `releases/v0.3.0.md`.

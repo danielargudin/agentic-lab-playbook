@@ -51,7 +51,7 @@ v3 mean: 4.71 (4.7+4.7+4.7+4.6+4.6+4.7+5 = 33.0, divided by 7 = 4.71). Baseline 
 ## Re-run it
 
 ```bash
-python -W error::ResourceWarning -m unittest discover -s tests   # expect: Ran 198 tests ... OK
+python -W error::ResourceWarning -m unittest discover -s tests   # expect: Ran 211 tests ... OK
 python tools/repo_check.py .                                       # expect: RESULT: PASS (0 finding(s))
 python tools/token_estimate.py --help
 ```

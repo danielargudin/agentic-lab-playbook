@@ -18,7 +18,7 @@ New here? [`docs/START-HERE.md`](docs/START-HERE.md) is the ten-minute path; [`d
 
 This is early and we are still learning how to share it well.
 
-- **Solid:** the 210 tests run offline with only Python, the commands in the worked examples are run by the test suite, and every headline claim in [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md) carries a label (VERIFIED, REPORTED, UNKNOWN and so on).
+- **Solid:** the 211 tests run offline with only Python, the commands in the worked examples are run by the test suite, and every headline claim in [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md) carries a label (VERIFIED, REPORTED, UNKNOWN and so on).
 - **Early:** the evidence is one studio over about six weeks. The reference code is single-machine, file-based and unaudited. [`SCORECARD.md`](SCORECARD.md) is our own grading, not an outside review. The guides are point-in-time and may go stale.
 - **Feedback:** if something is wrong, unclear or missing, please [open an issue](https://github.com/danielargudin/agentic-lab-playbook/issues/new/choose) (bug or idea) or send a pull request ([`CONTRIBUTING.md`](CONTRIBUTING.md)). For a security problem, use the private report described in [`SECURITY.md`](SECURITY.md).
 
@@ -46,11 +46,11 @@ Start with [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md): every headline cl
 ```bash
 git clone https://github.com/danielargudin/agentic-lab-playbook.git
 cd agentic-lab-playbook
-python -W error::ResourceWarning -m unittest discover -s tests   # 210 tests: 10 tools, 9 features, repo checks; no install needed
+python -W error::ResourceWarning -m unittest discover -s tests   # 211 tests: 10 tools, 9 features, repo checks; no install needed
 python tools/vram_calc.py --params 8 --quant q4_k_m --context 8192 --layers 32 --kv-heads 8 --head-dim 128 --vram 12
 ```
 
-Expect `Ran 210 tests ... OK` in a couple of seconds. Use `python3` or `py` if `python` is not on your PATH; the CI matrix and the versions actually run are listed in [`SCORECARD.md`](SCORECARD.md). The vram command ends with `verdict : FITS COMFORTABLY (57% of VRAM)`.
+Expect `Ran 211 tests ... OK` in a couple of seconds. Use `python3` or `py` if `python` is not on your PATH; the CI matrix and the versions actually run are listed in [`SCORECARD.md`](SCORECARD.md). The vram command ends with `verdict : FITS COMFORTABLY (57% of VRAM)`.
 
 The test result says the code does what its tests say. It says nothing about your environment, and nothing about whether the rules in the ADRs are right.
 
