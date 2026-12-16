@@ -130,7 +130,11 @@ class PrivacyScreen(unittest.TestCase):
         except (OSError, subprocess.CalledProcessError):
             self.skipTest("git unavailable")
         emails = {e.strip() for e in log.splitlines() if e.strip()}
-        self.assertLessEqual(emails, {"noreply@rafikiaos.com", "noreply@github.com"})
+        allowed = {"noreply@rafikiaos.com", "noreply@github.com"}
+        # GitHub's own private-address form: <id>+<login>@users.noreply.github.com
+        stray = {e for e in emails if e not in allowed
+                 and not re.fullmatch(r"\d+\+[A-Za-z0-9-]+@users\.noreply\.github\.com", e)}
+        self.assertEqual(stray, set())
 
 
 if __name__ == "__main__":
