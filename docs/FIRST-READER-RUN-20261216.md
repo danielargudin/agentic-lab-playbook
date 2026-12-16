@@ -53,3 +53,7 @@ I did not write a new rule. I did run the example rules over this repository's o
 ## What this run does not show
 
 Linux and macOS (CI covers Ubuntu, see [`SCORECARD.md`](../SCORECARD.md)), any Python other than 3.14.4, a reader who has never used a terminal, or whether the rules are right for your setup.
+
+## Second pass after the fixes
+
+Same machine, a new clean clone of `main` at `9d9a531`. `python -W error::ResourceWarning -m unittest discover -s tests` printed `Ran 211 tests ... OK`; `python tools/repo_check.py .` printed `RESULT: PASS (0 finding(s))`; the new closure_merge row printed `RESULT: FAIL (dry run, nothing written)` as the page now says it should; `git status --short` printed nothing. GitHub Actions for that commit: all four jobs (Ubuntu 3.10, 3.12, 3.13 and Windows 3.12) passed.
