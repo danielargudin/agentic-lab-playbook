@@ -2,6 +2,8 @@
 
 All data here is synthetic (`docs/examples/data/ex1/`). The commands are run by `tests/test_examples.py`, so they cannot silently rot.
 
+Short on time? The one-page [result card](01-result-card.md) lists the commands, what pass and fail look like, and what a pass does not mean.
+
 **Scenario.** An agent retried an action after a missing response, and the same comment went out twice. We want the fix to survive: a retro that cannot end in "be more careful", a lint that catches the same mistake in the next draft.
 
 ## Step 1: write the retro and gate it

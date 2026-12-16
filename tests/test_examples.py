@@ -37,6 +37,28 @@ class Example1IncidentToGate(unittest.TestCase):
         self.assertIn("[L-002]", out)
 
 
+class Example1ResultCard(unittest.TestCase):
+    """The card quotes exit codes and result lines; they must match what the tools print."""
+
+    def test_card_matches_the_tools(self):
+        with open(os.path.join(ROOT, "docs", "examples", "01-result-card.md"), encoding="utf-8") as f:
+            card = f.read()
+        code, out = run("retro_gate.py", "docs/examples/data/ex1/retro-good.md", "--root", ".")
+        self.assertEqual((code, out.strip().splitlines()[-1]), (0, "RESULT: PASS"))
+        code, out = run("retro_gate.py", "docs/examples/data/ex1/retro-bad.md")
+        self.assertEqual((code, out.strip().splitlines()[-1]), (1, "RESULT: FAIL"))
+        code, out = run("lesson_lint.py", "tools/examples/lesson_rules.json",
+                        "docs/examples/data/ex1/workflow-draft.md", "--summary")
+        self.assertEqual((code, out.strip().splitlines()[-1]), (1, "RESULT: FAIL (2 finding(s))"))
+        self.assertIn("L-001: 1 hit(s)", out)
+        self.assertIn("L-002: 1 hit(s)", out)
+        for needle in ("RESULT: PASS", "RESULT: FAIL (2 finding(s))", "root cause stops at a person",
+                       "wider fix is 'n/a'", "check section names no backticked path or command",
+                       "retro_gate.py docs/examples/data/ex1/retro-good.md --root .",
+                       "lesson_lint.py tools/examples/lesson_rules.json docs/examples/data/ex1/workflow-draft.md --summary"):
+            self.assertIn(needle, card)
+
+
 class Example2ClosureMerge(unittest.TestCase):
     def test_merge_flow(self):
         with tempfile.TemporaryDirectory() as d:
