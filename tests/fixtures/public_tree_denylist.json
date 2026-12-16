@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "about": "Patterns that must never appear in this public repository (any tracked file, any file name, any commit message). Read by tests/test_public_tree_denylist.py. Each rule lists strings it must match and strings it must not match (the two characters {} inside an example are removed before use, so the examples do not trip the repository screens), so a broken pattern fails the suite instead of silently passing. This file is the only file excluded from the scan, because it has to contain the examples. A pattern screen is not a secret scanner: it cannot see names, prose, or secrets that do not look like these shapes.",
+  "scan_exclude": [
+    "tests/fixtures/public_tree_denylist.json"
+  ],
+  "email_allowlist": [
+    "noreply@rafikiaos.com",
+    "noreply@github.com",
+    "noreply@anthropic.com",
+    "a@b.c"
+  ],
+  "rules": [
+    {
+      "id": "private-ipv4",
+      "why": "RFC 1918, link-local and carrier-grade NAT ranges reveal a private network layout.",
+      "pattern": "\\b(?:192\\.168|10\\.\\d{1,3}|172\\.(?:1[6-9]|2\\d|3[01])|169\\.254|100\\.(?:6[4-9]|[7-9]\\d|1[01]\\d|12[0-7]))\\.\\d{1,3}\\.\\d{1,3}\\b",
+      "must_match": [
+        "192.{}168.1.20",
+        "10.{}0.0.5",
+        "172.{}16.4.9",
+        "172.{}31.255.1",
+        "169.{}254.10.2",
+        "100.{}64.1.1"
+      ],
+      "must_not_match": [
+        "172.32.0.1",
+        "8.8.8.8",
+        "version 3.10.2",
+        "100.128.0.1"
+      ]
+    },
+    {
+      "id": "unc-path",
+      "why": "A UNC path names an internal file server and share.",
+      "pattern": "\\\\\\\\[A-Za-z][\\w.-]*\\\\[\\w$]+",
+      "must_match": [
+        "\\\\fileserver\\share",
+        "\\\\host.example\\c$"
+      ],
+      "must_not_match": [
+        "a\\\\b",
+        "https://example.com/a/b"
+      ]
+    },
+    {
+      "id": "windows-private-drive-path",
+      "why": "A Windows user-profile or working-drive path reveals a username or machine layout.",
+      "pattern": "(?i)\\b[a-z]:[\\\\/]+(?:users|documents and settings|production|rafiki[\\w-]*|projects|work)[\\\\/]",
+      "must_match": [
+        "C:\\Users\\someone\\x",
+        "D:/{}Users/someone/x",
+        "R:\\production\\x",
+        "C:\\rafiki-aos\\x"
+      ],
+      "must_not_match": [
+        "C:/x.txt",
+        "the users folder",
+        "a:b"
+      ]
+    },
+    {
+      "id": "unix-home-path",
+      "why": "A home-directory path reveals a username.",
+      "pattern": "(?:^|[\\s\"'`(=:])(?:/home/[a-z][\\w.-]*|/Users/[A-Za-z][\\w.-]*|~[a-z][\\w.-]*)/",
+      "must_match": [
+        "cd /home{}/someone/work",
+        "path=/Users{}/someone/x"
+      ],
+      "must_not_match": [
+        "https://example.com/home/",
+        "see /etc/passwd",
+        "~/work"
+      ]
+    },
+    {
+      "id": "private-hostname",
+      "why": "Hostnames under private or local-only suffixes reveal internal infrastructure. Specific machine and user names are covered by name_hashes below.",
+      "pattern": "(?i)\\b[a-z0-9][\\w-]*\\.(?:local|lan|internal|home|corp|intranet|localdomain)\\b",
+      "must_match": [
+        "printer.local",
+        "build.internal",
+        "files.corp",
+        "host.localdomain"
+      ],
+      "must_not_match": [
+        "a NAS is a network disk",
+        "locale.getlocale",
+        "example.com",
+        "home.html"
+      ]
+    },
+    {
+      "id": "email-address",
+      "why": "Personal or work email addresses. Only the noreply addresses in email_allowlist may appear.",
+      "pattern": "\\b[\\w.+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+\\b",
+      "allowlist_key": "email_allowlist",
+      "must_match": [
+        "someone@example.com",
+        "first.last@company.org"
+      ],
+      "must_not_match": [
+        "@danielargudin",
+        "pkg@v4",
+        "user at example dot com"
+      ]
+    },
+    {
+      "id": "employer-marker",
+      "why": "Employer name or domain. Stored in pieces so this file does not spell it out.",
+      "pattern_parts": [
+        "(?i)s",
+        "gws|southern ",
+        "glazer"
+      ],
+      "must_match_parts": [
+        [
+          "s",
+          "gws.com"
+        ],
+        [
+          "Southern ",
+          "Glazer"
+        ]
+      ],
+      "must_not_match": [
+        "swgs",
+        "southern lights"
+      ]
+    },
+    {
+      "id": "provider-token",
+      "why": "Token shapes for common providers.",
+      "pattern": "\\bsk-[A-Za-z0-9_-]{20,}|\\bghp_[A-Za-z0-9]{20,}|\\bgithub_pat_\\w{20,}|\\bgh[osu]_[A-Za-z0-9]{20,}|\\bAKIA[0-9A-Z]{16}\\b|\\bxox[bpas]-[A-Za-z0-9-]{10,}|\\bAIza[0-9A-Za-z_-]{30,}|\\bhf_[A-Za-z0-9]{30,}|\\bAIza|\\beyJ[A-Za-z0-9_-]{10,}\\.eyJ[A-Za-z0-9_-]{10,}",
+      "must_match": [
+        "sk{}-abcdefghijklmnopqrstuvwx",
+        "ghp{}_abcdefghijklmnopqrstuvwx",
+        "AKIA{}ABCDEFGHIJKLMNOP",
+        "xox{}b-1234567890-abc",
+        "hf{}_abcdefghijklmnopqrstuvwxyz012345",
+        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0"
+      ],
+      "must_not_match": [
+        "sk-short",
+        "task-based",
+        "ghp_short"
+      ]
+    },
+    {
+      "id": "private-key-header",
+      "why": "A private key block.",
+      "pattern": "BEGIN [A-Z ]*PRIVATE KEY",
+      "must_match": [
+        "-----BEGIN RSA PRIVATE{} KEY-----",
+        "BEGIN PRIVATE{} KEY"
+      ],
+      "must_not_match": [
+        "a public key",
+        "BEGIN PUBLIC KEY"
+      ]
+    },
+    {
+      "id": "credential-assignment",
+      "why": "A key, secret, password or token assigned a long literal value.",
+      "pattern": "(?i)(?:api[_-]?key|secret|passw(?:or)?d|token|bearer)\\s*[:=]\\s*['\"]?[A-Za-z0-9_/+=-]{16,}",
+      "must_match": [
+        "api_key = abcdefghijklmnop1234",
+        "password: \"hunter2hunter2hunter2\"",
+        "TOKEN=abcdefghijklmnopqrst"
+      ],
+      "must_not_match": [
+        "token = None",
+        "password: required",
+        "secret.txt",
+        "tokens: 12"
+      ]
+    }
+  ],
+  "name_hashes": {
+    "about": "SHA-256 of the lowercase token, so this public file does not spell the private names it guards. Every word-like token in every tracked file, file name and commit message is hashed and compared. Short names can be guessed from a hash; this keeps them out of casual reading, not out of reach of someone determined. The last entry is a synthetic example used to test the mechanism.",
+    "example_token": "ExamplePrivateHost",
+    "sha256": [
+      "fe8e821ccdb3778eba5266e187ec32e96ed3c8d224cf59f7c03ed7e4656e220b",
+      "1fe89d571a58566141386a22898e471dbdc5282b54bab0c2680527e46dc856bb",
+      "ac7a89c282194aa6fd19ee0916325e2e5a7ccb0635056a2dcbcb084bc1f71fd8",
+      "6b0451fcc2dc138f5a958e179df110ee247e16aa1b83f5f462e7f32d2d2de796",
+      "e88c54446b9d5ac41630298b8746c20fd6015f92140359f176281860f26c78d2",
+      "f3b412580ad81c1a0ae9753f80f040d7737325742fe10800cdc2e3e10d168743"
+    ]
+  }
+}

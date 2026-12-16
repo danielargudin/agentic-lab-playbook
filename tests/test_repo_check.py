@@ -42,7 +42,7 @@ class RepoCheckTests(unittest.TestCase):
         self.assertEqual(rc.run(self.root), [])
 
     def test_builtin_deny_patterns(self):
-        bad = {"a.md": "host " + "192." + "168.1.20 here", "b.md": "path C:\\Users\\someone\\x",
+        bad = {"a.md": "host " + "192." + "168.1.20 here", "b.md": "path C:\\" + "Users\\someone\\x",
                "c.md": "share \\\\fileserver\\media", "d.md": "key ghp_" + "a" * 24,
                "e.md": "-----BEGIN RSA PRIVATE " + "KEY-----", "f.md": "172." + "20.0.5"}
         for k, v in bad.items():
