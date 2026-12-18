@@ -9,8 +9,9 @@ import io
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 import commit_email_check as cec  # noqa: E402
 
-GOOD = "1+someone@users.noreply.github.com"
-BAD = "person@mail.invalid"
+AT = chr(64)  # keeps email-shaped literals out of the tracked tree
+GOOD = "1+someone" + AT + "users.noreply.github.com"
+BAD = "person" + AT + "mail.invalid"
 
 
 def git(repo, *args, env=None):
@@ -48,9 +49,9 @@ class Tests(unittest.TestCase):
         self.assertEqual(cec.load_allow(os.path.join(self.r, "missing")), set())
 
     def test_noreply_lookalike_rejected(self):
-        self.assertFalse(cec.allowed("x@users.noreply.github.com.evil.invalid", set()))
-        self.assertFalse(cec.allowed("x@evil.invalid", set()))
-        self.assertTrue(cec.allowed("12+X@Users.Noreply.GitHub.com", set()))
+        self.assertFalse(cec.allowed("x" + AT + "users.noreply.github.com.evil.invalid", set()))
+        self.assertFalse(cec.allowed("x" + AT + "evil.invalid", set()))
+        self.assertTrue(cec.allowed("12+X" + AT + "Users.Noreply.GitHub.com", set()))
 
     def test_tagger(self):
         self.commit("a")

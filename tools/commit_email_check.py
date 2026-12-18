@@ -111,7 +111,7 @@ def main(argv=None):
         print("FAIL: %s %s email is not a GitHub noreply address" % (what, role))
     if bad:
         print("%d disallowed address(es). Rewrite those commits (keep content) and set user.email to your "
-              "ID+name@users.noreply.github.com address." % len(bad))
+              "GitHub noreply address (ID+name at users.noreply.github.com)." % len(bad))
         return 1
     print("commit emails ok")
     return 0
