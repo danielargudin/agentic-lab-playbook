@@ -18,7 +18,7 @@ New here? [`docs/START-HERE.md`](docs/START-HERE.md) is the ten-minute path; [`d
 
 This is early and we are still learning how to share it well.
 
-- **Solid:** the 211 tests run offline with only Python, the commands in the worked examples are run by the test suite, and every headline claim in [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md) carries a label (VERIFIED, REPORTED, UNKNOWN and so on).
+- **Solid:** the 227 tests run offline with only Python, the commands in the worked examples are run by the test suite, and every headline claim in [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md) carries a label (VERIFIED, REPORTED, UNKNOWN and so on).
 - **Early:** the evidence is one studio over about six weeks. The reference code is single-machine, file-based and unaudited. [`SCORECARD.md`](SCORECARD.md) is our own grading, not an outside review. The guides are point-in-time and may go stale.
 - **Feedback:** if something is wrong, unclear or missing, please [open an issue](https://github.com/danielargudin/agentic-lab-playbook/issues/new/choose) (bug or idea) or send a pull request ([`CONTRIBUTING.md`](CONTRIBUTING.md)). For a security problem, use the private report described in [`SECURITY.md`](SECURITY.md).
 
@@ -35,7 +35,7 @@ This is early and we are still learning how to share it well.
 | UNKNOWN is not zero | [`features/unknown_not_zero`](features/unknown_not_zero/), ADR 0009 | A value that was not read prints UNKNOWN, never 0. |
 | Red-seat review | [`skills/red-seat`](skills/red-seat/SKILL.md), ADR 0006 | Named failure classes (false green, done without evidence, stale count, claim past evidence) applied to public output. |
 | Receipts and verified handoffs | ADR 0003, [`tools/verify_handoff.py`](tools/verify_handoff.py), [`tools/sha_verify.py`](tools/README.md#sha_verify) | Hash-checked checkpoint bundles and `SHA256SUMS` files. |
-| Gate tools you can run on your own files | [`tools/README.md`](tools/README.md) | `retro_gate` (a retro must name a mechanism and a check), `lesson_lint` (rules carry their incident), `post_lint` (pre-publish lint with a receipt id), `rubric_panel` (UNKNOWN is not zero; disagreement holds), `closure_merge` (single-writer ledger), `repo_check` (links, deny patterns, stated counts). |
+| Gate tools you can run on your own files | [`tools/README.md`](tools/README.md) | `retro_gate` (a retro must name a mechanism and a check), `lesson_lint` (rules carry their incident), `post_lint` (pre-publish lint with a receipt id), `rubric_panel` (UNKNOWN is not zero; disagreement holds), `closure_merge` (single-writer ledger), `repo_check` (links, deny patterns, stated counts), `repo_manifest` (machine-readable inventory, checked for drift). |
 | Worked examples | [`docs/examples/`](docs/examples/01-incident-to-gate.md) | Three end-to-end walkthroughs whose commands are run by the test suite. |
 | Measured bake-offs and serving recipes | [genesis-recipes](https://github.com/BeeatriceAI/genesis-recipes) | Our companion repository: recipes with raw files and SHA256SUMS, each number labelled MEASURED or REPORTED, failures included. |
 
@@ -46,11 +46,13 @@ Start with [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md): every headline cl
 ```bash
 git clone https://github.com/danielargudin/agentic-lab-playbook.git
 cd agentic-lab-playbook
-python -W error::ResourceWarning -m unittest discover -s tests   # 211 tests: 10 tools, 9 features, repo checks; no install needed
+python -W error::ResourceWarning -m unittest discover -s tests   # 227 tests: 10 tools, 9 features, repo checks; no install needed
 python tools/vram_calc.py --params 8 --quant q4_k_m --context 8192 --layers 32 --kv-heads 8 --head-dim 128 --vram 12
 ```
 
-Expect `Ran 211 tests ... OK` in a couple of seconds. Use `python3` or `py` if `python` is not on your PATH; the CI matrix and the versions actually run are listed in [`SCORECARD.md`](SCORECARD.md). The vram command ends with `verdict : FITS COMFORTABLY (57% of VRAM)`.
+Expect `Ran 227 tests ... OK` in about ten seconds (8 s on the author's machine, 2026-12-18). Use `python3` or `py` if `python` is not on your PATH; the CI matrix and the versions actually run are listed in [`SCORECARD.md`](SCORECARD.md). The vram command ends with `verdict : FITS COMFORTABLY (57% of VRAM)`.
+
+Windows PowerShell: the commands above are single-line and run as written (the only change is `py` or `python` for `python3`). For the multi-line and `<`-redirect examples in the guides, PowerShell versions are given next to them (see section 6 and 7 of [`guides/RECIPES.md`](guides/RECIPES.md)); the KV-cache lines printed there are checked by a test.
 
 The test result says the code does what its tests say. It says nothing about your environment, and nothing about whether the rules in the ADRs are right.
 
@@ -58,14 +60,14 @@ The test result says the code does what its tests say. It says nothing about you
 
 | Path | What it is |
 |---|---|
-| `AGENTS.md`, `llms.txt` | Orientation for agents and crawlers. |
+| `AGENTS.md`, `llms.txt`, `REPO-MANIFEST.json` | Orientation for agents and crawlers; the manifest is generated and drift-checked by `tools/repo_manifest.py`. |
 | `CLAIMS-AND-EVIDENCE.md` | Claim -> evidence -> status table. |
 | `GLOSSARY.md` | The vocabulary (gate, red seat, ledger, never-twice, lane, slice ...). |
 | `AGENT_STANDARDS.md` | Coding-standards-style rules for agent behaviour: facts, evidence, deletion, writers, posting, untrusted input. |
 | `docs/adr/` | 10 architecture decision records (Context, Decision, Consequences, Status). |
 | `skills/` | 12 `SKILL.md` files in Claude Code skill format. Copy a folder into `.claude/skills/`. |
 | `features/` | 9 small standard-library reference implementations with unit tests. Index: `features/README.md`. |
-| `tools/` | 10 stdlib command-line tools with tests; index in `tools/README.md`. |
+| `tools/` | 11 stdlib command-line tools with tests; index in `tools/README.md`. |
 | `docs/` | [`START-HERE.md`](docs/START-HERE.md) (ten minutes), [`ARCHITECTURE.md`](docs/ARCHITECTURE.md) (diagrams), [`FAQ.md`](docs/FAQ.md), [`LIMITS.md`](docs/LIMITS.md) (what does not work), `examples/`, `releases/`. |
 | `guides/` | Local-model material, below. |
 

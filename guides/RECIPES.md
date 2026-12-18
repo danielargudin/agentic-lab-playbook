@@ -30,6 +30,8 @@ python tools/vram_calc.py --params 8 --quant q4_k_m --context 8192 \
   --layers 32 --kv-heads 8 --head-dim 128 --vram 12
 ```
 
+(In Windows PowerShell put it on one line, or end each line with a backtick instead of `\`.)
+
 ## 1. Ten-minute start with Ollama (easiest)
 
 1. Install from [ollama.com](https://ollama.com/download) (Windows, macOS, Linux).
@@ -95,6 +97,25 @@ for c in 4096 16384 65536; do
 done
 ```
 
+Windows PowerShell (no `grep`, no `for ... in`, backtick instead of `\`):
+
+```powershell
+foreach ($c in 4096, 16384, 65536) {
+  python tools/vram_calc.py --params 8 --quant q4_k_m --context $c `
+    --layers 32 --kv-heads 8 --head-dim 128 | Select-String "KV cache" | ForEach-Object { $_.Line }
+}
+```
+
+Both print the same three lines (run on 2026-12-18, Python 3.14.4, Windows 11, PowerShell 5.1):
+
+```
+KV cache        :     0.54 GB  (0.50 GiB)  [ctx 4096 x batch 1, 2 B/elem]
+KV cache        :     2.15 GB  (2.00 GiB)  [ctx 16384 x batch 1, 2 B/elem]
+KV cache        :     8.59 GB  (8.00 GiB)  [ctx 65536 x batch 1, 2 B/elem]
+```
+
+The POSIX form was not re-run on Windows (there is no bash in that shell); the cache sizes follow the formula in `tools/vram_calc.py`.
+
 Each 4x of context is 4x the cache. A 128k "capable" model may not be usable at 128k
 on your machine. Quantizing the cache (`--cache-type-k q8_0` in llama.cpp **[VERIFY]**)
 halves it.
@@ -105,6 +126,12 @@ halves it.
 python tools/token_estimate.py - < myfile.txt
 ```
 
+PowerShell has no `<` redirection; pipe the file in instead. Do not pass the file name as an argument: the tool would estimate the name itself as text.
+
+```powershell
+Get-Content -Raw myfile.txt | python tools/token_estimate.py -
+```
+
 Approximation only (see the guide), but enough to know whether it fits the context.
 
 ## 10 fun mini-projects (all offline, all copy-paste)
@@ -112,7 +139,7 @@ Approximation only (see the guide), but enough to know whether it fits the conte
 1. **Rubber-duck on a plane.** Run a 3B model, explain your bug to it. Free, private, no wifi.
 2. **Roast my résumé locally.** Paste your CV; nothing leaves your machine.
 3. **Meeting notes to action items.** Paste the transcript, ask for owners and dates.
-4. **Explain this log.** `tail -n 200 app.log | ollama run llama3.2:3b "What went wrong?"`
+4. **Explain this log.** `tail -n 200 app.log | ollama run llama3.2:3b "What went wrong?"` (PowerShell: `Get-Content app.log -Tail 200 | ollama run llama3.2:3b "What went wrong?"`; UNVERIFIED, not run)
 5. **Commit message writer.** `git diff --staged | ollama run llama3.2:3b "Write a one-line commit message"`
 6. **Quant taste test.** Same model, Q2_K vs Q4_K_M vs Q8_0, same ten prompts. Where does it break?
 7. **Tokenizer zoo.** Run `token_estimate.py` on English, Spanish, Japanese and a code file. Which costs most?

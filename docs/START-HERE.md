@@ -10,7 +10,7 @@ cd agentic-lab-playbook
 python -W error::ResourceWarning -m unittest discover -s tests
 ```
 
-Expect `Ran 211 tests ... OK`. Use `python3` or `py` if `python` is not on your PATH. The suite has been run locally on Python 3.11, 3.13 and 3.14; CI runs 3.10, 3.12 and 3.13 on Ubuntu and 3.12 on Windows (see [`SCORECARD.md`](../SCORECARD.md)).
+Expect `Ran 227 tests ... OK`. Use `python3` or `py` if `python` is not on your PATH. The suite has been run locally on Python 3.11, 3.13 and 3.14; CI runs 3.10, 3.12 and 3.13 on Ubuntu and 3.12 on Windows (see [`SCORECARD.md`](../SCORECARD.md)).
 
 ## 1. Choose a path
 
@@ -23,7 +23,7 @@ Expect `Ran 211 tests ... OK`. Use `python3` or `py` if `python` is not on your 
 | Check my own docs repo for broken links and private strings | [`tools/README.md`](../tools/README.md#repo_check) | `python tools/repo_check.py .` | `RESULT: PASS (0 finding(s))` on this repository |
 | Know whether a model fits my GPU | [`guides/LOCAL-MODELS-101.md`](../guides/LOCAL-MODELS-101.md) | `python tools/vram_calc.py --params 8 --quant q4_k_m --context 8192 --layers 32 --kv-heads 8 --head-dim 128 --vram 12` | ends with `verdict : FITS COMFORTABLY (57% of VRAM)` |
 
-On Windows, paths in tool output may show a mix of `/` and `\`. That is cosmetic.
+On Windows, paths in tool output may show a mix of `/` and `\`. That is cosmetic. Every command in the table is a single line and runs unchanged in PowerShell. In the guides, POSIX-only forms (`for ... in`, `grep`, `<` redirection, `\` line continuation) have a PowerShell twin right below them; start with [`guides/RECIPES.md`](../guides/RECIPES.md) sections 6 and 7.
 
 A fresh-reader run of this page, with exact output and the revision it was pinned to, is in [`FIRST-READER-RUN-20261216.md`](FIRST-READER-RUN-20261216.md).
 
