@@ -204,6 +204,12 @@
       "summary": ""
     },
     {
+      "name": "commit_email_check",
+      "path": "tools/commit_email_check.py",
+      "test": "tests/test_commit_email_check.py",
+      "summary": ""
+    },
+    {
       "name": "lesson_lint",
       "path": "tools/lesson_lint.py",
       "test": "tests/test_lesson_lint.py",
@@ -269,7 +275,7 @@
       "id": "A1",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "The 11 tools and 9 reference features have unit tests, and all pass."
+      "claim": "The 12 tools and 9 reference features have unit tests, and all pass."
     },
     {
       "id": "A2",
@@ -281,7 +287,7 @@
       "id": "A3",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "The repo holds 10 ADRs, 12 skills, 9 features, 11 tools."
+      "claim": "The repo holds 10 ADRs, 12 skills, 9 features, 12 tools."
     },
     {
       "id": "A10",

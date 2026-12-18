@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased - 2026-12-18
+- Added: `tools/commit_email_check.py` (fails if any commit author, committer or tagger email is not a GitHub noreply address; allowlist file `.commit-email-allow`), `tools/hooks/pre-push` template, and a CI step that runs it on full history. Tools: 12.
 - Fixed (found by the new race test): `features/never_twice` could record the same intent twice when two processes ran at once (all six test processes won; expected one). `record_intent` and `resolve` now run under an `O_EXCL` guard file. A crash that leaves a half-written last line now returns HOLD (`RECONCILE: ... partial line`) instead of raising or passing; a corrupt line anywhere else raises `ValueError`.
 - Fixed (found by the new race test): `features/lane_lock` guard acquisition crashed on Windows with `FileNotFoundError` or `PermissionError` when another process removed the guard file between our open and our stat (one run in about six). Both are now retried.
 - Tests: `ConcurrencyAndCrashTests` (never_twice, 4), `ConcurrencyTests` (lane_lock, 2), `tests/test_guides.py` (3: the KV-cache lines in `guides/RECIPES.md` must match `tools/vram_calc.py`, every POSIX loop has a PowerShell twin), `tests/test_repo_manifest.py` (6). 227 tests in total (was 211).

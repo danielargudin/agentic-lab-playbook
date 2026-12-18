@@ -59,7 +59,7 @@ Still a self-assessment. An AI-simulated two-persona grade (not an outside revie
 | Clarity | 4.8 | PowerShell twins for every POSIX-only snippet in the guides, with output copied from a real run; Windows note in README and START-HERE. Not 5: the README is still long and uses studio vocabulary early. |
 | Safety and privacy | 4.4 | Lowered from 4.6: two public commits (`038de70`, `84b6ca2`) carry a work address and CI was red because of it. Fixed for new commits; the two are an explicit, capped exception until the owner approves a history rewrite (`docs/LIMITS.md`, CLAIMS D5). |
 | Usefulness | 4.6 | Unchanged in scope; Windows readers can now follow the guides, and never_twice is safe against concurrent writers on one machine. Still one studio's evidence, no outside adopter. |
-| Maintenance | 4.8 | Manifest drift check in CI, concurrency tests, 11 tools indexed. No linter, no dependabot, no release automation. |
+| Maintenance | 4.8 | Manifest drift check in CI, concurrency tests, 12 tools indexed. No linter, no dependabot, no release automation. |
 | Honesty | 5 | The leaked-address exception, the bugs the new tests found and what is still UNKNOWN are stated in `docs/LIMITS.md`, CLAIMS and CHANGELOG. |
 
 v4 mean: 4.74 (4.8+4.8+4.8+4.4+4.6+4.8+5 = 33.2, divided by 7 = 4.74). v3 was 4.71; the gain is small on purpose.

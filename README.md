@@ -67,7 +67,7 @@ The test result says the code does what its tests say. It says nothing about you
 | `docs/adr/` | 10 architecture decision records (Context, Decision, Consequences, Status). |
 | `skills/` | 12 `SKILL.md` files in Claude Code skill format. Copy a folder into `.claude/skills/`. |
 | `features/` | 9 small standard-library reference implementations with unit tests. Index: `features/README.md`. |
-| `tools/` | 11 stdlib command-line tools with tests; index in `tools/README.md`. |
+| `tools/` | 12 stdlib command-line tools with tests; index in `tools/README.md`. |
 | `docs/` | [`START-HERE.md`](docs/START-HERE.md) (ten minutes), [`ARCHITECTURE.md`](docs/ARCHITECTURE.md) (diagrams), [`FAQ.md`](docs/FAQ.md), [`LIMITS.md`](docs/LIMITS.md) (what does not work), `examples/`, `releases/`. |
 | `guides/` | Local-model material, below. |
 

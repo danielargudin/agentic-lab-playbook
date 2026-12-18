@@ -4,7 +4,7 @@ Orientation for AI agents and automated reviewers reading this repository.
 
 ## What this repository is
 
-A playbook from a solo, agent-run studio: operating rules for agents that share files, accounts and queues; 10 architecture decision records (ADRs), each tied to a dated incident; 12 reusable skills; 9 small reference implementations with tests; 11 stdlib command-line tools; and local-model guides. It is not a framework, a benchmark or a product. Evidence base: roughly November to December 2026, one studio, no controlled comparisons.
+A playbook from a solo, agent-run studio: operating rules for agents that share files, accounts and queues; 10 architecture decision records (ADRs), each tied to a dated incident; 12 reusable skills; 9 small reference implementations with tests; 12 stdlib command-line tools; and local-model guides. It is not a framework, a benchmark or a product. Evidence base: roughly November to December 2026, one studio, no controlled comparisons.
 
 ## Structure
 

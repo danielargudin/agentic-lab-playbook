@@ -12,6 +12,7 @@ Command-line utilities, Python standard library only, each with unit tests in `t
 | [`post_lint.py`](#post_lint) | Config-driven pre-publish lint for a draft; prints a receipt id on pass. |
 | [`repo_check.py`](#repo_check) | Broken links, deny patterns and stated-count checks for any docs repo. |
 | [`repo_manifest.py`](#repo_manifest) | Print or check a machine-readable inventory (`REPO-MANIFEST.json`): ADRs, skills, features, tools, claim statuses. |
+| [`commit_email_check.py`](#commit_email_check) | Fail if any commit author, committer or tagger email is not a GitHub noreply address. |
 | [`verify_handoff.py`](verify_handoff.py) | Verify a checkpoint zip against its manifest (see ADR 0003). |
 | [`vram_calc.py`](vram_calc.py) | Estimate model memory (arithmetic, not a measurement). |
 | [`token_estimate.py`](token_estimate.py) | Approximate token count (flagged as approximate). |
@@ -74,3 +75,11 @@ Builds the JSON inventory that is committed as `REPO-MANIFEST.json` (no test cou
 python tools/repo_check.py [ROOT] [--deny REGEX] [--deny-file FILE] [--claim "REGEX=GLOB"] [--skip links|deny|claims] [--allow-unused]
 ```
 Relative Markdown links (fenced code ignored); built-in deny screen (private IPv4 ranges, UNC paths, user-profile paths, token-shaped strings, private-key headers) plus yours; stated counts (`--claim "(\d+) decision records=docs/adr/[0-9]*.md"` fails if any doc says another number, or if the claim matches no text at all). A pattern screen, not a secret scanner.
+
+## commit_email_check
+
+```
+python tools/commit_email_check.py [REPO] [--rev REV ...] [--allow-file FILE]
+python tools/commit_email_check.py --pre-push REPO     # reads git pre-push lines on stdin
+```
+Scans every branch and tag (author, committer, annotated-tag tagger). Only `@users.noreply.github.com` addresses pass, plus exact addresses listed in `.commit-email-allow`. Offending addresses are never printed, only the commit, the role and a count. CI runs it with full history (`fetch-depth: 0`). Local guard: `cp tools/hooks/pre-push .git/hooks/pre-push`; it also refuses a push when `git config user.email` is not a noreply address. Exit 0 clean, 1 offending address, 2 bad input.
