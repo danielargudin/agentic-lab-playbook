@@ -85,5 +85,72 @@ class NeverTwiceTests(unittest.TestCase):
         self.assertEqual(rc, 0)
 
 
+RACE_CHILD = r"""
+import os, sys, time
+sys.path.insert(0, sys.argv[1])
+import never_twice as nt
+start = float(sys.argv[3])
+while time.time() < start:
+    pass
+try:
+    nt.Ledger(sys.argv[2]).record_intent("@acme", "same post text")
+    print("WON")
+except nt.DuplicateAction:
+    print("REFUSED")
+"""
+
+
+class ConcurrencyAndCrashTests(unittest.TestCase):
+    """Real processes on one machine; the lock is a file, not a distributed lock."""
+
+    def test_parallel_processes_record_one_intent_only(self):
+        import subprocess
+        import time
+        here = os.path.dirname(os.path.abspath(__file__))
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "ledger.jsonl")
+            start = time.time() + 2.0
+            procs = [subprocess.Popen([sys.executable, "-c", RACE_CHILD, here, path, repr(start)],
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                     for _ in range(6)]
+            outs = []
+            for p in procs:
+                out, err = p.communicate(timeout=60)
+                self.assertEqual(p.returncode, 0, err)
+                outs.append(out.strip())
+            self.assertEqual(outs.count("WON"), 1, outs)
+            rows = [l for l in pathlib.Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
+            self.assertEqual(len(rows), 1)
+            self.assertFalse(os.path.exists(path + ".guard"))
+
+    def test_torn_last_line_holds_instead_of_passing(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "ledger.jsonl")
+            led = nt.Ledger(path, clock=lambda: 1000.0)
+            led.record_intent("@acme", "first")
+            with open(path, "a", encoding="utf-8") as f:
+                f.write('{"account": "acme", "hash": "ab')  # a crash mid-write: no newline, invalid JSON
+            decision = led.check("@acme", "something else entirely")
+            self.assertFalse(decision.allowed)
+            self.assertIn("partial", decision.reason)
+            with self.assertRaises(nt.DuplicateAction):
+                led.record_intent("@acme", "something else entirely")
+
+    def test_corrupt_middle_line_is_an_error_not_a_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "ledger.jsonl")
+            pathlib.Path(path).write_text("not json\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                nt.Ledger(path).check("@acme", "x")
+
+    def test_intent_without_resolution_survives_a_new_process(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "ledger.jsonl")
+            nt.Ledger(path).record_intent("@acme", "crash after intent")
+            again = nt.Ledger(path).check("@acme", "crash after intent")  # a fresh object: nothing in memory
+            self.assertFalse(again.allowed)
+            self.assertIn("RECONCILE", again.reason)
+
+
 if __name__ == "__main__":
     unittest.main()

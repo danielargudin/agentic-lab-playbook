@@ -91,5 +91,53 @@ class LaneLockTests(unittest.TestCase):
         self.assertFalse(os.path.exists(self.path + ".guard"))
 
 
+RACE_CHILD = r"""
+import os, sys, time
+sys.path.insert(0, sys.argv[1])
+import lane_lock as ll
+start = float(sys.argv[3])
+while time.time() < start:
+    pass
+ok = ll.LaneLock(sys.argv[2], stale_after=600).try_acquire("proc-" + sys.argv[4], "race")
+print("WON" if ok else "BUSY")
+"""
+
+
+class ConcurrencyTests(unittest.TestCase):
+    """Real processes on one machine; this is a file mutex, not a distributed lock."""
+
+    def test_parallel_processes_exactly_one_wins(self):
+        import subprocess
+        import time
+        here = os.path.dirname(os.path.abspath(__file__))
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "lane.lock")
+            start = time.time() + 2.0
+            procs = [subprocess.Popen([sys.executable, "-c", RACE_CHILD, here, path, repr(start), str(i)],
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                     for i in range(6)]
+            outs = []
+            for p in procs:
+                out, err = p.communicate(timeout=60)
+                self.assertEqual(p.returncode, 0, err)
+                outs.append(out.strip())
+            self.assertEqual(outs.count("WON"), 1, outs)
+            lines = [l for l in pathlib.Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
+            self.assertEqual([l.split(" ")[1] for l in lines], ["ACTIVE"])
+            self.assertFalse(os.path.exists(path + ".guard"))
+
+    def test_holder_that_never_releases_goes_stale_and_is_broken(self):
+        clock = Clock()
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "lane.lock")
+            lk = ll.LaneLock(path, stale_after=600, clock=clock, sleep=clock.sleep)
+            lk.try_acquire("crashed-agent", "long job")  # then the process dies: no release
+            clock.t += 601
+            self.assertEqual(lk.state()[0], "STALE")
+            self.assertTrue(lk.try_acquire("next-agent"))
+            text = pathlib.Path(path).read_text(encoding="utf-8")
+            self.assertIn("stale-broken-by:next-agent", text)
+
+
 if __name__ == "__main__":
     unittest.main()

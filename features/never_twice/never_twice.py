@@ -16,7 +16,16 @@ Lifecycle of one action:  intent -> done | failed | unknown
     someone reads the live state and calls reconcile(). A missing response is
     not a failure; retrying blind is how duplicates happen.
   * failed means "observed that it did not happen"; a retry is then allowed.
+
+Concurrency and crashes (one machine, one filesystem; not a distributed lock):
+  * check-then-append runs under a short-lived O_EXCL guard file (`<ledger>.guard`),
+    so two processes cannot both record the same intent.
+  * A crash in the middle of a write leaves a partial last line. That is treated as
+    an unknown outcome: check() returns HOLD until a person inspects the file and
+    deletes or completes the partial line. An unparseable line anywhere else raises
+    ValueError. Neither case is ever read as "no prior entry".
 """
+import contextlib
 import hashlib
 import json
 import os
@@ -71,9 +80,36 @@ class Decision:
 
 
 class Ledger:
-    def __init__(self, path, clock=time.time):
+    def __init__(self, path, clock=time.time, sleep=time.sleep):
         self.path = path
+        self.guard = path + ".guard"
         self.clock = clock
+        self.sleep = sleep
+
+    @contextlib.contextmanager
+    def _guarded(self):
+        for _ in range(500):
+            try:
+                fd = os.open(self.guard, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                break
+            except (FileExistsError, PermissionError):
+                # PermissionError: on Windows a guard that is being deleted cannot be reopened yet.
+                try:
+                    stale = time.time() - os.path.getmtime(self.guard) > 30
+                except OSError:
+                    stale = False
+                if stale:
+                    with contextlib.suppress(OSError):
+                        os.remove(self.guard)
+                self.sleep(0.01)
+        else:
+            raise TimeoutError("guard file busy: %s" % self.guard)
+        try:
+            yield
+        finally:
+            os.close(fd)
+            with contextlib.suppress(OSError):
+                os.remove(self.guard)
 
     # -- storage ---------------------------------------------------------
     def _append(self, row):
@@ -82,11 +118,28 @@ class Ledger:
         with open(self.path, "a", encoding="utf-8") as f:
             f.write(line)
 
-    def _rows(self):
+    def _read(self):
+        """Return (rows, torn). torn is True when the last line is a partial write."""
         if not os.path.exists(self.path):
-            return []
+            return [], False
         with open(self.path, encoding="utf-8") as f:
-            return [json.loads(l) for l in f if l.strip()]
+            lines = f.read().split("\n")
+        rows, torn = [], False
+        last = max((i for i, l in enumerate(lines) if l.strip()), default=-1)
+        for i, line in enumerate(lines):
+            if not line.strip():
+                continue
+            try:
+                rows.append(json.loads(line))
+            except ValueError:
+                if i == last and i == len(lines) - 1:  # no trailing newline: a crash mid-append
+                    torn = True
+                else:
+                    raise ValueError("%s line %d is not valid JSON; refusing to guess" % (self.path, i + 1))
+        return rows, torn
+
+    def _rows(self):
+        return self._read()[0]
 
     def entries(self):
         """Fold the log into {id: entry} with the latest status."""
@@ -105,6 +158,9 @@ class Ledger:
 
     # -- decisions -------------------------------------------------------
     def check(self, account, text, permalink=None):
+        if self._read()[1]:
+            return Decision(False, "RECONCILE: the ledger ends with a partial line (a crash mid-write?); "
+                            "inspect %s and fix it by hand before any action" % self.path)
         acc, h, pl = norm_account(account), content_hash(text), norm_permalink(permalink)
         same, blocking = [], []
         for e in self.entries().values():
@@ -123,23 +179,27 @@ class Ledger:
         return Decision(True, "clear: no prior entry for this key")
 
     def record_intent(self, account, text, permalink=None):
-        d = self.check(account, text, permalink)
-        if not d.allowed:
-            raise DuplicateAction(d)
-        n = len(self._rows()) + 1
-        aid = "A%04d" % n
-        self._append({"kind": "intent", "id": aid, "account": norm_account(account),
-                      "account_raw": account, "hash": content_hash(text),
-                      "permalink": norm_permalink(permalink)})
-        return aid
+        with self._guarded():
+            d = self.check(account, text, permalink)
+            if not d.allowed:
+                raise DuplicateAction(d)
+            n = len(self._rows()) + 1
+            aid = "A%04d" % n
+            self._append({"kind": "intent", "id": aid, "account": norm_account(account),
+                          "account_raw": account, "hash": content_hash(text),
+                          "permalink": norm_permalink(permalink)})
+            return aid
 
     def resolve(self, aid, status, permalink=None, note=""):
         if status not in (DONE, FAILED, UNKNOWN):
             raise ValueError("status must be done, failed or unknown")
-        if aid not in self.entries():
-            raise KeyError(aid)
-        self._append({"kind": "resolve", "id": aid, "status": status,
-                      "permalink": norm_permalink(permalink), "note": note})
+        with self._guarded():
+            if self._read()[1]:
+                raise ValueError("ledger ends with a partial line; inspect %s first" % self.path)
+            if aid not in self.entries():
+                raise KeyError(aid)
+            self._append({"kind": "resolve", "id": aid, "status": status,
+                          "permalink": norm_permalink(permalink), "note": note})
 
     def reconcile(self, aid, observed_live):
         """After reading the live state: observed_live True -> done, False -> failed."""

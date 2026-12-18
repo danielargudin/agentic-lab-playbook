@@ -71,8 +71,13 @@ class LaneLock:
             try:
                 fd = os.open(self.guard, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
                 break
-            except FileExistsError:
-                if time.time() - os.path.getmtime(self.guard) > 30:  # real clock: mtime is real
+            except (FileExistsError, PermissionError):
+                # PermissionError: on Windows a guard that is being deleted cannot be reopened yet.
+                try:
+                    stale = time.time() - os.path.getmtime(self.guard) > 30  # real clock: mtime is real
+                except OSError:  # the holder removed it between our open and our stat: just retry
+                    stale = False
+                if stale:
                     with contextlib.suppress(OSError):
                         os.remove(self.guard)
                 self.sleep(0.01)
