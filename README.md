@@ -136,3 +136,12 @@ Starter tasks: [`GOOD-FIRST-ISSUES.md`](GOOD-FIRST-ISSUES.md). Rules: [`CONTRIBU
 MIT (see `LICENSE`). Use it, fork it, adapt it; examples are ours, so verify before you adopt. Cite it with `CITATION.cff`. Changes: `CHANGELOG.md`.
 
 Not affiliated with or endorsed by Alibaba/Qwen, Ollama, Hugging Face, Anthropic or any other project named here; names are used to describe tools and models.
+
+## More from the same author
+
+- [genesis-recipes](https://github.com/BeeatriceAI/genesis-recipes): local-LLM benchmark recipes
+- [benchgate](https://github.com/BeeatriceAI/benchgate): gated LLM benchmark for shared servers
+- [ledgerchain](https://github.com/BeeatriceAI/ledgerchain): tamper-evident JSONL ledger
+- [postgate](https://github.com/BeeatriceAI/postgate): pre-publish gate for social captions
+- [Qwen4-35B-A3B GGUF quantized models](https://huggingface.co/rafikiaos/Qwen4-35B-A3B-GGUF-noimatrix) on Hugging Face
+- Built by the rafikiAOS studio: shop, music, books, apps at [rafikiaos.com](https://rafikiaos.com)
