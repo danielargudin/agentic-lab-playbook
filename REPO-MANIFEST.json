@@ -1,0 +1,479 @@
+{
+  "schema": 1,
+  "name": "agentic-lab-playbook",
+  "version": "0.3.0",
+  "license": "MIT",
+  "language": "python (standard library only)",
+  "entry_points": [
+    "AGENTS.md",
+    "llms.txt",
+    "CLAIMS-AND-EVIDENCE.md",
+    "docs/START-HERE.md",
+    "docs/LIMITS.md",
+    "SCORECARD.md"
+  ],
+  "verify": [
+    "python -W error::ResourceWarning -m unittest discover -s tests",
+    "python tools/repo_check.py ."
+  ],
+  "adrs": [
+    {
+      "id": "0001",
+      "path": "docs/adr/0001-decisions-ledger-before-asking.md",
+      "title": "0001. Read the decisions ledger before asking the owner",
+      "status": "Accepted (rule from 2026-11-23, extended 2026-12-09)"
+    },
+    {
+      "id": "0002",
+      "path": "docs/adr/0002-lessons-become-gates-not-notes.md",
+      "title": "0002. Lessons become gates, not notes",
+      "status": "Accepted (owner ruling 2026-11-30; reinforced 2026-12-07)"
+    },
+    {
+      "id": "0003",
+      "path": "docs/adr/0003-verified-handoffs.md",
+      "title": "0003. Verified handoffs: our own hashes, never the sender's scripts",
+      "status": "Accepted (practised from 2026-12-09)"
+    },
+    {
+      "id": "0004",
+      "path": "docs/adr/0004-one-chrome-lane-lock-and-single-writer.md",
+      "title": "0004. One browser lane holder at a time, and one writer per resource",
+      "status": "Accepted (2026-11-23; per-domain parallel lanes withdrawn the same day)"
+    },
+    {
+      "id": "0005",
+      "path": "docs/adr/0005-split-the-monster-chat-into-lanes-and-slices.md",
+      "title": "0005. Split the monster chat into lanes and slices",
+      "status": "Accepted (2026-12-10)"
+    },
+    {
+      "id": "0006",
+      "path": "docs/adr/0006-red-seat-panels-for-public-output.md",
+      "title": "0006. Red seat panels for public output",
+      "status": "Accepted (owner ruling 2026-11-13; panels extended 2026-12-07)"
+    },
+    {
+      "id": "0007",
+      "path": "docs/adr/0007-never-twice-posting-ledger-and-identity-read-back.md",
+      "title": "0007. Never-twice posting ledger and identity read-back",
+      "status": "Accepted (rules accumulated 2026-11-25 to 2026-12-10)"
+    },
+    {
+      "id": "0008",
+      "path": "docs/adr/0008-local-first-models-where-it-pays.md",
+      "title": "0008. Local-first models where it pays, and say only what was measured",
+      "status": "Accepted (2026-12-04 routing direction); numbers below are from files on disk, not from vendor claims"
+    },
+    {
+      "id": "0009",
+      "path": "docs/adr/0009-unknown-is-not-zero-reporting.md",
+      "title": "0009. UNKNOWN is not zero",
+      "status": "Accepted (applied across reporting from 2026-11-24; restated 2026-12-10)"
+    },
+    {
+      "id": "0010",
+      "path": "docs/adr/0010-own-yes-categories-and-standing-delegation.md",
+      "title": "0010. Own-yes categories and standing delegation",
+      "status": "Accepted (owner statements 2026-10-19, widened 2026-10-21 and 2026-10-22/23; money caps restated 2026-12-09/10)"
+    }
+  ],
+  "skills": [
+    {
+      "name": "domain-modeling",
+      "path": "skills/domain-modeling/SKILL.md",
+      "description": "Build or extend GLOSSARY.md together with the agent by extracting terms from real files, defining each in plain words, and linking to the enforcing artifact. Use when new terms keep causing misunderstandings or when onboarding an agent."
+    },
+    {
+      "name": "five-questions-speed-claims",
+      "path": "skills/five-questions-speed-claims/SKILL.md",
+      "description": "Interrogate any speed, throughput or \"faster/cheaper/better\" claim about a model or pipeline before repeating or publishing it. Use before quoting benchmark numbers, rates per hour, or comparisons."
+    },
+    {
+      "name": "grill-with-ledger",
+      "path": "skills/grill-with-ledger/SKILL.md",
+      "description": "Interview the owner about a plan, but only on questions the decisions ledger and memory do not already answer. Use before asking any question, building a decision card, or starting a spec."
+    },
+    {
+      "name": "post-preflight",
+      "path": "skills/post-preflight/SKILL.md",
+      "description": "Run the pre-submit checks for any public post, upload, comment or schedule: intent entry, identity read-back, gate, spacing, attachment read-back, never-twice. Use immediately before typing or clicking Post."
+    },
+    {
+      "name": "red-seat",
+      "path": "skills/red-seat/SKILL.md",
+      "description": "Run an independent adversarial review of work before it goes public or is called done. Use before posts, listings, repos, results claims, releases, and when a report says \"done\" or \"green\"."
+    },
+    {
+      "name": "retro-to-gate",
+      "path": "skills/retro-to-gate/SKILL.md",
+      "description": "Turn a mistake into an RCA, a wider sweep, and a check that fails closed (lint, test or gate script). Use after any defect, repeated correction or incident."
+    },
+    {
+      "name": "split-a-monster-task",
+      "path": "skills/split-a-monster-task/SKILL.md",
+      "description": "Break a huge backlog or a hung long-running session into lanes and small slices that each return one verifiable hand-back. Use when one conversation owns hundreds of items, stalls, or loses context."
+    },
+    {
+      "name": "teach",
+      "path": "skills/teach/SKILL.md",
+      "description": "Explain a system back to the user from its files, with citations, an honest list of what could not be read, and a short check for understanding. Use when onboarding, auditing, or when the user asks how something works."
+    },
+    {
+      "name": "to-handoff",
+      "path": "skills/to-handoff/SKILL.md",
+      "description": "Package a long-running task's state into a checkpoint bundle with manifest, hashes, status table and an explicit needs-owner list, so another session can resume. Use at the end of a work block or before handing a lane to someone else."
+    },
+    {
+      "name": "to-spec",
+      "path": "skills/to-spec/SKILL.md",
+      "description": "Turn a conversation or a rough request into a one-page spec with acceptance checks, evidence rules and stop conditions. Use before building a workflow, product, release or automation."
+    },
+    {
+      "name": "unslop-the-claims",
+      "path": "skills/unslop-the-claims/SKILL.md",
+      "description": "Strip invented numbers, vague adjectives and unsupported claims from a draft, and mark what cannot be traced as [VERIFY]. Use before publishing copy, articles, reports or posts."
+    },
+    {
+      "name": "verify-handoff",
+      "path": "skills/verify-handoff/SKILL.md",
+      "description": "Verify a received archive or handoff bundle with your own hashes and manifest checks, without running any script shipped inside it. Use when a zip, checkpoint or hand-back arrives from another session or tool."
+    }
+  ],
+  "features": [
+    {
+      "name": "decisions_ledger",
+      "path": "features/decisions_ledger",
+      "readme": "features/decisions_ledger/README.md",
+      "test": "features/decisions_ledger/test_decisions_ledger.py"
+    },
+    {
+      "name": "gpu_hum",
+      "path": "features/gpu_hum",
+      "readme": "features/gpu_hum/README.md",
+      "test": "features/gpu_hum/test_gpu_hum.py"
+    },
+    {
+      "name": "handoff_bundle",
+      "path": "features/handoff_bundle",
+      "readme": "features/handoff_bundle/README.md",
+      "test": "features/handoff_bundle/test_handoff_bundle.py"
+    },
+    {
+      "name": "lane_lock",
+      "path": "features/lane_lock",
+      "readme": "features/lane_lock/README.md",
+      "test": "features/lane_lock/test_lane_lock.py"
+    },
+    {
+      "name": "lessons_to_gate",
+      "path": "features/lessons_to_gate",
+      "readme": "features/lessons_to_gate/README.md",
+      "test": "features/lessons_to_gate/test_lessons_to_gate.py"
+    },
+    {
+      "name": "never_twice",
+      "path": "features/never_twice",
+      "readme": "features/never_twice/README.md",
+      "test": "features/never_twice/test_never_twice.py"
+    },
+    {
+      "name": "preflight_gate",
+      "path": "features/preflight_gate",
+      "readme": "features/preflight_gate/README.md",
+      "test": "features/preflight_gate/test_preflight_gate.py"
+    },
+    {
+      "name": "standup_digest",
+      "path": "features/standup_digest",
+      "readme": "features/standup_digest/README.md",
+      "test": "features/standup_digest/test_standup_digest.py"
+    },
+    {
+      "name": "unknown_not_zero",
+      "path": "features/unknown_not_zero",
+      "readme": "features/unknown_not_zero/README.md",
+      "test": "features/unknown_not_zero/test_unknown_not_zero.py"
+    }
+  ],
+  "tools": [
+    {
+      "name": "closure_merge",
+      "path": "tools/closure_merge.py",
+      "test": "tests/test_closure_merge.py",
+      "summary": ""
+    },
+    {
+      "name": "lesson_lint",
+      "path": "tools/lesson_lint.py",
+      "test": "tests/test_lesson_lint.py",
+      "summary": ""
+    },
+    {
+      "name": "post_lint",
+      "path": "tools/post_lint.py",
+      "test": "tests/test_post_lint.py",
+      "summary": ""
+    },
+    {
+      "name": "repo_check",
+      "path": "tools/repo_check.py",
+      "test": "tests/test_repo_check.py",
+      "summary": ""
+    },
+    {
+      "name": "repo_manifest",
+      "path": "tools/repo_manifest.py",
+      "test": "tests/test_repo_manifest.py",
+      "summary": ""
+    },
+    {
+      "name": "retro_gate",
+      "path": "tools/retro_gate.py",
+      "test": "tests/test_retro_gate.py",
+      "summary": ""
+    },
+    {
+      "name": "rubric_panel",
+      "path": "tools/rubric_panel.py",
+      "test": "tests/test_rubric_panel.py",
+      "summary": ""
+    },
+    {
+      "name": "sha_verify",
+      "path": "tools/sha_verify.py",
+      "test": "tests/test_sha_verify.py",
+      "summary": ""
+    },
+    {
+      "name": "token_estimate",
+      "path": "tools/token_estimate.py",
+      "test": "tests/test_token_estimate.py",
+      "summary": ""
+    },
+    {
+      "name": "verify_handoff",
+      "path": "tools/verify_handoff.py",
+      "test": "tests/test_verify_handoff.py",
+      "summary": ""
+    },
+    {
+      "name": "vram_calc",
+      "path": "tools/vram_calc.py",
+      "test": "tests/test_vram_calc.py",
+      "summary": ""
+    }
+  ],
+  "claims": [
+    {
+      "id": "A1",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED",
+      "claim": "The 11 tools and 9 reference features have unit tests, and all pass."
+    },
+    {
+      "id": "A2",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED",
+      "claim": "`python -m pytest -q tests` collects only the 148 tests in `tests/` (147 pass, 1 skipped), not the 227 total (counted 2026-12-18: 148 of 227)."
+    },
+    {
+      "id": "A3",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED",
+      "claim": "The repo holds 10 ADRs, 12 skills, 9 features, 11 tools."
+    },
+    {
+      "id": "A10",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED (screen only)",
+      "claim": "The working tree has no private LAN address, UNC or user-profile path, employer marker, token-shaped string, or non-noreply commit email."
+    },
+    {
+      "id": "A13",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED (screen only)",
+      "claim": "No tracked file, file name or commit message matches the public-tree denylist: private ranges, UNC and home paths, private hostnames, email addresses other than noreply ones, employer marker, token shapes, private-key headers, credential assignments, and a hashed list of private machine and user names. Each rule is tested against its own examples."
+    },
+    {
+      "id": "A14",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED",
+      "claim": "The CI workflow pins every action by full commit SHA, uses a read-only token, references no secrets and sets a timeout."
+    },
+    {
+      "id": "A15",
+      "status": "REPORTED",
+      "status_text": "REPORTED",
+      "claim": "A one-off regex pass over every commit (diffs, messages, author fields; 18 commits at 4456aec) found no private path, address, hostname, token shape or non-noreply email."
+    },
+    {
+      "id": "A4",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED (arithmetic only; not a memory measurement)",
+      "claim": "The VRAM calculator follows `weights = params x bits / 8` plus KV cache `2 x layers x kv_heads x head_dim x bytes x context`, times a 1.15 overhead factor."
+    },
+    {
+      "id": "A5",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED for the reference code. The incidents that motivated it: REPORTED (B1).",
+      "claim": "The never-twice ledger blocks a duplicate irreversible action and blocks a blind retry after an unknown outcome."
+    },
+    {
+      "id": "A6",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED (six-process race and a stale-holder case on one machine, Windows 11; Linux runs only in CI); behaviour under heavy load or on a network share UNKNOWN",
+      "claim": "The lane lock makes acquisition atomic with an `O_EXCL` guard file and detects stale locks."
+    },
+    {
+      "id": "A7",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED",
+      "claim": "An empty preflight gate or a raising check returns HOLD."
+    },
+    {
+      "id": "A8",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED",
+      "claim": "A missing measurement prints UNKNOWN, never 0."
+    },
+    {
+      "id": "A9",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED",
+      "claim": "A written lesson can be turned into an executable lint and uncovered lessons are listed."
+    },
+    {
+      "id": "A16",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED (single machine; not a distributed lock; not run against power loss)",
+      "claim": "Two processes cannot both record the same intent in the never-twice ledger, and a crash that leaves a half-written last line blocks action instead of passing."
+    },
+    {
+      "id": "A17",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED (arithmetic and inventory only)",
+      "claim": "`REPO-MANIFEST.json` matches the repository, and the KV-cache numbers printed in `guides/RECIPES.md` match what `tools/vram_calc.py` prints."
+    },
+    {
+      "id": "A11",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED (synthetic data)",
+      "claim": "The seven gate tools fail closed: empty input, an unknown platform, a missing score, an empty checksum file and an unusable path are failures, not passes."
+    },
+    {
+      "id": "A12",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED (fixtures; not a claim about production)",
+      "claim": "The commands in `docs/examples/` produce the output shown there."
+    },
+    {
+      "id": "B1",
+      "status": "REPORTED",
+      "status_text": "REPORTED. Lesson files and release logs are in a private repository. Not reproducible from public material.",
+      "claim": "The ADRs record real incidents with dates (for example ADR 0002 band-tee art printed too high on 2026-11-23 and 2026-12-07; ADR 0007 duplicate comments after a retry)."
+    },
+    {
+      "id": "B2",
+      "status": "REPORTED",
+      "status_text": "REPORTED. Source counters not published.",
+      "claim": "Before 2026-12-04, 272 of 273 agents used one resident model; about 10,000 requests; average about 122k prompt tokens."
+    },
+    {
+      "id": "B3",
+      "status": "REPORTED",
+      "status_text": "REPORTED. Sample size not recorded here.",
+      "claim": "Median 20.9 s and p95 168 s for a first benchmark, with the disk share UNKNOWN."
+    },
+    {
+      "id": "B4",
+      "status": "UNVERIFIED",
+      "status_text": "UNVERIFIED. One studio, weeks, no controlled comparison, no before/after measurement.",
+      "claim": "The rules \"held\" for us."
+    },
+    {
+      "id": "C1",
+      "status": "REPORTED",
+      "status_text": "REPORTED. Hashes in that recipe are of private originals.",
+      "claim": "Cold-start disk effect: first request of about 101,747 prompt tokens took about 990 s on a hard disk with a fresh server; a fresh server with page cache evicted took 43 s for 225,044 tokens on NVMe; a warm server on the hard disk took 94 s for 249,173 tokens."
+    },
+    {
+      "id": "C2",
+      "status": "REPORTED",
+      "status_text": "REPORTED. We cannot show the `nvidia-smi` output here.",
+      "claim": "The served setup: llama.cpp build b12977, Q8_0 weights in 3 shards (about 49 GB), q8_0 KV cache, 4 slots sharing a 1,048,576-token pool, MTP draft depth 3; the process held about 62 GiB of one GPU per `nvidia-smi` on 2026-12-11."
+    },
+    {
+      "id": "C3",
+      "status": "ESTIMATE",
+      "status_text": "ESTIMATE. Consistent with the 49 GB shard sizes (measured 2026-12-11). Not confirmed by a tensor-type dump.",
+      "claim": "Q8_0 weights of Qwen4-35B-A3B are about 49 GB on disk while 35e9 x 8.5 / 8 predicts about 37 GB."
+    },
+    {
+      "id": "C4",
+      "status": "MEASURED-EXTERNAL",
+      "status_text": "MEASURED-EXTERNAL",
+      "claim": "Image-model seconds per image on one card, from 253 jobs."
+    },
+    {
+      "id": "C5",
+      "status": "MEASURED-EXTERNAL",
+      "status_text": "MEASURED-EXTERNAL (small sample)",
+      "claim": "Kinetic prompts versus label-only prompts, frame-difference proxy: 1.4 and 2.6 versus 10.1 to 19.3."
+    },
+    {
+      "id": "C6",
+      "status": "MEASURED-EXTERNAL",
+      "status_text": "MEASURED-EXTERNAL",
+      "claim": "Held frames: 33.5 s of a 195 s cut (17.2 percent)."
+    },
+    {
+      "id": "C7",
+      "status": "MEASURED-EXTERNAL",
+      "status_text": "MEASURED-EXTERNAL",
+      "claim": "A second large-context request overran a 262,144-token shared cache in four episodes."
+    },
+    {
+      "id": "C8",
+      "status": "UNKNOWN",
+      "status_text": "UNKNOWN",
+      "claim": "Quality parity with hosted models, \"better\", \"cheaper\" or \"faster than X\"."
+    },
+    {
+      "id": "C9",
+      "status": "UNKNOWN",
+      "status_text": "UNKNOWN",
+      "claim": "Throughput with more than one concurrent request on the Qwen4 setup; Q8_0 versus FP8/BF16 quality deltas; tool-call pass-through beyond light testing."
+    },
+    {
+      "id": "D1",
+      "status": "REPORTED",
+      "status_text": "REPORTED (our statement)",
+      "claim": "The text and code were written with AI assistance and approved by the owner."
+    },
+    {
+      "id": "D2",
+      "status": "REPORTED",
+      "status_text": "REPORTED",
+      "claim": "Commands in the guides were \"checked against upstream docs on 2026-12-10/11\"."
+    },
+    {
+      "id": "D3",
+      "status": "UNVERIFIED",
+      "status_text": "UNVERIFIED (provenance UNKNOWN)",
+      "claim": "`assets/hero.png` is the hero image."
+    },
+    {
+      "id": "D5",
+      "status": "OPEN",
+      "status_text": "OPEN (known exception; VERIFIED for every other commit)",
+      "claim": "Every commit author and committer address is a noreply address."
+    },
+    {
+      "id": "D4",
+      "status": "UNVERIFIED",
+      "status_text": "UNVERIFIED",
+      "claim": "Third-party facts in `guides/ENTERPRISE-OPEN-WEIGHTS.md` (a named vendor model)."
+    }
+  ]
+}

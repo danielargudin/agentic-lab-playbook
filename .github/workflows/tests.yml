@@ -37,3 +37,4 @@ jobs:
           python tools/repo_check.py . \
             --claim '(\d+) architecture decision records=docs/adr/[0-9]*.md' \
             --claim '(\d+) `SKILL\.md` files=skills/*/SKILL.md'
+          python tools/repo_manifest.py . --check REPO-MANIFEST.json

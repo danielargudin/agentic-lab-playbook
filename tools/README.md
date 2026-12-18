@@ -11,6 +11,7 @@ Command-line utilities, Python standard library only, each with unit tests in `t
 | [`lesson_lint.py`](#lesson_lint) | Scan a tree for patterns past incidents banned; every rule carries its story. |
 | [`post_lint.py`](#post_lint) | Config-driven pre-publish lint for a draft; prints a receipt id on pass. |
 | [`repo_check.py`](#repo_check) | Broken links, deny patterns and stated-count checks for any docs repo. |
+| [`repo_manifest.py`](#repo_manifest) | Print or check a machine-readable inventory (`REPO-MANIFEST.json`): ADRs, skills, features, tools, claim statuses. |
 | [`verify_handoff.py`](verify_handoff.py) | Verify a checkpoint zip against its manifest (see ADR 0003). |
 | [`vram_calc.py`](vram_calc.py) | Estimate model memory (arithmetic, not a measurement). |
 | [`token_estimate.py`](token_estimate.py) | Approximate token count (flagged as approximate). |
@@ -59,6 +60,13 @@ Rules need `id`, `pattern`, `message`, `lesson`, `incident`; optional `files` gl
 python tools/post_lint.py --rules RULES.json --platform NAME [--text-file FILE]
 ```
 Per platform: `min_chars max_chars min_hashtags max_hashtags url_in_body required_phrases`; global `banned_phrases`. Also fails on leftover placeholders (`TODO`, `TBD`, `[VERIFY]`, `{{...}}`), duplicate hashtags and runs of blank lines. An unknown platform or empty text fails. On pass prints `receipt=<12 hex>` of sha256(platform + text). The limits in `examples/post_rules.json` are placeholders.
+
+## repo_manifest
+
+```
+python tools/repo_manifest.py [ROOT] [--write FILE | --check FILE]
+```
+Builds the JSON inventory that is committed as `REPO-MANIFEST.json` (no test count, no timestamp, so it only changes when the inventory does). `--check` exits 1 if the committed file is stale and 2 on a missing root or file; a test and the CI consistency step both run it. A claim row without a recognised status label is reported as `UNLABELLED`.
 
 ## repo_check
 

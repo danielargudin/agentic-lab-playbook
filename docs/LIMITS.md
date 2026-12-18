@@ -11,7 +11,7 @@ Read this before adopting anything. It is deliberately blunt.
 ## Code limits
 
 - **Single machine, file based.** Every tool reads and writes local files. There is no cross-host locking, no database and no network service.
-- **No concurrency guarantee.** [`closure_merge`](../tools/README.md#closure_merge) writes atomically and backs up, but two simultaneous runs can race. `features/lane_lock` has single-process tests only; behaviour under heavy contention is UNKNOWN.
+- **No concurrency guarantee.** [`closure_merge`](../tools/README.md#closure_merge) writes atomically and backs up, but two simultaneous runs can race. `features/lane_lock` and `features/never_twice` are tested with six real processes racing on one machine (exactly one wins) and with a simulated crash; behaviour under heavy contention, on a network share, or after power loss is UNKNOWN. Neither is a distributed lock.
 - **Not a security boundary.** The privacy and deny-pattern screens ([`repo_check`](../tools/README.md#repo_check)) match shapes such as private IP ranges and token prefixes. They cannot see a name, a secret that looks ordinary, or private facts written in prose. They are a last line of cheap defence, not a secret scanner. The public-tree denylist test (`tests/test_public_tree_denylist.py`) has the same limit: it cannot recognise a personal name or a private fact written in plain prose. Use a dedicated scanner and human review before publishing.
 - **Regex is not understanding.** [`lesson_lint`](../tools/README.md#lesson_lint) and [`post_lint`](../tools/README.md#post_lint) catch wording. A rephrased mistake gets through. A rule that matches too much trains people to suppress it.
 - **A gate can only check what it was told to check.** [`retro_gate`](../tools/README.md#retro_gate) verifies a retro has a mechanism and a check; it cannot tell whether the mechanism is correct. [`rubric_panel`](../tools/README.md#rubric_panel) aggregates numbers; it cannot tell whether the graders were independent.
@@ -25,6 +25,8 @@ Read this before adopting anything. It is deliberately blunt.
 - No controlled comparison of the local-model serving guides: throughput under concurrent requests, quality difference between quantizations and tool-call pass-through beyond light testing are UNKNOWN ([`CLAIMS-AND-EVIDENCE.md`](../CLAIMS-AND-EVIDENCE.md) C8, C9).
 
 ## Known rough edges
+
+- **Two public commits carry a non-noreply author address.** `038de70` and `84b6ca2` (2026-12-18) were committed from a machine whose global git identity was a work address; the address is not repeated here. Removing it needs a history rewrite and a force push, which only the owner can approve, so it is OPEN. `tests/test_repo_consistency.py` lists exactly those two SHAs in `KNOWN_UNREWRITTEN`, fails for any other commit, and a second test caps the list at two entries. Treat the address as already public until the history is rewritten (and even then, forks and caches may hold it).
 
 - `closure_merge` compares `ts` as text; mixed time formats sort wrongly.
 - `repo_check --claim` takes one capture group; it cannot compare two numbers in one sentence.
