@@ -140,7 +140,7 @@ Not affiliated with or endorsed by Alibaba/Qwen, Ollama, Hugging Face, Anthropic
 ## More from the same author
 
 - [genesis-recipes](https://github.com/BeeatriceAI/genesis-recipes): local-LLM benchmark recipes
-- [benchgate](https://github.com/BeeatriceAI/benchgate): gated LLM benchmark for shared servers
+- [benchgate](https://github.com/BeeatriceAI/benchgate): gated LLM benchmark for shared servers (v0.1.0 draft)
 - [ledgerchain](https://github.com/BeeatriceAI/ledgerchain): tamper-evident JSONL ledger
 - [postgate](https://github.com/BeeatriceAI/postgate): pre-publish gate for social captions
 - [Qwen4-35B-A3B GGUF quantized models](https://huggingface.co/rafikiaos/Qwen4-35B-A3B-GGUF-noimatrix) on Hugging Face
