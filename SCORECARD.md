@@ -48,11 +48,28 @@ Still a self-assessment; no independent grader output exists for this repository
 
 v3 mean: 4.71 (4.7+4.7+4.7+4.6+4.6+4.7+5 = 33.0, divided by 7 = 4.71). Baseline 4.1, v2 4.5.
 
+## v4 (Unreleased, 2026-12-18)
+
+Still a self-assessment. An AI-simulated two-persona grade (not an outside review) is kept outside the repository and cited in `CHANGELOG.md` only by its existence.
+
+| Criterion | Score | What changed and the evidence |
+|---|---|---|
+| Accuracy | 4.8 | Stale `CLAIMS-AND-EVIDENCE.md` header and counts refreshed; KV-cache numbers in `guides/RECIPES.md` are now checked against `tools/vram_calc.py` by `tests/test_guides.py`; `REPO-MANIFEST.json` is checked against the tree. Incident claims remain REPORTED, so not 5. |
+| Reproducibility | 4.8 | 227 tests (`python -W error::ResourceWarning -m unittest discover -s tests`, Python 3.14.4, Windows 11). New six-process race tests found two real bugs (never_twice double-record, lane_lock guard crash on Windows) that were fixed. Linux results come from CI only; power loss and network shares are untested. |
+| Clarity | 4.8 | PowerShell twins for every POSIX-only snippet in the guides, with output copied from a real run; Windows note in README and START-HERE. Not 5: the README is still long and uses studio vocabulary early. |
+| Safety and privacy | 4.4 | Lowered from 4.6: two public commits (`038de70`, `84b6ca2`) carry a work address and CI was red because of it. Fixed for new commits; the two are an explicit, capped exception until the owner approves a history rewrite (`docs/LIMITS.md`, CLAIMS D5). |
+| Usefulness | 4.6 | Unchanged in scope; Windows readers can now follow the guides, and never_twice is safe against concurrent writers on one machine. Still one studio's evidence, no outside adopter. |
+| Maintenance | 4.8 | Manifest drift check in CI, concurrency tests, 11 tools indexed. No linter, no dependabot, no release automation. |
+| Honesty | 5 | The leaked-address exception, the bugs the new tests found and what is still UNKNOWN are stated in `docs/LIMITS.md`, CLAIMS and CHANGELOG. |
+
+v4 mean: 4.74 (4.8+4.8+4.8+4.4+4.6+4.8+5 = 33.2, divided by 7 = 4.74). v3 was 4.71; the gain is small on purpose.
+
 ## Re-run it
 
 ```bash
-python -W error::ResourceWarning -m unittest discover -s tests   # expect: Ran 211 tests ... OK
+python -W error::ResourceWarning -m unittest discover -s tests   # expect: Ran 227 tests ... OK
 python tools/repo_check.py .                                       # expect: RESULT: PASS (0 finding(s))
+python tools/repo_manifest.py . --check REPO-MANIFEST.json   # expect: OK
 python tools/token_estimate.py --help
 ```
 

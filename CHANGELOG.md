@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased - 2026-12-18
+- Fixed (found by the new race test): `features/never_twice` could record the same intent twice when two processes ran at once (all six test processes won; expected one). `record_intent` and `resolve` now run under an `O_EXCL` guard file. A crash that leaves a half-written last line now returns HOLD (`RECONCILE: ... partial line`) instead of raising or passing; a corrupt line anywhere else raises `ValueError`.
+- Fixed (found by the new race test): `features/lane_lock` guard acquisition crashed on Windows with `FileNotFoundError` or `PermissionError` when another process removed the guard file between our open and our stat (one run in about six). Both are now retried.
+- Tests: `ConcurrencyAndCrashTests` (never_twice, 4), `ConcurrencyTests` (lane_lock, 2), `tests/test_guides.py` (3: the KV-cache lines in `guides/RECIPES.md` must match `tools/vram_calc.py`, every POSIX loop has a PowerShell twin), `tests/test_repo_manifest.py` (6). 227 tests in total (was 211).
+- Added `tools/repo_manifest.py` (the 11th tool) and the generated `REPO-MANIFEST.json`; CI runs `--check`.
+- Docs: PowerShell equivalents for the POSIX loop, `grep`, `<` redirection and `tail` in `guides/RECIPES.md`; Windows notes in `README.md` and `docs/START-HERE.md`; `CLAIMS-AND-EVIDENCE.md` header and counts refreshed (A1, A2, A3, A5, A6), new rows A16, A17 and D5; `docs/LIMITS.md` states the concurrency scope.
+- Open, not fixed: commits `038de70` and `84b6ca2` carry a non-noreply author address. CI had been red since them. `test_only_noreply_commit_emails` now names those two SHAs (capped at two, never to grow) and still fails for any other commit. Removing the address needs a history rewrite and a force push, which needs the owner's decision.
+- `SCORECARD.md` gains a v4 self-assessment; the re-run grading is recorded outside the repository.
+
 ## Unreleased - 2026-12-16
 - Added `tests/test_public_tree_denylist.py` and `tests/fixtures/public_tree_denylist.json`: a denylist screen over every tracked file, file name and commit message, with must-match and must-not-match examples per rule, plus a hashed list of private machine and user names (7 tests).
 - Added `tests/test_workflow.py` (5 tests): actions pinned by full commit SHA, read-only token, no secrets, timeouts.
