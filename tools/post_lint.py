@@ -39,7 +39,7 @@ import re
 import sys
 import unicodedata
 
-URL = re.compile(r"https?://\S+|\bwww\.\S+", re.I)
+URL = re.compile(r"https?://\S+|(?<![#\uff03])\bwww\.\S+", re.I)
 TAG = re.compile(r"(?<![\w&])[#\uff03](\w*[^\W\d_]\w*)")
 PLACEHOLDER = re.compile(r"\bTODO\b|\bTBD\b|\[VERIFY\]|\{\{.*?\}\}|lorem ipsum", re.I)
 

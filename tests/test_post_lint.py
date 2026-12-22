@@ -120,6 +120,13 @@ class BypassTests(unittest.TestCase):
         self.assertTrue(any("over maximum" in r for r in pl.lint(OK + " #\u00e9t\u00e9 #\u65e5\u672c", "short", RULES)))
 
 
+class HashtagUrlTests(unittest.TestCase):
+    def test_hashtags_starting_with_www_are_still_counted(self):
+        self.assertEqual(pl.hashtags("#www.a #www.b \uff03www.c"), ["www", "www", "www"])
+        self.assertEqual(pl.hashtags("see www.example.com/#top"), [])
+        self.assertTrue(any("over maximum" in r for r in pl.lint(("word " * 50) + "#a #b #c #d #e #www.f", "long", RULES)))
+
+
 class BadInputCliTests(unittest.TestCase):
     run_cli = CliTests.run_cli
 
