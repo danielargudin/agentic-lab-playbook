@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import pathlib
 import sys
 import tempfile
 import unittest
@@ -78,6 +79,29 @@ class LessonLintTests(unittest.TestCase):
         buf = io.StringIO()
         with redirect_stdout(buf):
             self.assertEqual(ll.main([os.path.join(HERE, "nope.json"), "."]), 2)
+
+class NothingScannedTests(unittest.TestCase):
+    """A run that looked at nothing must not say PASS."""
+
+    def run_cli(self, *paths):
+        with redirect_stdout(io.StringIO()) as buf:
+            code = ll.main([EXAMPLE] + list(paths))
+        return code, buf.getvalue()
+
+    def test_missing_path_exit_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, out = self.run_cli(os.path.join(d, "no_dir"))
+            self.assertEqual(code, 2, out)
+            self.assertNotIn("PASS", out)
+            pathlib.Path(d, "a.md").write_text("fine\n", encoding="utf-8")
+            self.assertEqual(self.run_cli(d, os.path.join(d, "typo.md"))[0], 2)
+
+    def test_empty_folder_and_unreadable_named_file_exit_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.run_cli(d)[0], 2)
+            p = pathlib.Path(d, "bin.md")
+            p.write_bytes(b"\xff\xfe\x00\x01")
+            self.assertEqual(self.run_cli(str(p))[0], 2)
 
 
 if __name__ == "__main__":

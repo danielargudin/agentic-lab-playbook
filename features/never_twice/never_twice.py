@@ -86,6 +86,30 @@ class Ledger:
         self.clock = clock
         self.sleep = sleep
 
+    def _guard_is_old(self):
+        try:
+            return time.time() - os.path.getmtime(self.guard) > 30  # real clock: mtime is real
+        except OSError:  # the holder removed it between our open and our stat
+            return False
+
+    def _break_old_guard(self):
+        """Remove an abandoned guard. Only the holder of `<guard>.takeover` may do it, and it looks
+        at the age again first, so a contender that saw the old guard cannot remove a new one. A
+        process that dies in here leaves the takeover file, and waiters then time out until a
+        person removes it."""
+        takeover = self.guard + ".takeover"
+        try:
+            os.close(os.open(takeover, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+        except OSError:  # another contender is at it
+            return
+        try:
+            if self._guard_is_old():
+                with contextlib.suppress(OSError):
+                    os.remove(self.guard)
+        finally:
+            with contextlib.suppress(OSError):
+                os.remove(takeover)
+
     @contextlib.contextmanager
     def _guarded(self):
         for _ in range(500):
@@ -94,22 +118,22 @@ class Ledger:
                 break
             except (FileExistsError, PermissionError):
                 # PermissionError: on Windows a guard that is being deleted cannot be reopened yet.
-                try:
-                    stale = time.time() - os.path.getmtime(self.guard) > 30
-                except OSError:
-                    stale = False
-                if stale:
-                    with contextlib.suppress(OSError):
-                        os.remove(self.guard)
+                if self._guard_is_old():
+                    self._break_old_guard()
                 self.sleep(0.01)
         else:
             raise TimeoutError("guard file busy: %s" % self.guard)
+        token = ("%d-%s" % (os.getpid(), os.urandom(8).hex())).encode("ascii")
+        os.write(fd, token)
         try:
             yield
         finally:
             os.close(fd)
             with contextlib.suppress(OSError):
-                os.remove(self.guard)
+                with open(self.guard, "rb") as f:
+                    mine = f.read() == token
+                if mine:  # never remove a guard that someone else created after ours was broken
+                    os.remove(self.guard)
 
     # -- storage ---------------------------------------------------------
     def _append(self, row):

@@ -1,8 +1,11 @@
+import contextlib
 import pathlib
 import os
 import sys
 import tempfile
+import time
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lane_lock as ll  # noqa: E402
@@ -137,6 +140,57 @@ class ConcurrencyTests(unittest.TestCase):
             self.assertTrue(lk.try_acquire("next-agent"))
             text = pathlib.Path(path).read_text(encoding="utf-8")
             self.assertIn("stale-broken-by:next-agent", text)
+
+class StaleGuardRaceTests(unittest.TestCase):
+    """B sees a stale guard; A replaces it before B removes it. B must leave A's guard alone."""
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.obj = ll.LaneLock(os.path.join(d.name, "lane.lock"), sleep=lambda s: None)
+        self.guard = self.obj.guard
+
+    def put_guard(self, age):
+        with open(self.guard, "w", encoding="ascii") as f:
+            f.write("contender-a")
+        then = time.time() - age
+        os.utime(self.guard, (then, then))
+
+    def test_fresh_guard_survives_a_contender_that_saw_the_old_one(self):
+        self.put_guard(3600)
+        real, seen = os.path.getmtime, []
+
+        def getmtime(path):
+            value = real(path)
+            if path == self.guard and not seen:
+                seen.append(1)
+                self.put_guard(0)  # A takes over between B's look and B's remove
+            return value
+
+        entered = False
+        with mock.patch("os.path.getmtime", getmtime):
+            try:
+                with self.obj._guarded():
+                    entered = True
+            except (ll.LockTimeout):
+                pass
+        self.assertTrue(seen)
+        self.assertFalse(entered, "B entered although A holds a fresh guard")
+        self.assertTrue(os.path.exists(self.guard))
+
+    def test_release_leaves_another_holders_guard(self):
+        with self.obj._guarded():
+            with contextlib.suppress(OSError):  # Windows refuses to remove an open file
+                os.remove(self.guard)
+            self.put_guard(0)
+        self.assertTrue(os.path.exists(self.guard))
+
+    def test_abandoned_guard_is_still_broken(self):
+        self.put_guard(3600)
+        with self.obj._guarded():
+            pass
+        self.assertFalse(os.path.exists(self.guard))
+        self.assertFalse(os.path.exists(self.guard + ".takeover"))
 
 
 if __name__ == "__main__":

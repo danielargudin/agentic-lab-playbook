@@ -67,7 +67,7 @@ v4 mean: 4.74 (4.8+4.8+4.8+4.4+4.6+4.8+5 = 33.2, divided by 7 = 4.74). v3 was 4.
 ## Re-run it
 
 ```bash
-python -W error::ResourceWarning -m unittest discover -s tests   # expect: Ran 240 tests ... OK
+python -W error::ResourceWarning -m unittest discover -s tests   # expect: Ran 256 tests ... OK
 python tools/repo_check.py .                                       # expect: RESULT: PASS (0 finding(s))
 python tools/repo_manifest.py . --check REPO-MANIFEST.json   # expect: OK
 python tools/token_estimate.py --help

@@ -97,6 +97,30 @@ class RepoCheckTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertNotIn("deny.txt:", buf.getvalue())
 
+class NothingCheckedTests(unittest.TestCase):
+    """A run that looked at nothing must not say PASS."""
+
+    def run_cli(self, *args):
+        with redirect_stdout(io.StringIO()) as buf:
+            code = rc.main(list(args))
+        return code, buf.getvalue()
+
+    def test_missing_root_exit_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, out = self.run_cli(os.path.join(d, "no_dir"))
+            self.assertEqual(code, 2, out)
+            self.assertNotIn("PASS", out)
+
+    def test_empty_root_file_root_missing_deny_file_and_all_skipped_exit_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.run_cli(d)[0], 2)
+            p = os.path.join(d, "a.md")
+            with open(p, "w", encoding="utf-8") as f:
+                f.write("fine\n")
+            self.assertEqual(self.run_cli(p)[0], 2)
+            self.assertEqual(self.run_cli(d, "--deny-file", os.path.join(d, "no.txt"))[0], 2)
+            self.assertEqual(self.run_cli(d, "--skip", "links", "--skip", "deny", "--skip", "claims")[0], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

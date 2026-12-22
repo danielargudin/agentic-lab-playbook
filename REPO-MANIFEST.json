@@ -281,7 +281,7 @@
       "id": "A2",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "`python -m pytest -q tests` collects only the 161 tests in `tests/`, not the 240 total (counted 2026-12-22: 161 of 240)."
+      "claim": "`python -m pytest -q tests` collects only the 171 tests in `tests/`, not the 256 total (counted 2026-12-22: 171 of 256)."
     },
     {
       "id": "A3",
@@ -365,7 +365,7 @@
       "id": "A11",
       "status": "VERIFIED",
       "status_text": "VERIFIED (synthetic data)",
-      "claim": "The seven gate tools fail closed: empty input, an unknown platform, a missing score, an empty checksum file and an unusable path are failures, not passes."
+      "claim": "The seven gate tools fail closed: empty input, an unknown platform, a missing score, an empty checksum file and an unusable path are failures, not passes. The exit code differs by tool: some report a missing file as a Python traceback with exit 1."
     },
     {
       "id": "A12",

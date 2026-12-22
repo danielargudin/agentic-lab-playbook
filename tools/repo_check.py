@@ -15,7 +15,8 @@ Three checks, each opt-out with --skip:
           failing check) unless --allow-unused.
 
   python tools/repo_check.py [ROOT] [--deny REGEX] [--deny-file F] [--claim R=G] [--skip links]
-Exit 0 clean, 1 findings. Prints `file:line [check] message`. A pattern screen is not a secret
+Exit 0 clean, 1 findings, 2 bad input (ROOT is not a folder, it holds no text file, the deny file
+cannot be read, or every check was skipped: nothing was checked, so nothing passed). Prints `file:line [check] message`. A pattern screen is not a secret
 scanner: it cannot see names, prose or secrets that do not look like the patterns.
 """
 import argparse
@@ -36,8 +37,12 @@ BUILTIN_DENY = {
 LINK = re.compile(r"(?<!\!)\[[^\]\n]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 
 
+def _raise(error):
+    raise error
+
+
 def text_files(root, skip_names=()):
-    for base, dirs, files in os.walk(root):
+    for base, dirs, files in os.walk(root, onerror=_raise):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
         for f in sorted(files):
             if f.endswith(TEXT_EXT) and f not in skip_names:
@@ -138,9 +143,19 @@ def main(argv=None):
     p.add_argument("--allow-unused", action="store_true")
     a = p.parse_args(argv)
     deny = list(a.deny)
-    if a.deny_file:
-        deny += [l.strip() for l in read(a.deny_file).splitlines() if l.strip() and not l.startswith("#")]
-    found = run(a.root, deny, a.claim, a.skip, a.allow_unused, os.path.abspath(a.deny_file) if a.deny_file else None)
+    try:
+        if not os.path.isdir(a.root):
+            raise OSError("ROOT is not a folder: %s" % a.root)
+        if next(text_files(a.root), None) is None:
+            raise OSError("no text file to check under %s" % a.root)
+        if {"links", "deny", "claims"} <= set(a.skip):
+            raise OSError("every check was skipped")
+        if a.deny_file:
+            deny += [l.strip() for l in read(a.deny_file).splitlines() if l.strip() and not l.startswith("#")]
+        found = run(a.root, deny, a.claim, a.skip, a.allow_unused, os.path.abspath(a.deny_file) if a.deny_file else None)
+    except OSError as e:
+        print("INPUT ERROR (nothing passed): %s" % e)
+        return 2
     for path, n, check, msg in found:
         rel = os.path.relpath(path, a.root) if os.path.isabs(path) or os.path.exists(path) else path
         print("%s:%d [%s] %s" % (rel, n, check, msg))
