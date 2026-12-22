@@ -281,7 +281,7 @@
       "id": "A2",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "`python -m pytest -q tests` collects only the 157 tests in `tests/`, not the 236 total (counted 2026-12-22: 157 of 236)."
+      "claim": "`python -m pytest -q tests` collects only the 160 tests in `tests/`, not the 239 total (counted 2026-12-22: 160 of 239)."
     },
     {
       "id": "A3",

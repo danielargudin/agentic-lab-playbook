@@ -3,8 +3,9 @@
 ## 0.4.0 - 2026-12-22
 Includes the two "between releases" sections below.
 - Fixed: README, AGENTS.md, START-HERE and CLAIMS stated 227 tests while 235 ran.
-- Added: `tests/test_repo_consistency.py` counts the tests the documented command runs and fails when a page states another number. 236 tests.
+- Added: `tests/test_repo_consistency.py` counts the tests the documented command runs and fails when a page states another number. 239 tests.
 - Fixed: START-HERE stated 11 tests for `never_twice`; 15 run. The same check covers it.
+- The tree screen can load extra rules from an untracked file (`tests/test_public_tree_denylist.py`), and the pre-push hook runs it.
 - README: a runnable example with its output near the top.
 
 ## Between releases - 2026-12-18
