@@ -156,6 +156,8 @@ MIT (see `LICENSE`). Use it, fork it, adapt it; examples are ours, so verify bef
 
 Not affiliated with or endorsed by Alibaba/Qwen, Ollama, Hugging Face, Anthropic or any other project named here; names are used to describe tools and models.
 
+If this saved you time, please consider giving the repository a star.
+
 ## More from the same author
 
 - [genesis-recipes](https://github.com/BeeatriceAI/genesis-recipes): local-LLM benchmark recipes
