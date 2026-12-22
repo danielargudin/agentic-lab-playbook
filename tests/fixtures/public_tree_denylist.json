@@ -106,29 +106,6 @@
       ]
     },
     {
-      "id": "employer-marker",
-      "why": "Employer name or domain. Stored in pieces so this file does not spell it out.",
-      "pattern_parts": [
-        "(?i)s",
-        "gws|southern ",
-        "glazer"
-      ],
-      "must_match_parts": [
-        [
-          "s",
-          "gws.com"
-        ],
-        [
-          "Southern ",
-          "Glazer"
-        ]
-      ],
-      "must_not_match": [
-        "swgs",
-        "southern lights"
-      ]
-    },
-    {
       "id": "provider-token",
       "why": "Token shapes for common providers.",
       "pattern": "\\bsk-[A-Za-z0-9_-]{20,}|\\bghp_[A-Za-z0-9]{20,}|\\bgithub_pat_\\w{20,}|\\bgh[osu]_[A-Za-z0-9]{20,}|\\bAKIA[0-9A-Z]{16}\\b|\\bxox[bpas]-[A-Za-z0-9-]{10,}|\\bAIza[0-9A-Za-z_-]{30,}|\\bhf_[A-Za-z0-9]{30,}|\\bAIza|\\beyJ[A-Za-z0-9_-]{10,}\\.eyJ[A-Za-z0-9_-]{10,}",
@@ -177,14 +154,9 @@
     }
   ],
   "name_hashes": {
-    "about": "SHA-256 of the lowercase token, so this public file does not spell the private names it guards. Every word-like token in every tracked file, file name and commit message is hashed and compared. Short names can be guessed from a hash; this keeps them out of casual reading, not out of reach of someone determined. The last entry is a synthetic example used to test the mechanism.",
+    "about": "SHA-256 of a lowercase word. Every word-like token in every tracked file, file name and commit message is hashed and compared. The one entry here is a synthetic example that tests the mechanism; a checkout can add its own, see extra_spec() in tests/test_public_tree_denylist.py.",
     "example_token": "ExamplePrivateHost",
     "sha256": [
-      "fe8e821ccdb3778eba5266e187ec32e96ed3c8d224cf59f7c03ed7e4656e220b",
-      "1fe89d571a58566141386a22898e471dbdc5282b54bab0c2680527e46dc856bb",
-      "ac7a89c282194aa6fd19ee0916325e2e5a7ccb0635056a2dcbcb084bc1f71fd8",
-      "6b0451fcc2dc138f5a958e179df110ee247e16aa1b83f5f462e7f32d2d2de796",
-      "e88c54446b9d5ac41630298b8746c20fd6015f92140359f176281860f26c78d2",
       "f3b412580ad81c1a0ae9753f80f040d7737325742fe10800cdc2e3e10d168743"
     ]
   }

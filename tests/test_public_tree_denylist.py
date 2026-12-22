@@ -1,9 +1,11 @@
-"""Public-tree denylist: no private path, address, host, email, employer marker or credential shape
+"""Public-tree denylist: no private path, address, host, email or credential shape
 may appear in any tracked file, file name or commit message.
 
 The patterns live in tests/fixtures/public_tree_denylist.json together with strings each one must and
 must not match, so a pattern that silently stopped working fails here. This is a pattern screen, not a
 secret scanner: it cannot see names, prose, or secrets that do not look like the shapes listed.
+
+A checkout can add its own rules without publishing them, see extra_spec().
 """
 import hashlib
 import json
@@ -17,9 +19,45 @@ FIXTURE = os.path.join(ROOT, "tests", "fixtures", "public_tree_denylist.json")
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache"}
 
 
-def load():
+EXTRA_FILE = os.path.join(ROOT, "tests", "fixtures", "untracked_denylist_extra.json")   # git-ignored
+EXTRA_ENV = "DENYLIST_EXTRA_JSON"
+
+
+def load_public():
     with open(FIXTURE, encoding="utf-8") as f:
         return json.load(f)
+
+
+def extra_spec():
+    """Extra rules of this checkout, {"rules": [...], "name_sha256": [...]}, from the environment
+    variable DENYLIST_EXTRA_JSON or from the git-ignored file
+    tests/fixtures/untracked_denylist_extra.json. None if there are none. Broken input raises, without
+    showing the content."""
+    text = os.environ.get(EXTRA_ENV, "")
+    if not text.strip() and os.path.exists(EXTRA_FILE):
+        with open(EXTRA_FILE, encoding="utf-8") as f:
+            text = f.read()
+    if not text.strip():
+        return None
+    try:
+        extra = json.loads(text)
+        ok = (isinstance(extra["rules"], list) and isinstance(extra["name_sha256"], list)
+              and all(r["id"] and re.compile(pattern_of(r)) for r in extra["rules"])
+              and all(re.match(r"[0-9a-f]{64}$", h) for h in extra["name_sha256"]))
+    except (ValueError, KeyError, TypeError, re.error):
+        ok = False
+    if not ok:
+        raise ValueError("the extra denylist rules are not usable (content not shown)") from None
+    return extra
+
+
+def load():
+    """The public rules plus the extra ones. Extra rules are reported as extra-1, extra-2, ..."""
+    spec, extra = load_public(), extra_spec()
+    if extra:
+        spec["rules"] += [dict(r, id="extra-%d" % n) for n, r in enumerate(extra["rules"], start=1)]
+        spec["name_hashes"]["sha256"] += extra["name_sha256"]
+    return spec
 
 
 def pattern_of(rule):
@@ -88,7 +126,7 @@ class DenylistRulesWork(unittest.TestCase):
     """Each rule must catch its own examples and leave its non-examples alone."""
 
     def test_fixture_shape(self):
-        spec = load()
+        spec = load_public()
         ids = [r["id"] for r in spec["rules"]]
         self.assertEqual(len(ids), len(set(ids)), "duplicate rule id")
         self.assertEqual(spec["scan_exclude"], ["tests/fixtures/public_tree_denylist.json"])
@@ -99,7 +137,7 @@ class DenylistRulesWork(unittest.TestCase):
             self.assertTrue(r.get("must_not_match"), r["id"] + " has no negative example")
 
     def test_examples(self):
-        spec = load()
+        spec = load_public()
         for rid, rx, rule in compiled(spec):
             positives = list(rule.get("must_match", [])) + ["".join(p) for p in rule.get("must_match_parts", [])]
             positives = [s.replace("{}", "") for s in positives]
@@ -107,6 +145,41 @@ class DenylistRulesWork(unittest.TestCase):
                 self.assertTrue(rx.search(s), "%s should match %r" % (rid, s))
             for s in (x.replace("{}", "") for x in rule["must_not_match"]):
                 self.assertIsNone(rx.search(s), "%s should not match %r" % (rid, s))
+
+    def test_public_fixture_holds_only_generic_rules(self):
+        spec = load_public()
+        self.assertEqual([r["id"] for r in spec["rules"] if "pattern" not in r], [])
+        example = hashlib.sha256(spec["name_hashes"]["example_token"].lower().encode("utf-8")).hexdigest()
+        self.assertEqual(spec["name_hashes"]["sha256"], [example])
+        ignored = open(os.path.join(ROOT, ".gitignore"), encoding="utf-8")
+        with ignored:
+            self.assertIn("/tests/fixtures/untracked_*", ignored.read().split())
+
+    def test_extra_rules_work_and_stay_quiet(self):
+        """Uses the extra rules' own examples; a failure names the rule number only."""
+        extra = extra_spec()
+        if extra is None:
+            self.skipTest("no extra rules supplied (%s)" % EXTRA_ENV)
+        for n, r in enumerate(extra["rules"], start=1):
+            rx = re.compile(pattern_of(r))
+            yes = list(r.get("must_match", [])) + ["".join(p) for p in r.get("must_match_parts", [])]
+            self.assertTrue(yes and all(rx.search(x) for x in yes), "extra-%d misses an example" % n)
+            self.assertTrue(not any(rx.search(x) for x in r.get("must_not_match", [])), "extra-%d is too wide" % n)
+
+    def test_extra_rules_from_the_environment(self):
+        old = os.environ.get(EXTRA_ENV)
+        try:
+            os.environ[EXTRA_ENV] = json.dumps({"rules": [{"id": "x", "pattern": "zz" + "top"}], "name_sha256": []})
+            spec = load()
+            self.assertEqual(findings_in("a zz" + "top b", "f", compiled(spec), spec), ["f:1 [extra-1]"])
+            os.environ[EXTRA_ENV] = '{"rules": "wrong shape"}'
+            with self.assertRaises(ValueError) as e:
+                load()
+            self.assertNotIn("wrong shape", str(e.exception))
+        finally:
+            os.environ.pop(EXTRA_ENV, None)
+            if old is not None:
+                os.environ[EXTRA_ENV] = old
 
     def test_name_hash_mechanism(self):
         spec = load()

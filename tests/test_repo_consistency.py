@@ -128,7 +128,6 @@ class PrivacyScreen(unittest.TestCase):
         "private LAN address": r"\b192\.168\.\d+\.\d+\b|\b10\.\d+\.\d+\.\d+\b",
         "UNC path": r"\\\\[A-Za-z][\w.-]*\\[\w$]+",
         "windows user path": r"[A-Za-z]:\\Users\\",
-        "employer marker": "s" + "gws",
         "token-like string": r"\bsk-[A-Za-z0-9]{20,}|\bghp_[A-Za-z0-9]{20,}|BEGIN [A-Z ]*PRIVATE KEY",
     }
 
