@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "agentic-lab-playbook",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "MIT",
   "language": "python (standard library only)",
   "entry_points": [
@@ -281,7 +281,7 @@
       "id": "A2",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "`python -m pytest -q tests` collects only the 148 tests in `tests/` (147 pass, 1 skipped), not the 227 total (counted 2026-12-18: 148 of 227)."
+      "claim": "`python -m pytest -q tests` collects only the 161 tests in `tests/`, not the 240 total (counted 2026-12-22: 161 of 240)."
     },
     {
       "id": "A3",
@@ -293,7 +293,7 @@
       "id": "A10",
       "status": "VERIFIED",
       "status_text": "VERIFIED (screen only)",
-      "claim": "The working tree has no private LAN address, UNC or user-profile path, employer marker, token-shaped string, or non-noreply commit email."
+      "claim": "The working tree has no private LAN address, UNC or user-profile path, token-shaped string, or non-noreply commit email."
     },
     {
       "id": "A13",

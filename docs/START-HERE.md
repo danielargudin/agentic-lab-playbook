@@ -10,7 +10,7 @@ cd agentic-lab-playbook
 python -W error::ResourceWarning -m unittest discover -s tests
 ```
 
-Expect `Ran 227 tests ... OK`. Use `python3` or `py` if `python` is not on your PATH. The suite has been run locally on Python 3.11, 3.13 and 3.14; CI runs 3.10, 3.12 and 3.13 on Ubuntu and 3.12 on Windows (see [`SCORECARD.md`](../SCORECARD.md)).
+Expect `Ran 240 tests ... OK`. Use `python3` or `py` if `python` is not on your PATH. The suite has been run locally on Python 3.11, 3.13 and 3.14; CI runs 3.10, 3.12 and 3.13 on Ubuntu and 3.12 on Windows (see [`SCORECARD.md`](../SCORECARD.md)).
 
 ## 1. Choose a path
 
@@ -19,7 +19,7 @@ Expect `Ran 227 tests ... OK`. Use `python3` or `py` if `python` is not on your 
 | Stop agents repeating a mistake | [ADR 0002](adr/0002-lessons-become-gates-not-notes.md), [example 1](examples/01-incident-to-gate.md), [result card](examples/01-result-card.md) | `python tools/retro_gate.py docs/examples/data/ex1/retro-good.md --root .` | `RESULT: PASS`, exit code 0 |
 | Let several agents share a task list safely | [ADR 0004](adr/0004-one-chrome-lane-lock-and-single-writer.md), [example 2](examples/02-closure-merge.md) | `python tools/closure_merge.py docs/examples/data/ex2/ledger.jsonl docs/examples/data/ex2/closures-agent-a.jsonl docs/examples/data/ex2/closures-agent-b.jsonl --dry-run` | Exit code 1 and `RESULT: FAIL (dry run, nothing written)`. The FAIL is the demonstration: two closures need a human. Nothing is written. |
 | Gate a public post or release before it ships | [ADR 0006](adr/0006-red-seat-panels-for-public-output.md), [example 3](examples/03-publish-gate.md) | `python tools/post_lint.py --rules tools/examples/post_rules.json --platform short --text-file docs/examples/data/ex3/draft-good.txt` | `RESULT: PASS receipt=...`, exit code 0 |
-| Avoid double-posting after a retry | [ADR 0007](adr/0007-never-twice-posting-ledger-and-identity-read-back.md), [`features/never_twice`](../features/never_twice/) | `python features/never_twice/test_never_twice.py` | `Ran 11 tests ... OK` |
+| Avoid double-posting after a retry | [ADR 0007](adr/0007-never-twice-posting-ledger-and-identity-read-back.md), [`features/never_twice`](../features/never_twice/) | `python features/never_twice/test_never_twice.py` | `Ran 15 tests ... OK` |
 | Check my own docs repo for broken links and private strings | [`tools/README.md`](../tools/README.md#repo_check) | `python tools/repo_check.py .` | `RESULT: PASS (0 finding(s))` on this repository |
 | Know whether a model fits my GPU | [`guides/LOCAL-MODELS-101.md`](../guides/LOCAL-MODELS-101.md) | `python tools/vram_calc.py --params 8 --quant q4_k_m --context 8192 --layers 32 --kv-heads 8 --head-dim 128 --vram 12` | ends with `verdict : FITS COMFORTABLY (57% of VRAM)` |
 

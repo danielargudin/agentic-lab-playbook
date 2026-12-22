@@ -384,8 +384,8 @@ We publish no tokens/second or benchmark numbers in this guide; the notes carry 
 suite that we have not independently reproduced, so we do not repeat them. Measured and reported numbers with
 their labels are in the companion repository, https://github.com/BeeatriceAI/genesis-recipes (see `CLAIMS-AND-EVIDENCE.md`).
 
-- **Box:** one Linux machine with two NVIDIA RTX PRO 6000 Blackwell Max-Q cards, 96 GB each (recorded in
-  our hardware prep notes), 256 GB RAM. NVIDIA driver 580.196.07 (CUDA 13.0) as of this week; a newer driver
+- **Box:** one Linux machine with two workstation-class GPUs, 96 GB each (recorded in
+  our hardware prep notes), 256 GB RAM. GPU driver 580.196.07 (CUDA 13.0) as of this week; a newer driver
   branch for vLLM 0.35 is planned and untested (our vLLM 0.35 canary failed with a PTX/toolchain error on 580).
 - **Main driver:** Qwen4 (35B-A3B MoE, per our own cutover notes) served **today by llama.cpp** from a GGUF at
   Q8_0 with a 4-bit n-gram table, flash attention, q8_0 KV cache, an MTP draft model for speculative decoding,
@@ -412,7 +412,7 @@ and file hashes are in the companion repository's recipe 028):
 recipe: qwen4-35b-a3b-q8_0-llamacpp
 status: REPORTED          # numbers read from our notes and one nvidia-smi reading; no raw log in this repo
 date: 2026-12-11
-hardware: 2x NVIDIA RTX PRO 6000 Blackwell Max-Q 96 GB, 256 GB RAM; this model on one card
+hardware: 2x workstation-class GPU, 96 GB each, 256 GB RAM; this model on one card
 driver: 580.196.07 (CUDA 13.0)
 engine: llama.cpp build 12977
 model: Qwen4-35B-A3B, GGUF Q8_0, 3 shards, about 49 GB on disk (n-gram table at 4-bit class)
