@@ -15,8 +15,6 @@
 New here? [`docs/START-HERE.md`](docs/START-HERE.md) is the ten-minute path; [`docs/LIMITS.md`](docs/LIMITS.md) is what does not work. Machine-readable entry points: [`AGENTS.md`](AGENTS.md), [`llms.txt`](llms.txt), [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md).
 
 ## In 30 seconds
-<!-- PROSE:playbook-1 -->
-
 One of the 12 tools, on two example files from this repository. `retro_gate` refuses an incident review that names no mechanism:
 
 ```console
