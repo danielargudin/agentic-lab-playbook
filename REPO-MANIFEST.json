@@ -293,7 +293,7 @@
       "id": "A10",
       "status": "VERIFIED",
       "status_text": "VERIFIED (screen only)",
-      "claim": "The working tree has no private LAN address, UNC or user-profile path, employer marker, token-shaped string, or non-noreply commit email."
+      "claim": "The working tree has no private LAN address, UNC or user-profile path, token-shaped string, or non-noreply commit email."
     },
     {
       "id": "A13",
