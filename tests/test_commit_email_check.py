@@ -53,6 +53,17 @@ class Tests(unittest.TestCase):
         self.assertFalse(cec.allowed("x" + AT + "evil.invalid", set()))
         self.assertTrue(cec.allowed("12+X" + AT + "Users.Noreply.GitHub.com", set()))
 
+    def test_this_repository_accepts_github_web_merges_but_no_lookalike(self):
+        """A merge made on github.com has GitHub's own address as committer. Pull request checks do not
+        see that commit, so a missing entry only shows on main, after the merge."""
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+        extra = cec.load_allow(os.path.join(root, ".commit-email-allow"))
+        github = "noreply" + AT + "github.com"
+        self.commit("a", committer=github)
+        self.assertEqual(cec.scan(self.r, extra=extra), [])
+        for bad in (github + ".example.org", "x" + github, "noreply" + AT + "x.github.com", "someone" + AT + "github.com", BAD):
+            self.assertFalse(cec.allowed(bad, extra), bad)
+
     def test_tagger(self):
         self.commit("a")
         git(self.r, "tag", "-a", "v1", "-m", "t", env={"GIT_COMMITTER_NAME": "A", "GIT_COMMITTER_EMAIL": BAD})
