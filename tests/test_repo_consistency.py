@@ -7,6 +7,7 @@ import glob
 import os
 import re
 import subprocess
+import sys
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -46,6 +47,26 @@ class CountsMatchDocs(unittest.TestCase):
         for needle in ("10 architecture decision records", "12 `SKILL.md` files",
                        "9 small standard-library reference implementations"):
             self.assertIn(needle, readme)
+
+    def test_stated_test_totals_are_the_real_ones(self):
+        """Counts the tests the documented command would run. The docs said 227 while 235 ran, and
+        nothing noticed, because only ADRs, skills, features and tools were counted."""
+        code = ("import unittest\n"
+                "def ids(s):\n"
+                "    for t in s:\n"
+                "        if isinstance(t, unittest.TestSuite): yield from ids(t)\n"
+                "        else: yield t.id()\n"
+                "L = list(ids(unittest.defaultTestLoader.discover('tests')))\n"
+                "print(len(L))")
+        out = subprocess.run([sys.executable, "-B", "-c", code], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        total = int(out)
+        stated = {}                  # three digits: START-HERE also quotes one feature's own small run
+        for name in ("README.md", "AGENTS.md", "CLAIMS-AND-EVIDENCE.md", os.path.join("docs", "START-HERE.md")):
+            found = re.findall(r"Ran (\d{3,}) tests|the (\d+) tests run|# (\d+) tests:|not the (\d+) total", read(os.path.join(ROOT, name)))
+            stated[name] = sorted({int(n) for hit in found for n in hit if n})
+        self.assertEqual(stated, {name: [total] for name in stated})
+        for path, n in re.findall(r"`python (features/\S+/test_\S+\.py)` \| `Ran (\d+) tests", read(os.path.join(ROOT, "docs", "START-HERE.md"))):
+            self.assertEqual(int(n), len(re.findall(r"(?m)^    def test_", read(os.path.join(ROOT, path)))), path)
 
     def test_skill_frontmatter(self):
         for path in tracked("skills/*/SKILL.md"):

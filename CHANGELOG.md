@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased - 2026-12-18
+## 0.4.0 - 2026-12-22
+Includes the two "between releases" sections below.
+- Fixed: README, AGENTS.md, START-HERE and CLAIMS stated 227 tests while 235 ran.
+- Added: `tests/test_repo_consistency.py` counts the tests the documented command runs and fails when a page states another number. 236 tests.
+- Fixed: START-HERE stated 11 tests for `never_twice`; 15 run. The same check covers it.
+- README: a runnable example with its output near the top.
+
+## Between releases - 2026-12-18
 - Added: `tools/commit_email_check.py` (fails if any commit author, committer or tagger email is not a GitHub noreply address; allowlist file `.commit-email-allow`), `tools/hooks/pre-push` template, and a CI step that runs it on full history. Tools: 12.
 - Fixed (found by the new race test): `features/never_twice` could record the same intent twice when two processes ran at once (all six test processes won; expected one). `record_intent` and `resolve` now run under an `O_EXCL` guard file. A crash that leaves a half-written last line now returns HOLD (`RECONCILE: ... partial line`) instead of raising or passing; a corrupt line anywhere else raises `ValueError`.
 - Fixed (found by the new race test): `features/lane_lock` guard acquisition crashed on Windows with `FileNotFoundError` or `PermissionError` when another process removed the guard file between our open and our stat (one run in about six). Both are now retried.
@@ -10,7 +17,7 @@
 - Open, not fixed: commits `038de70` and `84b6ca2` carry a non-noreply author address. CI had been red since them. `test_only_noreply_commit_emails` now names those two SHAs (capped at two, never to grow) and still fails for any other commit. Removing the address needs a history rewrite and a force push, which needs the owner's decision.
 - `SCORECARD.md` gains a v4 self-assessment; the re-run grading is recorded outside the repository.
 
-## Unreleased - 2026-12-16
+## Between releases - 2026-12-16
 - Added `tests/test_public_tree_denylist.py` and `tests/fixtures/public_tree_denylist.json`: a denylist screen over every tracked file, file name and commit message, with must-match and must-not-match examples per rule, plus a hashed list of private machine and user names (7 tests).
 - Added `tests/test_workflow.py` (5 tests): actions pinned by full commit SHA, read-only token, no secrets, timeouts.
 - CI: pinned `actions/checkout` and `actions/setup-python` by SHA, `persist-credentials: false`, `timeout-minutes`, concurrency, push runs on `main` only plus pull requests.
