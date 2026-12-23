@@ -25,7 +25,7 @@
 
 ## Reference code (tested, stdlib only)
 - [features/README.md](features/README.md): never_twice, decisions_ledger, lane_lock, preflight_gate, handoff_bundle, unknown_not_zero, gpu_hum, standup_digest, lessons_to_gate
-- [tools/README.md](tools/README.md): eleven CLI tools with exit-code contracts: sha_verify, closure_merge, rubric_panel, retro_gate, lesson_lint, post_lint, repo_check, repo_manifest, verify_handoff, vram_calc, token_estimate
+- [tools/README.md](tools/README.md): twelve CLI tools with exit-code contracts: sha_verify, closure_merge, rubric_panel, retro_gate, lesson_lint, post_lint, repo_check, repo_manifest, commit_email_check, verify_handoff, vram_calc, token_estimate
 
 ## Local-model guides
 - [guides/LOCAL-MODELS-101.md](guides/LOCAL-MODELS-101.md): section 11 records the setup we run, with a metadata block
