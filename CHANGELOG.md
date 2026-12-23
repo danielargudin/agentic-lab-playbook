@@ -3,10 +3,16 @@
 ## Unreleased - 2026-12-23
 - Fixed: on Linux the pre-push hook never ran after the `cp` in `tools/README.md`, because the file was not marked as executable; git ignored it and pushed. If you installed it before, copy it again.
 - Changed: the hook refuses the push when it finds no Python. Before, it said so and let the push through.
+- Fixed: the pre-push hook refused every push if `python3` was only a placeholder that prints a hint, as Windows can have. It now takes the first of `python3` and `python` that runs. Copy the hook again to get this.
+- Fixed: if somebody else had pushed first, the hook stopped with `bad object`. It now checks the whole history, and git then says to fetch.
+- Fixed: the hook did not look at the tagger address of an annotated tag that is pushed, only at commits. A tag with another address is refused now.
+- Fixed: from a second git worktree the tree screen read the `.git` file there and the hook refused every push. It now screens the tracked files and the commit messages in a worktree too, and uses the untracked extra rules of the first folder.
+- Fixed: `retro_gate` kept only the last of two sections with the same heading, so a root cause that blames a person could pass. The texts are now joined.
+- Fixed: `vram_calc` could say "DOES NOT FIT" and "short by 0.0 GB". A gap that small is now "less than 0.1 GB".
 - Added: tests that make a real `git push` through the hook, in a temporary repository.
 - Added: `docs/receipts/`, tools run on real files with their whole output, run again by `tests/test_receipts.py`. Seven tools have one, and two skills a work receipt; the others are listed as having none.
 - Changed: the commit e-mail claim covers the current history only; an exception list that no longer matched anything is gone.
-- Tests: 281 (was 273).
+- Tests: 292 (was 273).
 
 ## Unreleased - 2026-12-22
 - Fixed: `lesson_lint` and `repo_check` printed PASS and exited 0 for a path that does not exist, or when there was nothing to scan. Both now exit 2.

@@ -46,7 +46,7 @@ Input has `scale`, `pass_overall`, `min_graders`, `disagree_spread`, `criteria` 
 ```
 python tools/retro_gate.py RETRO.md [RETRO.md ...] [--root DIR]
 ```
-Needs `##` sections: What happened, Root cause, Fix, Wider fix, Check that would have caught it. Root cause may not stop at "human error", "be more careful", "remember to" and similar. Wider fix may not be blank or "n/a". The check section needs a backticked path or command; with `--root`, cited paths must exist.
+Needs `##` sections: What happened, Root cause, Fix, Wider fix, Check that would have caught it. Root cause may not stop at "human error", "be more careful", "remember to" and similar. Wider fix may not be blank or "n/a". The check section needs a backticked path or command; with `--root`, cited paths must exist. A heading that appears twice counts as one section.
 
 ## lesson_lint
 
@@ -82,4 +82,4 @@ Relative Markdown links (fenced code ignored); built-in deny screen (private IPv
 python tools/commit_email_check.py [REPO] [--rev REV ...] [--allow-file FILE]
 python tools/commit_email_check.py --pre-push REPO     # reads git pre-push lines on stdin
 ```
-Scans every branch and tag (author, committer, annotated-tag tagger). Only `@users.noreply.github.com` addresses pass, plus exact addresses listed in `.commit-email-allow`. Offending addresses are never printed, only the commit, the role and a count. CI runs it with full history (`fetch-depth: 0`). Local guard: `cp tools/hooks/pre-push .git/hooks/pre-push`; without Python it refuses the push; it also refuses a push when `git config user.email` is not a noreply address. Exit 0 clean, 1 offending address, 2 bad input.
+Scans every branch and tag (author, committer, annotated-tag tagger). Only `@users.noreply.github.com` addresses pass, plus exact addresses listed in `.commit-email-allow`. Offending addresses are never printed, only the commit, the role and a count. CI runs it with full history (`fetch-depth: 0`). Local guard: `cp tools/hooks/pre-push .git/hooks/pre-push`; without Python it refuses the push; the tagger of a pushed tag is checked; it also refuses a push when `git config user.email` is not a noreply address. Exit 0 clean, 1 offending address, 2 bad input.
