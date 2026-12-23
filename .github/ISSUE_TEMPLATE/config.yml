@@ -2,4 +2,4 @@ blank_issues_enabled: true
 contact_links:
   - name: Security policy (read before reporting a security problem)
     url: https://github.com/danielargudin/agentic-lab-playbook/blob/main/SECURITY.md
-    about: There is no private channel today; what to put in a public issue
+    about: How to report privately; please do not put details in a public issue

@@ -7,7 +7,7 @@
 - Fixed: `sha_verify create` on a missing folder, `closure_merge` with an empty or missing file, and `repo_check` with no check left to run now exit 2.
 - Fixed: UTF-16/32 or NUL-filled text passed `repo_check`, `lesson_lint`, `post_lint` and `lessons_to_gate` because no pattern could match it, and could hide TODO marks or a manifest in the handoff checks. It is now refused and named.
 - Fixed: in `features/lane_lock` and `features/never_twice`, a contender that saw an abandoned guard file could remove the fresh one that replaced it. Shown with a forced interleaving in a test, not observed in real use.
-- Changed: `SECURITY.md` now says there is no private reporting channel today.
+- Changed: private vulnerability reporting is switched on for this repository, and `SECURITY.md` links to the report form.
 - Fixed: the commit e-mail check in CI looked only at branches and tags. A pull request is checked out without a local branch, so its commits were not checked. HEAD is now included.
 - Tests: 273 (was 240).
 
