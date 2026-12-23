@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased - 2026-12-23
+- Fixed: on Linux the pre-push hook never ran after the `cp` in `tools/README.md`, because the file was not marked as executable; git ignored it and pushed. If you installed it before, copy it again.
+- Changed: the hook refuses the push when it finds no Python. Before, it said so and let the push through.
+- Added: tests that make a real `git push` through the hook, in a temporary repository.
+- Added: `docs/receipts/`, tools run on real files with their whole output, run again by `tests/test_receipts.py`. Seven tools and two skills have a receipt; the others are listed as having none.
+- Tests: 282 (was 273).
+
 ## Unreleased - 2026-12-22
 - Fixed: `lesson_lint` and `repo_check` printed PASS and exited 0 for a path that does not exist, or when there was nothing to scan. Both now exit 2.
 - Fixed: `post_lint` missed a banned phrase split by a line break, an invisible character or full-width letters; ignored a misspelt setting; raised a traceback on a missing draft; and did not count non-Latin hashtags, or hashtags starting with `www.`. Unknown or wrongly typed settings are now a rules error (this can reject a rules file that used to load).

@@ -1,0 +1,5 @@
+[
+  {"id": "HOOK-1", "pattern": "exit 0", "files": ["pre-push*"],
+   "message": "a hook that cannot check must refuse the push (exit 1), not end with success",
+   "lesson": "Without Python the pre-push hook printed a note and let the push through.", "incident": "2026-12-22"}
+]

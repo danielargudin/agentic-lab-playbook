@@ -31,6 +31,9 @@ Read this before adopting anything. It is deliberately blunt.
 - `closure_merge` compares `ts` as text; mixed time formats sort wrongly.
 - `repo_check --claim` takes one capture group; it cannot compare two numbers in one sentence.
 - `sha_verify` follows the `sha256sum` text format only (no manifest signing). A hash list proves a file is unchanged since the list was made, not that the list is trustworthy; sign or publish it separately if that matters.
+- `token_estimate TEXT` counts the words you type. If you give it a file name, it counts the name, not the file; use `token_estimate.py - < FILE`.
+- `vram_calc` was 24 percent too low for the weights of the one published model we compared ([`docs/receipts`](receipts/README.md)): the model's name does not tell its extra table. Use the real file size.
+- The pre-push hook was tried on Linux and Windows, not on macOS, and `git push --no-verify` skips it.
 - The worked examples use fixture data. A pass on a fixture is not a claim about your production system.
 
 ## If you find a limit not listed here

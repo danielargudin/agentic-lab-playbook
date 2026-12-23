@@ -11,6 +11,7 @@
 - [docs/START-HERE.md](docs/START-HERE.md): ten-minute path
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the parts fit, with diagrams
 - [docs/LIMITS.md](docs/LIMITS.md): what does not work
+- [docs/receipts/README.md](docs/receipts/README.md): which tools and skills ran on real material, and which did not
 - [docs/FAQ.md](docs/FAQ.md): short answers
 - [docs/examples/01-incident-to-gate.md](docs/examples/01-incident-to-gate.md), [02](docs/examples/02-closure-merge.md), [03](docs/examples/03-publish-gate.md): worked examples whose commands the tests run
 

@@ -281,7 +281,7 @@
       "id": "A2",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "`python -m pytest -q tests` collects only the 186 tests in `tests/`, not the 273 total (counted 2026-12-22: 186 of 273)."
+      "claim": "`python -m pytest -q tests` collects only the 195 tests in `tests/`, not the 282 total (counted 2026-12-23: 195 of 282)."
     },
     {
       "id": "A3",
@@ -372,6 +372,12 @@
       "status": "VERIFIED",
       "status_text": "VERIFIED (fixtures; not a claim about production)",
       "claim": "The commands in `docs/examples/` produce the output shown there."
+    },
+    {
+      "id": "A18",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED (our own files; not a claim about usefulness)",
+      "claim": "Seven of the 12 tools print the committed output again when run on real files: this repository, a real defect of it, and published measurements. Two of the 12 skills have a load receipt."
     },
     {
       "id": "B1",

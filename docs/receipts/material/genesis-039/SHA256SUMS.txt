@@ -1,0 +1,3 @@
+89ce10e61f430ba1c15d6810d389706f96c84436c834bf20ac65ecd75c6093e6  README.md
+efe0ae95fbc8b058b72fd56c6bf078c5fc6fccee3262b124cd26099b5c882cb6  load-and-quality.csv
+59120ee3cb9916fedeb8be81456d72680abd4ba03468ee71ffaf2c48c20a0fff  speed-rows.csv

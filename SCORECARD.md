@@ -67,7 +67,7 @@ v4 mean: 4.74 (4.8+4.8+4.8+4.4+4.6+4.8+5 = 33.2, divided by 7 = 4.74). v3 was 4.
 ## Re-run it
 
 ```bash
-python -W error::ResourceWarning -m unittest discover -s tests   # expect: Ran 273 tests ... OK
+python -W error::ResourceWarning -m unittest discover -s tests   # expect: Ran 282 tests ... OK
 python tools/repo_check.py .                                       # expect: RESULT: PASS (0 finding(s))
 python tools/repo_manifest.py . --check REPO-MANIFEST.json   # expect: OK
 python tools/token_estimate.py --help
@@ -76,7 +76,7 @@ python tools/token_estimate.py --help
 ## Still open
 
 - Python 3.12 runs only in CI, not locally; macOS and Python 3.9 are untested.
-- The new tools have only seen synthetic data. A first real adopter's feedback is the next evidence.
+- Seven of the 12 tools have run on real files of ours ([`docs/receipts`](docs/receipts/README.md)); the other five only on made-up data here. A first real adopter's feedback is the next evidence.
 - No outside review of this scorecard exists.
 - Throughput, quality parity and concurrent-request behaviour for the local-model guides stay UNKNOWN (see `CLAIMS-AND-EVIDENCE.md` C8, C9).
 - Incident receipts behind the ADRs are private and cannot be reproduced from this repo.
