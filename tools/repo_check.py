@@ -160,9 +160,9 @@ def main(argv=None):
         links = "links" not in skip and any(f.endswith(".md") for f in text_files(a.root))
         if not (links or "deny" not in skip or ("claims" not in skip and a.claim)):
             raise OSError("no check left to run (skipped, or nothing for it to look at)")
-        if a.deny_file:
+        if a.deny_file is not None:
             deny += [l.strip() for l in read(a.deny_file).splitlines() if l.strip() and not l.startswith("#")]
-        found = run(a.root, deny, a.claim, a.skip, a.allow_unused, os.path.abspath(a.deny_file) if a.deny_file else None)
+        found = run(a.root, deny, a.claim, a.skip, a.allow_unused, os.path.abspath(a.deny_file) if a.deny_file is not None else None)
     except OSError as e:
         print("INPUT ERROR (nothing passed): %s" % e)
         return 2

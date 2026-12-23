@@ -156,7 +156,7 @@ def main(argv=None):
         print("RULES ERROR: %s" % e)
         return 2
     try:
-        if a.text_file:
+        if a.text_file is not None:
             with open(a.text_file, encoding="utf-8") as f:
                 text = f.read()
         else:
