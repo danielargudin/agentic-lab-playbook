@@ -52,6 +52,12 @@ class VerifyHandoffTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertTrue(any("mismatch" in l for l in lines))
 
+    def test_an_empty_expected_sha_is_not_skipped(self):
+        """`--sha256 "$EXPECTED"` with EXPECTED unset must not mean: do not compare."""
+        ok, lines = vh.verify(self.make(FILES, self.json_manifest()), "")
+        self.assertFalse(ok, lines)
+        self.assertTrue(any("mismatch" in l for l in lines), lines)
+
     def test_missing_manifest(self):
         z = self.make(FILES)
         ok, lines = vh.verify(z)

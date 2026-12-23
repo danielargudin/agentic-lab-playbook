@@ -179,6 +179,19 @@ class BadInputCliTests(unittest.TestCase):
                     code = pl.main(["--rules", rp, "--platform", "short", "--text-file", path])
                 self.assertEqual(code, 2, path)
 
+    def test_empty_text_file_value_does_not_read_standard_input_instead(self):
+        with tempfile.TemporaryDirectory() as d:
+            rp = os.path.join(d, "r.json")
+            with open(rp, "w", encoding="utf-8") as f:
+                json.dump(RULES, f)
+            old, sys.stdin = sys.stdin, io.StringIO(OK)
+            try:
+                with redirect_stdout(io.StringIO()) as out:
+                    code = pl.main(["--rules", rp, "--platform", "short", "--text-file", ""])
+            finally:
+                sys.stdin = old
+            self.assertEqual(code, 2, out.getvalue())
+
     def test_misspelt_setting_exit_2(self):
         self.assertEqual(self.run_cli(OK, rules='{"platforms": {"short": {"max_char": 1}}}')[0], 2)
 
