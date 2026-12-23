@@ -35,9 +35,9 @@ No install: Python 3.10 or newer and a clone. The full walkthrough is [`docs/exa
 
 This is early and we are still learning how to share it well.
 
-- **Solid:** the 240 tests run offline with only Python, the commands in the worked examples are run by the test suite, and every headline claim in [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md) carries a label (VERIFIED, REPORTED, UNKNOWN and so on).
+- **Solid:** the 272 tests (one skipped on the author's machine) run offline with only Python, the commands in the worked examples are run by the test suite, and every headline claim in [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md) carries a label (VERIFIED, REPORTED, UNKNOWN and so on).
 - **Early:** the evidence is one studio over about six weeks. The reference code is single-machine, file-based and unaudited. [`SCORECARD.md`](SCORECARD.md) is our own grading, not an outside review. The guides are point-in-time and may go stale.
-- **Feedback:** if something is wrong, unclear or missing, please [open an issue](https://github.com/danielargudin/agentic-lab-playbook/issues/new/choose) (bug or idea) or send a pull request ([`CONTRIBUTING.md`](CONTRIBUTING.md)). For a security problem, use the private report described in [`SECURITY.md`](SECURITY.md).
+- **Feedback:** if something is wrong, unclear or missing, please [open an issue](https://github.com/danielargudin/agentic-lab-playbook/issues/new/choose) (bug or idea) or send a pull request ([`CONTRIBUTING.md`](CONTRIBUTING.md)). For a security problem, read [`SECURITY.md`](SECURITY.md) first: there is no private reporting channel today.
 
 ## What is distinctive here
 
@@ -63,11 +63,11 @@ Start with [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md): every headline cl
 ```bash
 git clone https://github.com/danielargudin/agentic-lab-playbook.git
 cd agentic-lab-playbook
-python -W error::ResourceWarning -m unittest discover -s tests   # 240 tests: 12 tools, 9 features, repo checks; no install needed
+python -W error::ResourceWarning -m unittest discover -s tests   # 272 tests: 12 tools, 9 features, repo checks; no install needed
 python tools/vram_calc.py --params 8 --quant q4_k_m --context 8192 --layers 32 --kv-heads 8 --head-dim 128 --vram 12
 ```
 
-Expect `Ran 240 tests ... OK` in about ten seconds (10 s on the author's machine, 2026-12-22). Use `python3` or `py` if `python` is not on your PATH; the CI matrix and the versions actually run are listed in [`SCORECARD.md`](SCORECARD.md). The vram command ends with `verdict : FITS COMFORTABLY (57% of VRAM)`.
+Expect `Ran 272 tests ... OK (skipped=1)` (one test is skipped on the author's machine) in about ten seconds (author's machine, 2026-12-22). Use `python3` or `py` if `python` is not on your PATH; the CI matrix and the versions actually run are listed in [`SCORECARD.md`](SCORECARD.md). The vram command ends with `verdict : FITS COMFORTABLY (57% of VRAM)`.
 
 Windows PowerShell: the commands above are single-line and run as written (the only change is `py` or `python` for `python3`). For the multi-line and `<`-redirect examples in the guides, PowerShell versions are given next to them (see section 6 and 7 of [`guides/RECIPES.md`](guides/RECIPES.md)); the KV-cache lines printed there are checked by a test.
 
@@ -148,7 +148,7 @@ Public since 2026-12-10 under the MIT licence.
 
 ## Contributing
 
-Starter tasks: [`GOOD-FIRST-ISSUES.md`](GOOD-FIRST-ISSUES.md). Rules: [`CONTRIBUTING.md`](CONTRIBUTING.md). Security: [`SECURITY.md`](SECURITY.md). If it helped, a star helps others find it.
+Starter tasks: [`GOOD-FIRST-ISSUES.md`](GOOD-FIRST-ISSUES.md). Rules: [`CONTRIBUTING.md`](CONTRIBUTING.md). Security: [`SECURITY.md`](SECURITY.md).
 
 ## Licence
 
@@ -161,7 +161,7 @@ If this saved you time, please consider giving the repository a star.
 ## More from the same author
 
 - [genesis-recipes](https://github.com/BeeatriceAI/genesis-recipes): local-LLM benchmark recipes
-- [benchgate](https://github.com/BeeatriceAI/benchgate): gated LLM benchmark for shared servers (v0.1.0 draft)
+- [benchgate](https://github.com/BeeatriceAI/benchgate): gated LLM benchmark for shared servers
 - [ledgerchain](https://github.com/BeeatriceAI/ledgerchain): tamper-evident JSONL ledger
 - [postgate](https://github.com/BeeatriceAI/postgate): pre-publish gate for social captions
 - [Qwen4-35B-A3B GGUF quantized models](https://huggingface.co/rafikiaos/Qwen4-35B-A3B-GGUF-noimatrix) on Hugging Face

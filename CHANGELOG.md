@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased - 2026-12-22
+- Fixed: `lesson_lint` and `repo_check` printed PASS and exited 0 for a path that does not exist, or when there was nothing to scan. Both now exit 2.
+- Fixed: `post_lint` missed a banned phrase split by a line break, an invisible character or full-width letters; ignored a misspelt setting; raised a traceback on a missing draft; and did not count non-Latin hashtags, or hashtags starting with `www.`. Unknown or wrongly typed settings are now a rules error (this can reject a rules file that used to load).
+- Changed: `post_lint` matches phrases inside one paragraph; `TODO` and `TBD` count in capitals or before a colon (Spanish "todo" passes); hashtags glued to a link are counted.
+- Fixed: `sha_verify create` on a missing folder, `closure_merge` with an empty or missing file, and `repo_check` with no check left to run now exit 2.
+- Fixed: UTF-16/32 or NUL-filled text passed `repo_check`, `lesson_lint`, `post_lint` and `lessons_to_gate` because no pattern could match it, and could hide TODO marks or a manifest in the handoff checks. It is now refused and named.
+- Fixed: in `features/lane_lock` and `features/never_twice`, a contender that saw an abandoned guard file could remove the fresh one that replaced it. Shown with a forced interleaving in a test, not observed in real use.
+- Changed: `SECURITY.md` now says there is no private reporting channel today.
+- Tests: 272 (was 240).
+
 ## 0.4.0 - 2026-12-22
 Includes the two "between releases" sections below.
 - Fixed: README, AGENTS.md, START-HERE and CLAIMS stated 227 tests while 235 ran.

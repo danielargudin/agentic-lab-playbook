@@ -159,6 +159,10 @@ def verify_dir(bundle_dir):
     for meta in ("STATUS.md", "NEEDS-OWNER.md"):
         if not os.path.exists(os.path.join(bundle_dir, meta)):
             problems.append("missing: " + meta)
+            continue
+        data = pathlib.Path(bundle_dir, meta).read_bytes()
+        if b"\x00" in data or data.startswith((b"\xff\xfe", b"\xfe\xff")):
+            problems.append("not UTF-8 text, so its TODO marks cannot be read: " + meta)
     return not problems, problems
 
 
@@ -167,7 +171,7 @@ def unfilled(bundle_dir):
     out = []
     for meta in ("STATUS.md", "NEEDS-OWNER.md"):
         p = os.path.join(bundle_dir, meta)
-        if os.path.exists(p) and "- TODO" in pathlib.Path(p).read_text(encoding="utf-8"):
+        if os.path.exists(p) and "- TODO" in pathlib.Path(p).read_text(encoding="utf-8", errors="replace"):
             out.append(meta)
     return out
 

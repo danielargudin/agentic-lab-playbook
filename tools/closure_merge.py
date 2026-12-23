@@ -20,7 +20,8 @@ One writer (a person or one designated agent) runs this tool, which:
 
   python tools/closure_merge.py LEDGER CLOSURE_FILE [CLOSURE_FILE ...] [--dry-run]
 
-Exit 0 when every closure was applied or already applied; 1 when any was rejected or unknown.
+Exit 0 when every closure was applied or already applied; 1 when any was rejected or unknown; 2 when a file is
+missing, unreadable or empty. A line that is not JSON stops the run with an error. In both cases nothing is written.
 """
 import argparse
 import hashlib
@@ -106,14 +107,20 @@ def main(argv=None):
     p.add_argument("closures", nargs="+")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args(argv)
-    rows = load_jsonl(a.ledger)
+    try:
+        loaded = [load_jsonl(path) for path in [a.ledger] + a.closures]
+        empty = [path for path, got in zip([a.ledger] + a.closures, loaded) if not got]
+        if empty:
+            raise OSError("no rows in %s" % ", ".join(empty))
+    except OSError as e:
+        print("INPUT ERROR (nothing written): %s" % e)
+        return 2
+    rows = loaded[0]
     ids = [r.get("id") for r in rows]
     if len(ids) != len(set(ids)) or any(i is None for i in ids):
         print("RESULT: FAIL (ledger rows need unique ids)")
         return 1
-    closures = []
-    for path in a.closures:
-        closures += load_jsonl(path)
+    closures = [c for got in loaded[1:] for c in got]
     result = apply(rows, closures)
     for name in ("applied", "skipped", "unknown", "rejected"):
         print("%-8s %d %s" % (name, len(result[name]), result[name] if result[name] else ""))

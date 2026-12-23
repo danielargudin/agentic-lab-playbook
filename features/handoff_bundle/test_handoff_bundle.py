@@ -94,6 +94,22 @@ class HandoffBundleTests(unittest.TestCase):
             rc = hb.main(["verify", os.path.join(self.root, "b1")])
         self.assertEqual(rc, 0)
 
+class UndecodableTests(unittest.TestCase):
+    def test_wide_status_file_is_not_accepted(self):
+        import tempfile
+        for codec in ("utf-16", "utf-16-le", "utf-16-be", "utf-32"):
+            with tempfile.TemporaryDirectory() as d:
+                src, out = os.path.join(d, "src"), os.path.join(d, "out")
+                os.makedirs(src)
+                with open(os.path.join(src, "a.txt"), "w", encoding="utf-8") as f:
+                    f.write("x")
+                hb.build(src, out, "n")
+                with open(os.path.join(out, "STATUS.md"), "wb") as f:
+                    f.write("- TODO\n".encode(codec))
+                ok, problems = hb.verify_dir(out)
+                self.assertFalse(ok, codec)
+                self.assertIn("STATUS.md", " ".join(problems))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -97,6 +97,68 @@ class RepoCheckTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertNotIn("deny.txt:", buf.getvalue())
 
+class NothingCheckedTests(unittest.TestCase):
+    """A run that looked at nothing must not say PASS."""
+
+    def run_cli(self, *args):
+        with redirect_stdout(io.StringIO()) as buf:
+            code = rc.main(list(args))
+        return code, buf.getvalue()
+
+    def test_missing_root_exit_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, out = self.run_cli(os.path.join(d, "no_dir"))
+            self.assertEqual(code, 2, out)
+            self.assertNotIn("PASS", out)
+
+    def test_empty_root_file_root_missing_deny_file_and_all_skipped_exit_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.run_cli(d)[0], 2)
+            p = os.path.join(d, "a.md")
+            with open(p, "w", encoding="utf-8") as f:
+                f.write("fine\n")
+            self.assertEqual(self.run_cli(p)[0], 2)
+            self.assertEqual(self.run_cli(d, "--deny-file", os.path.join(d, "no.txt"))[0], 2)
+            self.assertEqual(self.run_cli(d, "--skip", "links", "--skip", "deny", "--skip", "claims")[0], 2)
+
+class NoCheckLeftTests(unittest.TestCase):
+    run_cli = NothingCheckedTests.run_cli
+
+    def test_links_and_deny_skipped_without_a_claim_exit_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "a.md"), "w", encoding="utf-8") as f:
+                f.write("3 pages\n")
+            code, out = self.run_cli(d, "--skip", "links", "--skip", "deny")
+            self.assertEqual(code, 2, out)
+            self.assertEqual(self.run_cli(d, "--skip", "links", "--skip", "deny", "--claim", r"(\d+) pages=*.md")[0], 1)
+
+class UndecodableTests(unittest.TestCase):
+    """UTF-16 or UTF-32 text matches no link or pattern, so it must not pass."""
+    run_cli = NothingCheckedTests.run_cli
+    BAD = "[x](gone.md) host " + "192." + "168.1.20\n"
+
+    def put(self, d, name, data):
+        with open(os.path.join(d, name), "wb") as f:
+            f.write(data)
+
+    def test_alone_and_next_to_a_good_file_exit_2_and_is_named(self):
+        for codec in ("utf-16", "utf-16-le", "utf-16-be", "utf-32"):
+            for good in (False, True):
+                with tempfile.TemporaryDirectory() as d:
+                    self.put(d, "wide.md", self.BAD.encode(codec))
+                    if good:
+                        self.put(d, "ok.md", b"fine\n")
+                    code, out = self.run_cli(d)
+                    self.assertEqual(code, 2, (codec, good, out))
+                    self.assertIn("wide.md", out)
+
+    def test_windows_1252_is_still_checked(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.put(d, "a.md", "caf\u00e9 \u2013 fine\n".encode("cp1252"))
+            self.assertEqual(self.run_cli(d)[0], 0)
+            self.put(d, "a.md", "caf\u00e9 [x](gone.md)\n".encode("cp1252"))
+            self.assertEqual(self.run_cli(d)[0], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

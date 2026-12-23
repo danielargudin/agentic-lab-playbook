@@ -46,6 +46,17 @@ class LessonsToGateTests(unittest.TestCase):
         finally:
             del lg.REGISTRY["L-TEST"]
 
+class UndecodableTests(unittest.TestCase):
+    def test_wide_draft_exit_2(self):
+        import tempfile
+        for codec in ("utf-16", "utf-16-le", "utf-16-be", "utf-32"):
+            with tempfile.TemporaryDirectory() as d:
+                p = os.path.join(d, "draft.txt")
+                with open(p, "wb") as f:
+                    f.write("line one\nline two\n".encode(codec))
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(lg.main([p]), 2, codec)
+
 
 if __name__ == "__main__":
     unittest.main()

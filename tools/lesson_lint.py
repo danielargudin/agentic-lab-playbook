@@ -15,8 +15,10 @@ Suppression is explicit and costs a reason. Put `lint-ignore: L-001 <reason>` on
 the line above; a suppression with no reason, or naming no existing rule, is itself a finding.
 
   python tools/lesson_lint.py RULES.json PATH [PATH ...] [--summary]
-Exit 0 clean, 1 findings, 2 bad rules. `--summary` appends a per-rule count (rules with 0 hits are
-listed so dead rules are visible).
+Exit 0 clean, 1 findings, 2 bad rules or bad input. Bad input means a path that does not exist,
+a folder or file that cannot be read, a text file that is UTF-16/32 or holds NUL bytes, or a run in
+which no file matched any rule: nothing was checked, so nothing passed. Other 8-bit encodings are
+still checked. Binary files found inside a folder are skipped. `--summary` appends a per-rule count (rules with 0 hits are listed so dead rules are visible).
 """
 import argparse
 import fnmatch
@@ -28,6 +30,14 @@ import sys
 REQUIRED = ("id", "pattern", "message", "lesson", "incident")
 SKIP_DIRS = {".git", "__pycache__", "node_modules"}
 IGNORE = re.compile(r"lint-ignore:\s*([A-Z]+-\d+)(?:\s+(\S.*))?")
+
+
+TEXT_EXT = (".md", ".txt", ".py", ".yml", ".yaml", ".json", ".jsonl", ".toml", ".cfg", ".ini", ".csv", ".cff", ".sh")
+
+
+def wide(data):
+    """True for UTF-16/32 (by its mark) or any NUL byte: no pattern can match such text."""
+    return b"\x00" in data or data.startswith((b"\xff\xfe", b"\xfe\xff"))
 
 
 class RuleError(ValueError):
@@ -54,12 +64,16 @@ def load_rules(path):
     return rules
 
 
+def _raise(error):
+    raise error
+
+
 def iter_files(paths):
     for p in paths:
         if os.path.isfile(p):
             yield p
         else:
-            for base, dirs, files in os.walk(p):
+            for base, dirs, files in os.walk(p, onerror=_raise):
                 dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
                 for f in sorted(files):
                     yield os.path.join(base, f)
@@ -104,17 +118,38 @@ def main(argv=None):
         print("RULES ERROR: %s" % e)
         return 2
     counts = {r["id"]: 0 for r in rules}
-    total = 0
-    for path in iter_files(a.paths):
-        try:
-            with open(path, encoding="utf-8") as f:
-                text = f.read()
-        except (UnicodeDecodeError, OSError):
-            continue  # binary or unreadable: not this tool's job
-        for line_no, rid, msg in scan_text(path, text, rules):
-            print("%s:%d [%s] %s" % (path, line_no, rid, msg))
-            counts[rid] = counts.get(rid, 0) + 1
-            total += 1
+    total = scanned = 0
+    missing = [x for x in a.paths if not os.path.exists(x)]
+    if missing:
+        print("INPUT ERROR (nothing passed): no such path: %s" % ", ".join(missing))
+        return 2
+    try:
+        for path in iter_files(a.paths):
+            with open(path, "rb") as f:
+                data = f.read()
+            # text we are meant to check: named, a usual text type, or targeted by a rule's glob
+            meant = path in a.paths or path.lower().endswith(TEXT_EXT) or any(
+                g != "*" and fnmatch.fnmatch(os.path.basename(path), g) for r in rules for g in r.get("files") or [])
+            if wide(data):
+                if meant:
+                    raise ValueError("cannot read %s as text (UTF-16/32 or NUL bytes); save it as UTF-8" % path)
+                continue  # a binary file inside a folder
+            try:
+                text = data.decode("utf-8-sig", errors="replace" if meant else "strict")
+            except UnicodeDecodeError:
+                continue  # a non-text file inside a folder
+            if any(fnmatch.fnmatch(os.path.basename(path), g) for r in rules for g in r.get("files") or ["*"]):
+                scanned += 1
+            for line_no, rid, msg in scan_text(path, text, rules):
+                print("%s:%d [%s] %s" % (path, line_no, rid, msg))
+                counts[rid] = counts.get(rid, 0) + 1
+                total += 1
+    except (OSError, ValueError) as e:
+        print("INPUT ERROR (nothing passed): %s" % e)
+        return 2
+    if not scanned and not total:
+        print("INPUT ERROR (nothing passed): no file under the given paths matched any rule")
+        return 2
     if a.summary:
         for rid, n in counts.items():
             print("  %s: %d hit(s)%s" % (rid, n, "  <- dead rule? confirm it still matches something real" if n == 0 else ""))

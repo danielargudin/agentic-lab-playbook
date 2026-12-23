@@ -23,6 +23,6 @@ led.reconcile(aid, observed_live=True)
 ```
 Limits: single-machine file append, no cross-host locking; pair it with `lane_lock` when several writers share a file.
 
-**Concurrency and crashes.** Check-then-append runs under a short-lived `O_EXCL` guard file, so two processes on one machine cannot both record the same intent (tested with six real processes). A half-written last line (a crash mid-append) makes `check()` return HOLD until a person fixes the file; a corrupt line anywhere else raises. This is not a distributed lock and was not tested against power loss.
+**Concurrency and crashes.** Check-then-append runs under a short-lived `O_EXCL` guard file, so two processes on one machine cannot both record the same intent (tested with six real processes). An abandoned guard is removed only under `<ledger>.guard.takeover`, as in `lane_lock`; if a process dies during a takeover, remove that file by hand. A half-written last line (a crash mid-append) makes `check()` return HOLD until a person fixes the file; a corrupt line anywhere else raises. This is not a distributed lock and was not tested against power loss.
 
 Test: `python test_never_twice.py`

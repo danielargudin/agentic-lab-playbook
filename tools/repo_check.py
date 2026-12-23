@@ -15,7 +15,8 @@ Three checks, each opt-out with --skip:
           failing check) unless --allow-unused.
 
   python tools/repo_check.py [ROOT] [--deny REGEX] [--deny-file F] [--claim R=G] [--skip links]
-Exit 0 clean, 1 findings. Prints `file:line [check] message`. A pattern screen is not a secret
+Exit 0 clean, 1 findings, 2 bad input (ROOT is not a folder, it holds no text file, the deny file
+cannot be read, a file to be checked is UTF-16/32 or holds NUL bytes, or no check is left to run: nothing was checked, so nothing passed). Prints `file:line [check] message`. A pattern screen is not a secret
 scanner: it cannot see names, prose or secrets that do not look like the patterns.
 """
 import argparse
@@ -36,17 +37,29 @@ BUILTIN_DENY = {
 LINK = re.compile(r"(?<!\!)\[[^\]\n]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 
 
+def _raise(error):
+    raise error
+
+
 def text_files(root, skip_names=()):
-    for base, dirs, files in os.walk(root):
+    for base, dirs, files in os.walk(root, onerror=_raise):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
         for f in sorted(files):
             if f.endswith(TEXT_EXT) and f not in skip_names:
                 yield os.path.join(base, f)
 
 
+def wide(data):
+    """True for UTF-16/32 (by its mark) or any NUL byte: no pattern can match such text."""
+    return b"\x00" in data or data.startswith((b"\xff\xfe", b"\xfe\xff"))
+
+
 def read(path):
-    with open(path, encoding="utf-8", errors="replace") as f:
-        return f.read()
+    with open(path, "rb") as f:
+        data = f.read()
+    if wide(data):
+        raise OSError("cannot read %s as text (UTF-16/32 or NUL bytes); save it as UTF-8" % path)
+    return data.decode("utf-8-sig", errors="replace")  # other 8-bit encodings are still checked
 
 
 def strip_fences(text):
@@ -138,9 +151,21 @@ def main(argv=None):
     p.add_argument("--allow-unused", action="store_true")
     a = p.parse_args(argv)
     deny = list(a.deny)
-    if a.deny_file:
-        deny += [l.strip() for l in read(a.deny_file).splitlines() if l.strip() and not l.startswith("#")]
-    found = run(a.root, deny, a.claim, a.skip, a.allow_unused, os.path.abspath(a.deny_file) if a.deny_file else None)
+    try:
+        if not os.path.isdir(a.root):
+            raise OSError("ROOT is not a folder: %s" % a.root)
+        if next(text_files(a.root), None) is None:
+            raise OSError("no text file to check under %s" % a.root)
+        skip = set(a.skip)
+        links = "links" not in skip and any(f.endswith(".md") for f in text_files(a.root))
+        if not (links or "deny" not in skip or ("claims" not in skip and a.claim)):
+            raise OSError("no check left to run (skipped, or nothing for it to look at)")
+        if a.deny_file:
+            deny += [l.strip() for l in read(a.deny_file).splitlines() if l.strip() and not l.startswith("#")]
+        found = run(a.root, deny, a.claim, a.skip, a.allow_unused, os.path.abspath(a.deny_file) if a.deny_file else None)
+    except OSError as e:
+        print("INPUT ERROR (nothing passed): %s" % e)
+        return 2
     for path, n, check, msg in found:
         rel = os.path.relpath(path, a.root) if os.path.isabs(path) or os.path.exists(path) else path
         print("%s:%d [%s] %s" % (rel, n, check, msg))

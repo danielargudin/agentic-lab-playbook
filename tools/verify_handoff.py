@@ -171,7 +171,11 @@ def verify(zip_path, expected_sha=None, sample=10, check_all=False, seed=None, m
                 rec("FAIL", "manifest %s too large (%d bytes)" % (m, info.file_size))
                 continue
             try:
-                parsed = parse_manifest(m, zf.read(names[m]))
+                raw = zf.read(names[m])
+                if b"\x00" in raw or raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+                    rec("FAIL", "manifest %s unreadable: UTF-16/32 or NUL bytes" % m)
+                    continue
+                parsed = parse_manifest(m, raw)
             except (ValueError, json.JSONDecodeError) as e:
                 rec("FAIL", "manifest %s unreadable: %s" % (m, e))
                 continue

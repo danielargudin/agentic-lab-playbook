@@ -12,6 +12,7 @@ meaning binary mode, is accepted). Paths use forward slashes.
 Exit 0 only if every entry is OK (and, with --strict, nothing is EXTRA).
 Entries that are absolute or climb out of the root with `..` are UNSAFE and
 never opened. An empty sums file is a failure, not a pass.
+Exit 2 on unreadable input, and for `create` on a missing folder or a folder with no file to list.
 """
 import argparse
 import fnmatch
@@ -36,10 +37,14 @@ def _excluded(name, patterns):
     return any(fnmatch.fnmatch(name, p) for p in patterns)
 
 
+def _raise(error):
+    raise error
+
+
 def walk(root, exclude=DEFAULT_EXCLUDE):
     """Sorted relative paths (forward slashes) of regular files under root."""
     found = []
-    for base, dirs, files in os.walk(root):
+    for base, dirs, files in os.walk(root, onerror=_raise):
         dirs[:] = sorted(d for d in dirs if not _excluded(d, exclude))
         for name in files:
             if _excluded(name, exclude):
@@ -115,7 +120,14 @@ def main(argv=None):
     k.add_argument("--strict", action="store_true", help="also fail on files the sums file does not list")
     a = p.parse_args(argv)
     if a.cmd == "create":
-        text = create(a.dir, DEFAULT_EXCLUDE + tuple(a.exclude))
+        try:
+            text = create(a.dir, DEFAULT_EXCLUDE + tuple(a.exclude))
+        except OSError as e:  # a missing folder, or a file or folder that cannot be read
+            print("INPUT ERROR (nothing written): %s" % e, file=sys.stderr)
+            return 2
+        if not text:
+            print("INPUT ERROR (nothing written): no file to list under %s" % a.dir, file=sys.stderr)
+            return 2
         if a.out:
             with open(a.out, "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
@@ -123,10 +135,14 @@ def main(argv=None):
         else:
             sys.stdout.write(text)
         return 0
-    with open(a.sums, encoding="utf-8") as f:
-        text = f.read()
-    root = a.root or os.path.dirname(os.path.abspath(a.sums))
-    ok, results = check(text, root, a.strict)
+    try:
+        with open(a.sums, encoding="utf-8") as f:
+            text = f.read()
+        root = a.root or os.path.dirname(os.path.abspath(a.sums))
+        ok, results = check(text, root, a.strict)
+    except (OSError, UnicodeDecodeError) as e:
+        print("INPUT ERROR (nothing passed): %s" % e, file=sys.stderr)
+        return 2
     for status, rel in results:
         print("%-8s %s" % (status, rel))
     print("RESULT: %s" % ("PASS" if ok else "FAIL"))
