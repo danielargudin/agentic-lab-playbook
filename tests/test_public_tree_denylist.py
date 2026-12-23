@@ -23,6 +23,23 @@ EXTRA_FILE = os.path.join(ROOT, "tests", "fixtures", "untracked_denylist_extra.j
 EXTRA_ENV = "DENYLIST_EXTRA_JSON"
 
 
+def is_checkout():
+    """In a second git worktree, .git is a file."""
+    return os.path.exists(os.path.join(ROOT, ".git"))
+
+
+def extra_file():
+    """EXTRA_FILE, or in a second git worktree the one of the first folder: git does not copy ignored files."""
+    if not os.path.exists(EXTRA_FILE) and is_checkout():
+        try:
+            common = subprocess.check_output(["git", "-c", "safe.directory=*", "rev-parse", "--git-common-dir"], cwd=ROOT,
+                                             stderr=subprocess.DEVNULL).decode("utf-8").strip()
+        except (OSError, subprocess.CalledProcessError):
+            return EXTRA_FILE
+        return os.path.join(os.path.dirname(os.path.abspath(os.path.join(ROOT, common))), os.path.relpath(EXTRA_FILE, ROOT))
+    return EXTRA_FILE
+
+
 def load_public():
     with open(FIXTURE, encoding="utf-8") as f:
         return json.load(f)
@@ -34,8 +51,8 @@ def extra_spec():
     tests/fixtures/untracked_denylist_extra.json. None if there are none. Broken input raises, without
     showing the content."""
     text = os.environ.get(EXTRA_ENV, "")
-    if not text.strip() and os.path.exists(EXTRA_FILE):
-        with open(EXTRA_FILE, encoding="utf-8") as f:
+    if not text.strip() and os.path.exists(extra_file()):
+        with open(extra_file(), encoding="utf-8") as f:
             text = f.read()
     if not text.strip():
         return None
@@ -72,7 +89,7 @@ def tree_files(spec):
     """Tracked files when this is a git checkout, otherwise every file under the root; minus the fixture."""
     excluded = {os.path.normpath(p) for p in spec["scan_exclude"]}
     rels = None
-    if os.path.isdir(os.path.join(ROOT, ".git")):
+    if is_checkout():
         try:
             out = subprocess.check_output(["git", "-c", "safe.directory=*", "ls-files", "-z"], cwd=ROOT,
                                           stderr=subprocess.DEVNULL)
@@ -223,7 +240,7 @@ class PublicTreeIsClean(unittest.TestCase):
         self.assertEqual(hits, [])
 
     def test_no_denylisted_content_in_commit_messages_or_authors(self):
-        if not os.path.isdir(os.path.join(ROOT, ".git")):
+        if not is_checkout():
             self.skipTest("not a git checkout")
         try:
             log = subprocess.check_output(["git", "-c", "safe.directory=*", "log", "--all", "--format=%an%n%cn%n%s%n%b"],
