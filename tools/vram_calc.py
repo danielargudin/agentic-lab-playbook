@@ -80,9 +80,10 @@ def verdict(per_gpu_gb, vram_gb):
         return ("TIGHT (%.0f%% of VRAM): it may load but fail under load or at "
                 "longer context; shorten context, quantize the KV cache, or "
                 "pick a smaller quant" % (ratio * 100))
-    return ("DOES NOT FIT (%.0f%% of VRAM, short by %.1f GB): use a smaller "
+    gap = per_gpu_gb - vram_gb
+    return ("DOES NOT FIT (%.0f%% of VRAM, short by %s GB): use a smaller "
             "quant, shorter context, more GPUs, or CPU offload"
-            % (ratio * 100, per_gpu_gb - vram_gb))
+            % (ratio * 100, "%.1f" % gap if gap >= 0.05 else "less than 0.1"))
 
 
 def estimate(params_b, bits, context=0, layers=0, kv_heads=0, head_dim=0,

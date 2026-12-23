@@ -27,19 +27,16 @@ EXTS = (".py", ".sh", ".md", ".json", ".jsonl", ".yml", ".yaml", ".txt", ".toml"
 
 
 def split_sections(text):
-    """Return {heading: body} for `##` headings (case-insensitive keys)."""
-    out, cur, buf = {}, None, []
+    """Return {heading: body} for `##` headings (case-insensitive keys). A repeated heading adds to its section."""
+    out, cur = {}, None
     for line in text.splitlines():
         m = re.match(r"^##\s+(.+?)\s*#*\s*$", line)
         if m:
-            if cur is not None:
-                out[cur] = "\n".join(buf).strip()
-            cur, buf = m.group(1).strip().lower(), []
+            cur = m.group(1).strip().lower()
+            out.setdefault(cur, [])
         elif cur is not None:
-            buf.append(line)
-    if cur is not None:
-        out[cur] = "\n".join(buf).strip()
-    return out
+            out[cur].append(line)
+    return {name: "\n".join(lines).strip() for name, lines in out.items()}
 
 
 def looks_like_path(tok):
