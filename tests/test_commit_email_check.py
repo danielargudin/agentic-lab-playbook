@@ -217,6 +217,22 @@ class RealPush(PushRepo):
                 self.assertEqual((rc, sent), (1, False), "pushed without a check: " + out)
                 self.assertIn(why, out)
 
+    def test_the_message_names_what_to_redo(self):
+        """A tag is made again; rewriting commits would not change it."""
+        def said():
+            with redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(cec.main([self.r]), 1)
+            text = out.getvalue()
+            self.assertNotIn(BAD, text)
+            return "rewrite those commits" in text, "make those tags again" in text
+
+        git(self.r, "tag", "-a", "bad", "-m", "x", env={"GIT_COMMITTER_NAME": "A", "GIT_COMMITTER_EMAIL": BAD})
+        self.assertEqual(said(), (False, True), "tag only")
+        self.commit("b", author=BAD)
+        self.assertEqual(said(), (True, True), "tag and commit")
+        git(self.r, "tag", "-d", "bad")
+        self.assertEqual(said(), (True, False), "commit only")
+
     def test_the_hook_checks_the_tagger_of_a_pushed_tag(self):
         for name, who in (("good", GOOD), ("bad", BAD)):
             git(self.r, "tag", "-a", name, "-m", "x", env={"GIT_COMMITTER_NAME": "A", "GIT_COMMITTER_EMAIL": who})
@@ -297,6 +313,27 @@ class PushFromAWorktree(PushRepo):
         rc, out, sent = self.change("the zz" + "top file", "x")
         self.assertIn("[extra-1]", out)
         self.assertEqual((rc, sent), (1, False), out)
+
+    def test_the_extra_rules_hold_in_every_worktree_of_a_bare_repository(self):
+        """A bare repository has no first folder: the rules lie in one worktree and count in the others."""
+        bare, one, two = (os.path.join(self.path, n) for n in ("bare.git", "one", "two"))
+        env = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "false"}
+        git(self.first, "clone", "-q", "--bare", self.first, bare, env=env)
+        git(bare, "config", "user.email", GOOD)
+        git(bare, "config", "user.name", "A")
+        for tree in (one, two):
+            git(bare, "worktree", "add", "-q", "-b", os.path.basename(tree), tree, "main", env=env)
+        shutil.copy(os.path.join(TOOLS, "hooks", "pre-push"), os.path.join(bare, "hooks"))
+        with open(os.path.join(one, "tests", "fixtures", "untracked_denylist_extra.json"), "w") as f:
+            json.dump({"rules": [{"id": "x", "pattern": "zz" + "top"}], "name_sha256": []}, f)
+        for tree in (one, two):
+            with self.subTest(worktree=os.path.basename(tree)):
+                with open(os.path.join(tree, "README.md"), "a", encoding="utf-8") as f:
+                    f.write("the zz" + "top file\n")
+                git(tree, "commit", "-q", "-a", "-m", "x")
+                rc, out, sent = self.push(repo=tree)
+                self.assertEqual((rc, sent), (1, False), out)
+                self.assertIn("[extra-1]", out)
 
     def test_another_address_is_stopped(self):
         git(self.second, "commit", "-q", "--allow-empty", "-m", "x", env={"GIT_AUTHOR_EMAIL": BAD})
