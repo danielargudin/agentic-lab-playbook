@@ -75,7 +75,7 @@ class Receipts(unittest.TestCase):
 
 
 class Skills(unittest.TestCase):
-    def test_every_skill_has_a_load_receipt_or_says_that_it_has_none(self):
+    def test_every_skill_has_a_work_receipt_or_says_that_it_has_none(self):
         """A receipt names the hash of the SKILL.md that was read: when the skill changes, the receipt no
         longer counts and the row has to change."""
         table = rows("SKILLS.md")

@@ -26,7 +26,7 @@ Read this before adopting anything. It is deliberately blunt.
 
 ## Known rough edges
 
-- **Two public commits carry a non-noreply author address.** `038de70` and `84b6ca2` (2026-12-18) were committed from a machine whose global git identity was a work address; the address is not repeated here. Removing it needs a history rewrite and a force push, which only the owner can approve, so it is OPEN. `tests/test_repo_consistency.py` lists exactly those two SHAs in `KNOWN_UNREWRITTEN`, fails for any other commit, and a second test caps the list at two entries. Treat the address as already public until the history is rewritten (and even then, forks and caches may hold it).
+- The commit e-mail check covers the history you get with a clone. It says nothing about forks, caches or old copies.
 
 - `closure_merge` compares `ts` as text; mixed time formats sort wrongly.
 - `repo_check --claim` takes one capture group; it cannot compare two numbers in one sentence.

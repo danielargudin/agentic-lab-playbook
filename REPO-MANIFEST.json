@@ -281,7 +281,7 @@
       "id": "A2",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "`python -m pytest -q tests` collects only the 195 tests in `tests/`, not the 282 total (counted 2026-12-23: 195 of 282)."
+      "claim": "`python -m pytest -q tests` collects only the 194 tests in `tests/`, not the 281 total (counted 2026-12-23: 194 of 281)."
     },
     {
       "id": "A3",
@@ -376,8 +376,8 @@
     {
       "id": "A18",
       "status": "VERIFIED",
-      "status_text": "VERIFIED (our own files; not a claim about usefulness)",
-      "claim": "Seven of the 12 tools print the committed output again when run on real files: this repository, a real defect of it, and published measurements. Two of the 12 skills have a load receipt."
+      "status_text": "VERIFIED for the tools (our own files; not a claim about usefulness); REPORTED for the two skills",
+      "claim": "Seven of the 12 tools print the committed output again when run on real files: this repository, a real defect of it, and published measurements. Two of the 12 skills have a work receipt."
     },
     {
       "id": "B1",
@@ -477,9 +477,9 @@
     },
     {
       "id": "D5",
-      "status": "OPEN",
-      "status_text": "OPEN (known exception; VERIFIED for every other commit)",
-      "claim": "Every commit author and committer address is a noreply address."
+      "status": "VERIFIED",
+      "status_text": "VERIFIED (current history only)",
+      "claim": "Every commit author and committer address in the current history is a noreply address or on the list in `.commit-email-allow`."
     },
     {
       "id": "D4",

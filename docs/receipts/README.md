@@ -2,7 +2,7 @@
 
 **Limits first.** These are runs on our own files, so they show that a tool works on something real, not that it is useful to you. Seven of the twelve tools have a receipt; five have none, and the table says why. In [`docs/examples`](../examples/01-incident-to-gate.md) the data is made up; here it is not.
 
-`tests/test_receipts.py` runs every command below again, here and in CI, and compares the exit code and the whole output with [`receipts.json`](receipts.json). Which skills were really used is in [SKILLS.md](SKILLS.md).
+`tests/test_receipts.py` runs every command below again, here and in CI, and compares the exit code and the whole output with [`receipts.json`](receipts.json). Which skills have a receipt is in [SKILLS.md](SKILLS.md).
 
 | Tool | Command | Real material | Exit | What it shows, and what not |
 |---|---|---|---|---|

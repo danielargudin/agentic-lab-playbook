@@ -12,4 +12,4 @@ The claim, from the README of genesis-recipes on 2026-12-22: "the two smallest b
 
 **The narrowest true sentence:** in one session with three requests per cell and Q8_0 always first, IQ4_XS read prompts faster than Q8_0 at both lengths and Q4_K_M did so at 28k; at 1k the runs of Q4_K_M and Q8_0 overlap.
 
-Step not done: the skill asks for a red seat before the sentence is public. The pull request that adds this page is that review.
+Step not done: the skill asks for a red seat before the sentence is public. A separate AI session checked the figures on 2026-12-23.
