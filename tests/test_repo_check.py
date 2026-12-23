@@ -121,6 +121,17 @@ class NothingCheckedTests(unittest.TestCase):
             self.assertEqual(self.run_cli(d, "--deny-file", os.path.join(d, "no.txt"))[0], 2)
             self.assertEqual(self.run_cli(d, "--skip", "links", "--skip", "deny", "--skip", "claims")[0], 2)
 
+class NoCheckLeftTests(unittest.TestCase):
+    run_cli = NothingCheckedTests.run_cli
+
+    def test_links_and_deny_skipped_without_a_claim_exit_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "a.md"), "w", encoding="utf-8") as f:
+                f.write("3 pages\n")
+            code, out = self.run_cli(d, "--skip", "links", "--skip", "deny")
+            self.assertEqual(code, 2, out)
+            self.assertEqual(self.run_cli(d, "--skip", "links", "--skip", "deny", "--claim", r"(\d+) pages=*.md")[0], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -60,7 +60,7 @@ Rules need `id`, `pattern`, `message`, `lesson`, `incident`; optional `files` gl
 ```
 python tools/post_lint.py --rules RULES.json --platform NAME [--text-file FILE]
 ```
-Per platform: `min_chars max_chars min_hashtags max_hashtags url_in_body required_phrases`; global `banned_phrases`. Also fails on leftover placeholders (`TODO`, `TBD`, `[VERIFY]`, `{{...}}`), duplicate hashtags and runs of blank lines. An unknown or wrongly typed setting, and an unreadable input, exit 2. Phrases are also matched with invisible characters removed, full-width letters folded and line breaks collapsed; look-alike letters and Markdown marks still get through. An unknown platform or empty text fails. On pass prints `receipt=<12 hex>` of sha256(platform + text). The limits in `examples/post_rules.json` are placeholders.
+Per platform: `min_chars max_chars min_hashtags max_hashtags url_in_body required_phrases`; global `banned_phrases`. Also fails on leftover placeholders (`TODO`, `TBD`, `[VERIFY]`, `{{...}}`), duplicate hashtags and runs of blank lines. An unknown or wrongly typed setting, and an unreadable input, exit 2. Phrases are also matched with invisible characters removed, full-width letters folded and line breaks collapsed; look-alike letters and Markdown marks still get through. Phrases must sit inside one paragraph. `TODO` and `TBD` count in capitals or before a colon. An unknown platform or empty text fails. On pass prints `receipt=<12 hex>` of sha256(platform + text). The limits in `examples/post_rules.json` are placeholders.
 
 ## repo_manifest
 
@@ -74,7 +74,7 @@ Builds the JSON inventory that is committed as `REPO-MANIFEST.json` (no test cou
 ```
 python tools/repo_check.py [ROOT] [--deny REGEX] [--deny-file FILE] [--claim "REGEX=GLOB"] [--skip links|deny|claims] [--allow-unused]
 ```
-Relative Markdown links (fenced code ignored); built-in deny screen (private IPv4 ranges, UNC paths, user-profile paths, token-shaped strings, private-key headers) plus yours; stated counts (`--claim "(\d+) decision records=docs/adr/[0-9]*.md"` fails if any doc says another number, or if the claim matches no text at all). A pattern screen, not a secret scanner. Exit 2 if ROOT is not a folder or holds no text file, the deny file cannot be read, or every check is skipped: a run that checked nothing is not a pass.
+Relative Markdown links (fenced code ignored); built-in deny screen (private IPv4 ranges, UNC paths, user-profile paths, token-shaped strings, private-key headers) plus yours; stated counts (`--claim "(\d+) decision records=docs/adr/[0-9]*.md"` fails if any doc says another number, or if the claim matches no text at all). A pattern screen, not a secret scanner. Exit 2 if ROOT is not a folder or holds no text file, the deny file cannot be read, or no check is left to run: a run that checked nothing is not a pass.
 
 ## commit_email_check
 

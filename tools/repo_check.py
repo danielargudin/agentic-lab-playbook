@@ -16,7 +16,7 @@ Three checks, each opt-out with --skip:
 
   python tools/repo_check.py [ROOT] [--deny REGEX] [--deny-file F] [--claim R=G] [--skip links]
 Exit 0 clean, 1 findings, 2 bad input (ROOT is not a folder, it holds no text file, the deny file
-cannot be read, or every check was skipped: nothing was checked, so nothing passed). Prints `file:line [check] message`. A pattern screen is not a secret
+cannot be read, or no check is left to run: nothing was checked, so nothing passed). Prints `file:line [check] message`. A pattern screen is not a secret
 scanner: it cannot see names, prose or secrets that do not look like the patterns.
 """
 import argparse
@@ -148,8 +148,10 @@ def main(argv=None):
             raise OSError("ROOT is not a folder: %s" % a.root)
         if next(text_files(a.root), None) is None:
             raise OSError("no text file to check under %s" % a.root)
-        if {"links", "deny", "claims"} <= set(a.skip):
-            raise OSError("every check was skipped")
+        skip = set(a.skip)
+        links = "links" not in skip and any(f.endswith(".md") for f in text_files(a.root))
+        if not (links or "deny" not in skip or ("claims" not in skip and a.claim)):
+            raise OSError("no check left to run (skipped, or nothing for it to look at)")
         if a.deny_file:
             deny += [l.strip() for l in read(a.deny_file).splitlines() if l.strip() and not l.startswith("#")]
         found = run(a.root, deny, a.claim, a.skip, a.allow_unused, os.path.abspath(a.deny_file) if a.deny_file else None)

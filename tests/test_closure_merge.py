@@ -1,4 +1,5 @@
 import copy
+import contextlib
 import io
 import json
 import os
@@ -118,6 +119,22 @@ class CliTests(unittest.TestCase):
             f.write("{not json}\n")
         with self.assertRaises(ValueError):
             self.run_cli(self.ledger, self.clos)
+
+
+class EmptyInputTests(unittest.TestCase):
+    def test_empty_or_missing_file_exit_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            ledger, empty, closures = (os.path.join(d, n) for n in ("l.jsonl", "empty.jsonl", "c.jsonl"))
+            for path, text in ((ledger, '{"id": "A", "status": "open"}\n'), (empty, ""),
+                               (closures, '{"id": "A", "status": "done"}\n')):
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(text)
+            for args in ([ledger, empty], [ledger, closures, empty], [empty, closures],
+                         [ledger, os.path.join(d, "no.jsonl")]):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(__import__('closure_merge').main(args), 2, args)
+            with open(ledger, encoding="utf-8") as f:
+                self.assertIn('"open"', f.read())
 
 
 if __name__ == "__main__":

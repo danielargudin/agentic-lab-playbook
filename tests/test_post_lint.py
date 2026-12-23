@@ -127,6 +127,27 @@ class HashtagUrlTests(unittest.TestCase):
         self.assertTrue(any("over maximum" in r for r in pl.lint(("word " * 50) + "#a #b #c #d #e #www.f", "long", RULES)))
 
 
+class ReviewTests(unittest.TestCase):
+    def reasons(self, text, platform="short"):
+        return pl.lint(text, platform, RULES)
+
+    def test_link_behind_a_hash_is_still_a_link_in_the_body(self):
+        self.assertTrue(any("URL" in r for r in self.reasons("Read the full story here today #www.example.com/buy")))
+
+    def test_hashtags_glued_to_a_link_are_counted_and_fragments_are_not(self):
+        self.assertEqual(pl.hashtags("https://x.y,#a,#b,#c"), ["a", "b", "c"])
+        self.assertEqual(pl.hashtags("(see www.x.y);#d https://x.y/page#top"), ["d"])
+
+    def test_banned_phrase_does_not_match_across_paragraphs(self):
+        self.assertEqual(self.reasons("Nothing here is guaranteed.\n\nguaranteed\n \nresults vary by person. #ops"), [])
+        self.assertTrue(any("banned" in r for r in self.reasons("We have guaranteed\r\nresults for you. #ops")))
+
+    def test_spanish_todo_is_a_word_not_a_placeholder(self):
+        self.assertEqual(self.reasons("Todo el equipo trabajo hoy, con todo el detalle. #ops"), [])
+        for bad in ("TODO add the number", "todo: add the number", "price tbd: soon"):
+            self.assertTrue(any("placeholder" in r for r in self.reasons(OK + " " + bad)), bad)
+
+
 class BadInputCliTests(unittest.TestCase):
     run_cli = CliTests.run_cli
 

@@ -1,4 +1,5 @@
 import io
+import contextlib
 import os
 import sys
 import tempfile
@@ -100,6 +101,16 @@ class ShaVerifyTests(unittest.TestCase):
         with redirect_stdout(buf):
             self.assertEqual(sv.main(["check", out]), 1)
         self.assertIn("RESULT: FAIL", buf.getvalue())
+
+
+class CreateNothingTests(unittest.TestCase):
+    def test_create_on_missing_or_empty_folder_exit_2_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "SHA256SUMS")
+            for folder in (os.path.join(d, "no_such_dir"), d):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(__import__('sha_verify').main(["create", folder, "--out", out]), 2, folder)
+                self.assertFalse(os.path.exists(out))
 
 
 if __name__ == "__main__":

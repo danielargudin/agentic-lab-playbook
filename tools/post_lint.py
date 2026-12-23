@@ -22,7 +22,8 @@ placeholders (`TODO`, `TBD`, `[VERIFY]`, `{{...}}`, `lorem ipsum`); runs of blan
 trailing/leading whitespace noise. A platform missing from the rules is a FAIL, not a pass.
 
 Phrases and placeholders are also matched on the text as a reader sees it (invisible characters
-removed, full-width letters folded, white space collapsed). Look-alike letters from other alphabets
+removed, full-width letters folded, white space collapsed). Banned and required phrases must sit inside
+one paragraph. TODO and TBD are placeholders in capitals or before a colon. Look-alike letters from other alphabets
 and Markdown marks inside a phrase still get through.
 
 On PASS the tool prints a receipt id: the first 12 hex chars of sha256(platform + text), so the
@@ -39,9 +40,13 @@ import re
 import sys
 import unicodedata
 
-URL = re.compile(r"https?://\S+|(?<![#\uff03])\bwww\.\S+", re.I)
+URL = re.compile(r"https?://\S+|\bwww\.\S+", re.I)          # the "no URL in the body" check
+# What is cut out before counting hashtags: "#www.a" stays a hashtag, and the link ends at a comma or
+# bracket so that hashtags glued to it are still counted. A "#fragment" inside the link goes with it.
+LINK_FOR_TAGS = re.compile(r"(?:https?://|(?<![#\uff03])\bwww\.)[^\s,;!<>()\[\]{}\"'|]*", re.I)
 TAG = re.compile(r"(?<![\w&])[#\uff03](\w*[^\W\d_]\w*)")
-PLACEHOLDER = re.compile(r"\bTODO\b|\bTBD\b|\[VERIFY\]|\{\{.*?\}\}|lorem ipsum", re.I)
+# TODO and TBD count in capitals or before a colon: "todo" is an ordinary Spanish word
+PLACEHOLDER = re.compile(r"(?-i:\bTODO\b|\bTBD\b)|\btodo:|\btbd:|\[VERIFY\]|\{\{.*?\}\}|lorem ipsum", re.I)
 
 
 # Default-ignorable code points outside category Cf, and letters that look like a blank (after NFKC)
@@ -88,7 +93,7 @@ def validate_rules(rules):
 
 def hashtags(text):
     text = _INVISIBLE.sub("", unicodedata.normalize("NFKC", text))
-    return [m.group(1) for m in TAG.finditer(URL.sub(" ", text))]
+    return [m.group(1) for m in TAG.finditer(LINK_FOR_TAGS.sub(" ", text))]
 
 
 def lint(text, platform, rules):
@@ -113,7 +118,8 @@ def lint(text, platform, rules):
         reasons.append("%d hashtag(s), under minimum %d" % (len(uniq), spec["min_hashtags"]))
     if "max_hashtags" in spec and len(uniq) > spec["max_hashtags"]:
         reasons.append("%d hashtag(s), over maximum %d" % (len(uniq), spec["max_hashtags"]))
-    seen = [text.casefold(), plain(text).casefold(), plain(text, blank="").casefold()]
+    # phrases are matched inside one paragraph: a blank line ends it
+    seen = [t.casefold() for part in re.split(r"\n[^\S\n]*\n", text) for t in (part, plain(part), plain(part, blank=""))]
     for phrase in rules.get("banned_phrases", []):
         if any(plain(phrase).casefold() in t for t in seen):
             reasons.append("banned phrase: %r" % phrase)
