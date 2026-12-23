@@ -28,16 +28,19 @@ def is_checkout():
     return os.path.exists(os.path.join(ROOT, ".git"))
 
 
-def extra_file():
-    """EXTRA_FILE, or in a second git worktree the one of the first folder: git does not copy ignored files."""
-    if not os.path.exists(EXTRA_FILE) and is_checkout():
-        try:
-            common = subprocess.check_output(["git", "-c", "safe.directory=*", "rev-parse", "--git-common-dir"], cwd=ROOT,
-                                             stderr=subprocess.DEVNULL).decode("utf-8").strip()
-        except (OSError, subprocess.CalledProcessError):
-            return EXTRA_FILE
-        return os.path.join(os.path.dirname(os.path.abspath(os.path.join(ROOT, common))), os.path.relpath(EXTRA_FILE, ROOT))
-    return EXTRA_FILE
+def extra_files():
+    """EXTRA_FILE if it is there. If not, the one in each other git worktree of this repository that has it,
+    because git does not copy ignored files. All of them count: a bare repository has no first folder."""
+    if os.path.exists(EXTRA_FILE) or not is_checkout():
+        return [EXTRA_FILE] if os.path.exists(EXTRA_FILE) else []
+    try:
+        out = subprocess.check_output(["git", "-c", "safe.directory=*", "worktree", "list", "--porcelain"], cwd=ROOT,
+                                      stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    rel = os.path.relpath(EXTRA_FILE, ROOT)
+    trees = [os.fsdecode(x[len(b"worktree "):]) for x in out.splitlines() if x.startswith(b"worktree ")]
+    return [p for p in (os.path.join(t, rel) for t in trees) if os.path.exists(p)]
 
 
 def load_public():
@@ -48,14 +51,21 @@ def load_public():
 def extra_spec():
     """Extra rules of this checkout, {"rules": [...], "name_sha256": [...]}, from the environment
     variable DENYLIST_EXTRA_JSON or from the git-ignored file
-    tests/fixtures/untracked_denylist_extra.json. None if there are none. Broken input raises, without
-    showing the content."""
-    text = os.environ.get(EXTRA_ENV, "")
-    if not text.strip() and os.path.exists(extra_file()):
-        with open(extra_file(), encoding="utf-8") as f:
-            text = f.read()
-    if not text.strip():
+    tests/fixtures/untracked_denylist_extra.json (see extra_files). None if there are none. Broken input
+    raises, without showing the content."""
+    texts = [os.environ.get(EXTRA_ENV, "")]
+    if not texts[0].strip():
+        texts = []
+        for path in extra_files():
+            with open(path, encoding="utf-8") as f:
+                texts.append(f.read())
+    found = [parse_extra(t) for t in texts if t.strip()]
+    if not found:
         return None
+    return {key: [x for extra in found for x in extra[key]] for key in ("rules", "name_sha256")}
+
+
+def parse_extra(text):
     try:
         extra = json.loads(text)
         ok = (isinstance(extra["rules"], list) and isinstance(extra["name_sha256"], list)
