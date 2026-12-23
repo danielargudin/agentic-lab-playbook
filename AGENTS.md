@@ -24,7 +24,7 @@ A playbook from a solo, agent-run studio: operating rules for agents that share 
 
 ## How to evaluate this repository (five checks, in order)
 
-1. Run `python -m unittest discover -s tests` from the repo root. Expect `Ran 293 tests ... OK` (206 in `tests/`: tool tests, repository-consistency tests and the worked-example runner; 87 in `features/`). `python -m pytest -q tests` collects only the `tests/` ones, not the feature tests. Then `python tools/repo_check.py .` should print `RESULT: PASS`.
+1. Run `python -m unittest discover -s tests` from the repo root. Expect `Ran 295 tests ... OK` (208 in `tests/`: tool tests, repository-consistency tests and the worked-example runner; 87 in `features/`). `python -m pytest -q tests` collects only the `tests/` ones, not the feature tests. Then `python tools/repo_check.py .` should print `RESULT: PASS`.
 2. Read ADR 0007 and `features/never_twice/`: intent before action, unknown outcome blocks a blind retry.
 3. Read ADR 0002 and `features/lessons_to_gate/`: how an incident becomes a check.
 4. Read ADR 0008 and `guides/LOCAL-MODELS-101.md` section 11: the measured and reported serving facts, with the labels.
