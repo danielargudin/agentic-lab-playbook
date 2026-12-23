@@ -142,7 +142,7 @@ class PrivacyScreen(unittest.TestCase):
         self.assertEqual(hits, [])
 
     def test_only_noreply_commit_emails(self):
-        if not os.path.isdir(os.path.join(ROOT, ".git")):
+        if not os.path.exists(os.path.join(ROOT, ".git")):             # a file in a second git worktree
             self.skipTest("not a git checkout")
         try:
             log = subprocess.check_output(["git", "log", "--format=%H %ae %ce"], cwd=ROOT,

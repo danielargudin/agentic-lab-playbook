@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 import subprocess
@@ -14,6 +15,8 @@ import commit_email_check as cec  # noqa: E402
 AT = chr(64)  # keeps email-shaped literals out of the tracked tree
 GOOD = "1+someone" + AT + "users.noreply.github.com"
 BAD = "person" + AT + "mail.invalid"
+THIS_PYTHON = 'exec "%s" "$@"' % sys.executable.replace("\\", "/")
+STORE_HINT = 'echo "Python was not found; run without arguments to install it"; exit 49'   # like the Windows placeholder
 
 
 def git(repo, *args, env=None):
@@ -103,7 +106,7 @@ class Tests(Repo):
         self.assertEqual(cec.main([os.path.join(self.r, "nope")]), 2)
 
 
-class RealPush(Repo):
+class PushRepo(Repo):
     """The program as CI starts it, and a real `git push` through the installed hook. The identity is
     set only in the temporary repository, and the remote is a folder next to it."""
     def setUp(self):
@@ -128,23 +131,28 @@ class RealPush(Repo):
         with open(os.path.join(self.r, "tests", "test_public_tree_denylist.py"), "w") as f:
             f.write("import unittest\nclass T(unittest.TestCase):\n    def test(self): self.assertTrue(%s)\n" % ok)
 
-    def push(self, python=True):
-        """(exit code, output, was it pushed), with only this Python, or none, for the hook to find."""
+    def put(self, name, script):
+        with open(os.path.join(self.path, name), "w", newline="\n") as f:
+            f.write("#!/bin/sh\n" + script + "\n")
+        os.chmod(os.path.join(self.path, name), 0o755)
+
+    def push(self, python=True, to="HEAD:refs/heads/sent", repo=None):
+        """(exit code, output, was it pushed), with only this Python, or what put() left, for the hook to find."""
         if python:
-            with open(os.path.join(self.path, "python3"), "w", newline="\n") as f:
-                f.write('#!/bin/sh\nexec "%s" "$@"\n' % sys.executable.replace("\\", "/"))
-            os.chmod(os.path.join(self.path, "python3"), 0o755)
+            self.put("python3", THIS_PYTHON)
         others = [d for d in os.environ["PATH"].split(os.pathsep) if d and not any(
             os.path.lexists(os.path.join(d, n)) for n in ("python", "python3", "python.exe", "python3.exe"))]
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", PATH=os.pathsep.join([self.path] + others))
-        p = subprocess.run([shutil.which("git"), "-C", self.r, "push", self.remote, "HEAD:refs/heads/sent"], stdin=subprocess.DEVNULL,
+        p = subprocess.run([shutil.which("git"), "-C", repo or self.r, "push", self.remote, to], stdin=subprocess.DEVNULL,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
         sent = subprocess.run(["git", "-C", self.remote, "rev-parse", "-q", "--verify", "refs/heads/sent"],
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
         self.assertNotIn(BAD, p.stdout)
         return p.returncode, p.stdout, sent
 
+
+class RealPush(PushRepo):
     def program(self):
         p = subprocess.run([sys.executable, "-B", os.path.join(TOOLS, "commit_email_check.py"), self.r], stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, text=True)
@@ -179,6 +187,122 @@ class RealPush(Repo):
         rc, out, sent = self.push(python=False)
         self.assertIn("python not found", out)
         self.assertEqual((rc, sent), (1, False), "pushed without a check: " + out)
+
+    def test_a_python3_that_only_prints_a_hint_is_passed_over(self):
+        self.put("python3", STORE_HINT)
+        self.put("python", THIS_PYTHON)
+        rc, out, sent = self.push(python=False)
+        self.assertIn("commit emails ok", out)
+        self.assertEqual((rc, sent), (0, True), out)
+
+    def test_behind_such_a_python3_another_address_is_still_stopped(self):
+        self.commit("b", author=BAD)
+        self.put("python3", STORE_HINT)
+        for python, why in ((THIS_PYTHON, "is not a GitHub noreply address"), (STORE_HINT, "python not found")):
+            self.put("python", python)
+            rc, out, sent = self.push(python=False)
+            self.assertIn(why, out)
+            self.assertEqual((rc, sent), (1, False), out)
+
+    def test_a_hint_that_reports_success_is_not_taken_for_python(self):
+        self.commit("b", author=BAD)
+        quiet = STORE_HINT.replace("exit 49", "exit 0")
+        for python3, python, why in ((quiet, None, "python not found"), (STORE_HINT, quiet, "python not found"),
+                                     (quiet, THIS_PYTHON, "is not a GitHub noreply address")):
+            with self.subTest(python3=python3, python=python):
+                self.put("python3", python3)
+                if python:
+                    self.put("python", python)
+                rc, out, sent = self.push(python=False)
+                self.assertEqual((rc, sent), (1, False), "pushed without a check: " + out)
+                self.assertIn(why, out)
+
+    def test_the_hook_checks_the_tagger_of_a_pushed_tag(self):
+        for name, who in (("good", GOOD), ("bad", BAD)):
+            git(self.r, "tag", "-a", name, "-m", "x", env={"GIT_COMMITTER_NAME": "A", "GIT_COMMITTER_EMAIL": who})
+            rc, out, _ = self.push(to="refs/tags/" + name)
+            self.assertEqual(rc, int(who == BAD), out)
+        self.assertIn("tagger email is not a GitHub noreply address", out)
+        self.assertEqual(git(self.remote, "tag").split(), ["good"])
+
+    def somebody_else_pushes(self):
+        """A commit on the remote branch that this repository does not have."""
+        self.assertEqual(self.push()[0], 0)
+        who = {"GIT_AUTHOR_NAME": "A", "GIT_AUTHOR_EMAIL": GOOD, "GIT_COMMITTER_NAME": "A", "GIT_COMMITTER_EMAIL": GOOD}
+        theirs = git(self.remote, "commit-tree", "-p", "sent", "-m", "theirs", "sent^{tree}", env=who)
+        git(self.remote, "update-ref", "refs/heads/sent", theirs)
+        return theirs
+
+    def test_if_somebody_else_pushed_first_git_says_so(self):
+        theirs = self.somebody_else_pushes()
+        self.commit("b")
+        rc, out, _ = self.push()
+        self.assertIn("commit emails ok", out)
+        self.assertIn("fetch first", out)
+        self.assertEqual((rc, git(self.remote, "rev-parse", "sent")), (1, theirs), out)
+
+    def test_if_somebody_else_pushed_first_the_whole_history_is_checked(self):
+        """Also with a forced push, which would go through."""
+        theirs = self.somebody_else_pushes()
+        self.commit("b", author=BAD)
+        self.commit("c")
+        for to in ("HEAD:refs/heads/sent", "+HEAD:refs/heads/sent"):
+            rc, out, _ = self.push(to=to)
+            self.assertIn("is not a GitHub noreply address", out)
+            self.assertEqual((rc, git(self.remote, "rev-parse", "sent")), (1, theirs), out)
+
+
+class PushFromAWorktree(PushRepo):
+    """The real tree screen on a copy of this repository, pushed from a second git worktree. There `.git`
+    is a file that holds a local path, and files that git ignores exist only in the first folder."""
+    def setUp(self):
+        super().setUp()
+        self.first = os.path.join(self.path, "first")
+        shutil.copytree(os.path.join(TOOLS, ".."), self.first, ignore=shutil.ignore_patterns(".git", "__pycache__", "untracked_*"))
+        env = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "false"}
+        git(self.first, "init", "-q", "-b", "main")
+        git(self.first, "config", "user.email", GOOD)
+        git(self.first, "config", "user.name", "A")
+        git(self.first, "add", "-A", env=env)
+        git(self.first, "commit", "-q", "-m", "all", env=env)
+        shutil.copy(os.path.join(TOOLS, "hooks", "pre-push"), os.path.join(self.first, ".git", "hooks"))
+        self.second = os.path.join(self.path, "second")
+        git(self.first, "worktree", "add", "-q", "-b", "side", self.second, env=env)
+
+    def change(self, text, message):
+        with open(os.path.join(self.second, "README.md"), "a", encoding="utf-8") as f:
+            f.write(text + "\n")
+        git(self.second, "commit", "-q", "-a", "-m", message)
+        return self.push(repo=self.second)
+
+    def test_a_clean_worktree_can_be_pushed(self):
+        rc, out, sent = self.change("one more line", "x")
+        self.assertIn("commit emails ok", out)
+        self.assertEqual((rc, sent), (0, True), out)
+
+    def test_a_leak_in_a_file_is_stopped(self):
+        rc, out, sent = self.change("see 192." + "168.0.9", "x")
+        self.assertIn("README.md", out)
+        self.assertIn("[private-ipv4]", out)
+        self.assertEqual((rc, sent), (1, False), out)
+
+    def test_a_leak_in_a_commit_message_is_stopped(self):
+        rc, out, sent = self.change("x", "see 192." + "168.0.9")
+        self.assertIn("git-log:", out)
+        self.assertEqual((rc, sent), (1, False), out)
+
+    def test_the_extra_rules_of_the_first_folder_hold_in_a_worktree_too(self):
+        with open(os.path.join(self.first, "tests", "fixtures", "untracked_denylist_extra.json"), "w") as f:
+            json.dump({"rules": [{"id": "x", "pattern": "zz" + "top"}], "name_sha256": []}, f)
+        rc, out, sent = self.change("the zz" + "top file", "x")
+        self.assertIn("[extra-1]", out)
+        self.assertEqual((rc, sent), (1, False), out)
+
+    def test_another_address_is_stopped(self):
+        git(self.second, "commit", "-q", "--allow-empty", "-m", "x", env={"GIT_AUTHOR_EMAIL": BAD})
+        rc, out, sent = self.push(repo=self.second)
+        self.assertIn("is not a GitHub noreply address", out)
+        self.assertEqual((rc, sent), (1, False), out)
 
 
 if __name__ == "__main__":

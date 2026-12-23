@@ -61,6 +61,13 @@ class RetroGateTests(unittest.TestCase):
         text = GOOD.replace("The ledger key used", "We should have noticed that the ledger key used")
         self.assertTrue(rg.check_retro(text))
 
+    def test_a_repeated_heading_does_not_hide_the_first_section(self):
+        text = GOOD.replace("The ledger key used the raw account spelling", "Human error: someone forgot")
+        text += "\n## Root cause\nThe key was built from raw text.\n"
+        self.assertTrue(any("stops at a person" in r for r in rg.check_retro(text)))
+        self.assertEqual(rg.split_sections("## A\none\n## B\n\n## a\ntwo\n"), {"a": "one\ntwo", "b": ""})
+        self.assertEqual(rg.check_retro(GOOD + "\n## Fix\n"), [])              # an empty repeat takes nothing away
+
     def test_wider_fix_na_fails(self):
         text = GOOD.replace("Swept all keyed stores for raw-string keys; found one more, fixed.", "n/a")
         self.assertTrue(any("wider fix" in r for r in rg.check_retro(text)))

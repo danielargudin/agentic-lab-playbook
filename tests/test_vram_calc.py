@@ -53,6 +53,8 @@ class VramCalcTests(unittest.TestCase):
         self.assertTrue(v.verdict(10.0, 10).startswith("TIGHT"))             # exactly 100%
         self.assertIn("DOES NOT FIT", v.verdict(12.5, 10))                   # short by 2.5
         self.assertIn("short by 2.5 GB", v.verdict(12.5, 10))
+        self.assertIn("DOES NOT FIT (100% of VRAM, short by less than 0.1 GB)", v.verdict(10.01, 10))
+        self.assertIn("short by 0.1 GB", v.verdict(10.06, 10))
 
     def test_quant_map_is_ordered(self):
         q = v.QUANT_BITS
