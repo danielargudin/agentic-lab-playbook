@@ -10,7 +10,7 @@ cd agentic-lab-playbook
 python -W error::ResourceWarning -m unittest discover -s tests
 ```
 
-Expect `Ran 272 tests ... OK`. Use `python3` or `py` if `python` is not on your PATH. The suite has been run locally on Python 3.11, 3.13 and 3.14; CI runs 3.10, 3.12 and 3.13 on Ubuntu and 3.12 on Windows (see [`SCORECARD.md`](../SCORECARD.md)).
+Expect `Ran 273 tests ... OK`. Use `python3` or `py` if `python` is not on your PATH. The suite has been run locally on Python 3.11, 3.13 and 3.14; CI runs 3.10, 3.12 and 3.13 on Ubuntu and 3.12 on Windows (see [`SCORECARD.md`](../SCORECARD.md)).
 
 ## 1. Choose a path
 

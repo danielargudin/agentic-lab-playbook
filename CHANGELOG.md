@@ -8,7 +8,8 @@
 - Fixed: UTF-16/32 or NUL-filled text passed `repo_check`, `lesson_lint`, `post_lint` and `lessons_to_gate` because no pattern could match it, and could hide TODO marks or a manifest in the handoff checks. It is now refused and named.
 - Fixed: in `features/lane_lock` and `features/never_twice`, a contender that saw an abandoned guard file could remove the fresh one that replaced it. Shown with a forced interleaving in a test, not observed in real use.
 - Changed: `SECURITY.md` now says there is no private reporting channel today.
-- Tests: 272 (was 240).
+- Fixed: the commit e-mail check in CI looked only at branches and tags. A pull request is checked out without a local branch, so its commits were not checked. HEAD is now included.
+- Tests: 273 (was 240).
 
 ## 0.4.0 - 2026-12-22
 Includes the two "between releases" sections below.

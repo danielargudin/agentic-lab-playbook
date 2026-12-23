@@ -76,6 +76,13 @@ class Tests(unittest.TestCase):
         git(self.r, "checkout", "-q", "main")
         self.assertEqual([r for _, r in cec.scan(self.r)], ["committer"])
 
+    def test_commit_on_no_local_branch_is_scanned(self):
+        """CI checks out a pull request as a detached HEAD, without a local branch."""
+        self.commit("a")
+        git(self.r, "checkout", "-q", "--detach")
+        sha = self.commit("b", author=BAD)
+        self.assertEqual(cec.scan(self.r), [(sha[:7], "author")])
+
     def test_pre_push_revs(self):
         z = "0" * 40
         self.assertEqual(cec.pre_push_revs(["refs/heads/m abc refs/heads/m " + z]), ["abc"])
