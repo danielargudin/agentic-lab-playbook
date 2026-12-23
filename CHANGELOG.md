@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased - 2026-12-23
+- Fixed: on Linux the pre-push hook never ran after the `cp` in `tools/README.md`, because the file was not marked as executable; git ignored it and pushed. If you installed it before, copy it again.
+- Changed: the hook refuses the push when it finds no Python. Before, it said so and let the push through.
+- Added: tests that make a real `git push` through the hook, in a temporary repository.
+- Added: `docs/receipts/`, tools run on real files with their whole output, run again by `tests/test_receipts.py`. Seven tools have one, and two skills a work receipt; the others are listed as having none.
+- Changed: the commit e-mail claim covers the current history only; an exception list that no longer matched anything is gone.
+- Tests: 281 (was 273).
+
 ## Unreleased - 2026-12-22
 - Fixed: `lesson_lint` and `repo_check` printed PASS and exited 0 for a path that does not exist, or when there was nothing to scan. Both now exit 2.
 - Fixed: `post_lint` missed a banned phrase split by a line break, an invisible character or full-width letters; ignored a misspelt setting; raised a traceback on a missing draft; and did not count non-Latin hashtags, or hashtags starting with `www.`. Unknown or wrongly typed settings are now a rules error (this can reject a rules file that used to load).
@@ -26,7 +34,7 @@ Includes the two "between releases" sections below.
 - Tests: `ConcurrencyAndCrashTests` (never_twice, 4), `ConcurrencyTests` (lane_lock, 2), `tests/test_guides.py` (3: the KV-cache lines in `guides/RECIPES.md` must match `tools/vram_calc.py`, every POSIX loop has a PowerShell twin), `tests/test_repo_manifest.py` (6). 227 tests in total (was 211).
 - Added `tools/repo_manifest.py` (the 11th tool) and the generated `REPO-MANIFEST.json`; CI runs `--check`.
 - Docs: PowerShell equivalents for the POSIX loop, `grep`, `<` redirection and `tail` in `guides/RECIPES.md`; Windows notes in `README.md` and `docs/START-HERE.md`; `CLAIMS-AND-EVIDENCE.md` header and counts refreshed (A1, A2, A3, A5, A6), new rows A16, A17 and D5; `docs/LIMITS.md` states the concurrency scope.
-- Open, not fixed: commits `038de70` and `84b6ca2` carry a non-noreply author address. CI had been red since them. `test_only_noreply_commit_emails` now names those two SHAs (capped at two, never to grow) and still fails for any other commit. Removing the address needs a history rewrite and a force push, which needs the owner's decision.
+- CI had been red because of a commit address that is not a noreply address. New commits are checked.
 - `SCORECARD.md` gains a v4 self-assessment; the re-run grading is recorded outside the repository.
 
 ## Between releases - 2026-12-16

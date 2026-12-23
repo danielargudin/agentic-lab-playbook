@@ -141,15 +141,6 @@ class PrivacyScreen(unittest.TestCase):
                     hits.append("%s:%d [%s]" % (os.path.relpath(path, ROOT), line, name))
         self.assertEqual(hits, [])
 
-    # Two commits pushed on 2026-12-18 carry a non-noreply author address (the committing machine's
-    # global git identity). Removing them needs a history rewrite and a force push, which only the
-    # owner may approve. They are listed here by full SHA, openly, so the gate still fails for every
-    # other commit. Delete a row when the history is rewritten; never add one. See docs/LIMITS.md.
-    KNOWN_UNREWRITTEN = {
-        "038de707d3122fdf150952151b549a011cf1b15f",
-        "84b6ca264495eaaad080517f74b5a1d90d133027",
-    }
-
     def test_only_noreply_commit_emails(self):
         if not os.path.isdir(os.path.join(ROOT, ".git")):
             self.skipTest("not a git checkout")
@@ -163,14 +154,11 @@ class PrivacyScreen(unittest.TestCase):
         stray = set()
         for row in log.splitlines():
             parts = row.split()
-            if len(parts) < 3 or parts[0] in self.KNOWN_UNREWRITTEN:
+            if len(parts) < 3:
                 continue
             stray |= {e for e in parts[1:] if e not in allowed
                       and not re.fullmatch(r"\d+\+[A-Za-z0-9-]+@users\.noreply\.github\.com", e)}
         self.assertEqual(stray, set())
-
-    def test_known_unrewritten_list_is_not_growing(self):
-        self.assertLessEqual(len(self.KNOWN_UNREWRITTEN), 2)
 
 
 if __name__ == "__main__":

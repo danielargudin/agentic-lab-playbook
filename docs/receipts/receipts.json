@@ -1,0 +1,78 @@
+[
+ {
+  "command": "python tools/sha_verify.py check docs/receipts/material/genesis-039/SHA256SUMS.txt",
+  "material": "Published measurements of genesis-recipes 039, three files with their own hash list",
+  "exit": 0,
+  "output": [
+   "OK       README.md",
+   "OK       load-and-quality.csv",
+   "OK       speed-rows.csv",
+   "RESULT: PASS"
+  ]
+ },
+ {
+  "command": "python tools/vram_calc.py --params 35 --quant q8_0",
+  "material": "The model of genesis-recipes 039, to compare with its measured sizes in `material/genesis-039/load-and-quality.csv`",
+  "exit": 0,
+  "output": [
+   "bits per weight : 8.50 (approximate, q8_0)",
+   "weights         :    37.19 GB  (34.64 GiB)",
+   "KV cache        :     0.00 GB  (0.00 GiB)  [ctx 0 x batch 1, 2 B/elem]",
+   "total x 1.15    :    42.77 GB  (39.83 GiB)",
+   "per GPU (/1)    :    42.77 GB",
+   "note: estimate only; confirm with the engine's own startup log."
+  ]
+ },
+ {
+  "command": "python tools/retro_gate.py docs/receipts/2026-12-22-hook-retro.md --root .",
+  "material": "The retro of a real defect of this repository",
+  "exit": 0,
+  "output": [
+   "PASS docs/receipts/2026-12-22-hook-retro.md",
+   "RESULT: PASS"
+  ]
+ },
+ {
+  "command": "python tools/lesson_lint.py docs/receipts/material/hook-rules.json docs/receipts/material/pre-push-283f56c.txt",
+  "material": "The pre-push hook of this repository as it was at commit 283f56c",
+  "exit": 1,
+  "output": [
+   "docs/receipts/material/pre-push-283f56c.txt:5 [HOOK-1] a hook that cannot check must refuse the push (exit 1), not end with success",
+   "docs/receipts/material/pre-push-283f56c.txt:6 [HOOK-1] a hook that cannot check must refuse the push (exit 1), not end with success",
+   "RESULT: FAIL (2 finding(s))"
+  ]
+ },
+ {
+  "command": "python tools/lesson_lint.py docs/receipts/material/hook-rules.json tools/hooks/pre-push",
+  "material": "The hook as it is now",
+  "exit": 0,
+  "output": [
+   "RESULT: PASS (0 finding(s))"
+  ]
+ },
+ {
+  "command": "python tools/repo_check.py .",
+  "material": "This repository",
+  "exit": 0,
+  "output": [
+   "RESULT: PASS (0 finding(s))"
+  ]
+ },
+ {
+  "command": "python tools/repo_manifest.py . --check REPO-MANIFEST.json",
+  "material": "This repository",
+  "exit": 0,
+  "output": [
+   "OK: REPO-MANIFEST.json matches the repository"
+  ]
+ },
+ {
+  "command": "python tools/commit_email_check.py . --rev 283f56c",
+  "material": "The history of this repository up to commit 283f56c",
+  "exit": 0,
+  "output": [
+   "commit emails ok"
+  ],
+  "needs_commit": "283f56c"
+ }
+]

@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -6,7 +7,8 @@ import unittest
 from contextlib import redirect_stdout
 import io
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+TOOLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools")
+sys.path.insert(0, TOOLS)
 import commit_email_check as cec  # noqa: E402
 
 AT = chr(64)  # keeps email-shaped literals out of the tracked tree
@@ -20,7 +22,7 @@ def git(repo, *args, env=None):
     return subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True, text=True, env=e).stdout.strip()
 
 
-class Tests(unittest.TestCase):
+class Repo(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -35,6 +37,8 @@ class Tests(unittest.TestCase):
         git(self.r, "commit", "-q", "-m", name, env=env)
         return git(self.r, "rev-parse", "HEAD")
 
+
+class Tests(Repo):
     def test_clean(self):
         self.commit("a")
         self.assertEqual(cec.scan(self.r), [])
@@ -97,6 +101,84 @@ class Tests(unittest.TestCase):
             self.assertEqual(cec.main([self.r]), 1)
             self.assertNotIn(BAD, out.getvalue())
         self.assertEqual(cec.main([os.path.join(self.r, "nope")]), 2)
+
+
+class RealPush(Repo):
+    """The program as CI starts it, and a real `git push` through the installed hook. The identity is
+    set only in the temporary repository, and the remote is a folder next to it."""
+    def setUp(self):
+        super().setUp()
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.remote, self.path = os.path.join(t.name, "remote.git"), os.path.join(t.name, "path")
+        git(self.r, "init", "-q", "--bare", self.remote)
+        git(self.r, "config", "user.email", GOOD)
+        for d in ("tools", "tests"):
+            os.makedirs(os.path.join(self.r, d))
+        shutil.copy(os.path.join(TOOLS, "commit_email_check.py"), os.path.join(self.r, "tools"))
+        hooks = os.path.join(self.r, ".git", "hooks")
+        os.makedirs(hooks, exist_ok=True)
+        shutil.copy(os.path.join(TOOLS, "hooks", "pre-push"), hooks)            # as `cp` does, with the file mode
+        os.mkdir(self.path)
+        self.tree_screen(True)
+        self.commit("a")
+
+    def tree_screen(self, ok):
+        """Stands in for this repository's tree screen, which the hook runs first."""
+        with open(os.path.join(self.r, "tests", "test_public_tree_denylist.py"), "w") as f:
+            f.write("import unittest\nclass T(unittest.TestCase):\n    def test(self): self.assertTrue(%s)\n" % ok)
+
+    def push(self, python=True):
+        """(exit code, output, was it pushed), with only this Python, or none, for the hook to find."""
+        if python:
+            with open(os.path.join(self.path, "python3"), "w", newline="\n") as f:
+                f.write('#!/bin/sh\nexec "%s" "$@"\n' % sys.executable.replace("\\", "/"))
+            os.chmod(os.path.join(self.path, "python3"), 0o755)
+        others = [d for d in os.environ["PATH"].split(os.pathsep) if d and not any(
+            os.path.lexists(os.path.join(d, n)) for n in ("python", "python3", "python.exe", "python3.exe"))]
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", PATH=os.pathsep.join([self.path] + others))
+        p = subprocess.run([shutil.which("git"), "-C", self.r, "push", self.remote, "HEAD:refs/heads/sent"], stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
+        sent = subprocess.run(["git", "-C", self.remote, "rev-parse", "-q", "--verify", "refs/heads/sent"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+        self.assertNotIn(BAD, p.stdout)
+        return p.returncode, p.stdout, sent
+
+    def program(self):
+        p = subprocess.run([sys.executable, "-B", os.path.join(TOOLS, "commit_email_check.py"), self.r], stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, text=True)
+        self.assertNotIn(BAD, p.stdout)
+        return p.returncode
+
+    def test_the_program_exits_0_for_an_allowed_and_1_for_another_address(self):
+        self.assertEqual(self.program(), 0)
+        self.commit("b", author=BAD)
+        self.assertEqual(self.program(), 1)
+
+    def test_the_hook_lets_an_allowed_address_through(self):
+        rc, out, sent = self.push()
+        self.assertEqual((rc, sent), (0, True), out)
+        self.assertIn("commit emails ok", out)                                  # the hook ran, not only git
+
+    def test_the_hook_stops_another_address_before_anything_is_sent(self):
+        for name, who in (("b", {"author": BAD}), ("c", {"committer": BAD})):
+            self.commit(name, **who)
+            rc, out, sent = self.push()
+            self.assertEqual((rc, sent), (1, False), out)
+            git(self.r, "update-ref", "HEAD", "HEAD^")
+
+    def test_the_hook_stops_the_push_if_the_tree_screen_fails(self):
+        self.tree_screen(False)
+        rc, out, sent = self.push()
+        self.assertIn("tree screen failed", out)
+        self.assertEqual((rc, sent), (1, False), out)
+
+    def test_the_hook_stops_the_push_if_it_finds_no_python(self):
+        self.commit("b", author=BAD)
+        rc, out, sent = self.push(python=False)
+        self.assertIn("python not found", out)
+        self.assertEqual((rc, sent), (1, False), "pushed without a check: " + out)
 
 
 if __name__ == "__main__":
