@@ -16,7 +16,7 @@ Three checks, each opt-out with --skip:
 
   python tools/repo_check.py [ROOT] [--deny REGEX] [--deny-file F] [--claim R=G] [--skip links]
 Exit 0 clean, 1 findings, 2 bad input (ROOT is not a folder, it holds no text file, the deny file
-cannot be read, or no check is left to run: nothing was checked, so nothing passed). Prints `file:line [check] message`. A pattern screen is not a secret
+cannot be read, a file to be checked is UTF-16/32 or holds NUL bytes, or no check is left to run: nothing was checked, so nothing passed). Prints `file:line [check] message`. A pattern screen is not a secret
 scanner: it cannot see names, prose or secrets that do not look like the patterns.
 """
 import argparse
@@ -49,9 +49,17 @@ def text_files(root, skip_names=()):
                 yield os.path.join(base, f)
 
 
+def wide(data):
+    """True for UTF-16/32 (by its mark) or any NUL byte: no pattern can match such text."""
+    return b"\x00" in data or data.startswith((b"\xff\xfe", b"\xfe\xff"))
+
+
 def read(path):
-    with open(path, encoding="utf-8", errors="replace") as f:
-        return f.read()
+    with open(path, "rb") as f:
+        data = f.read()
+    if wide(data):
+        raise OSError("cannot read %s as text (UTF-16/32 or NUL bytes); save it as UTF-8" % path)
+    return data.decode("utf-8-sig", errors="replace")  # other 8-bit encodings are still checked
 
 
 def strip_fences(text):

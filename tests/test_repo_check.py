@@ -132,6 +132,33 @@ class NoCheckLeftTests(unittest.TestCase):
             self.assertEqual(code, 2, out)
             self.assertEqual(self.run_cli(d, "--skip", "links", "--skip", "deny", "--claim", r"(\d+) pages=*.md")[0], 1)
 
+class UndecodableTests(unittest.TestCase):
+    """UTF-16 or UTF-32 text matches no link or pattern, so it must not pass."""
+    run_cli = NothingCheckedTests.run_cli
+    BAD = "[x](gone.md) host " + "192." + "168.1.20\n"
+
+    def put(self, d, name, data):
+        with open(os.path.join(d, name), "wb") as f:
+            f.write(data)
+
+    def test_alone_and_next_to_a_good_file_exit_2_and_is_named(self):
+        for codec in ("utf-16", "utf-16-le", "utf-16-be", "utf-32"):
+            for good in (False, True):
+                with tempfile.TemporaryDirectory() as d:
+                    self.put(d, "wide.md", self.BAD.encode(codec))
+                    if good:
+                        self.put(d, "ok.md", b"fine\n")
+                    code, out = self.run_cli(d)
+                    self.assertEqual(code, 2, (codec, good, out))
+                    self.assertIn("wide.md", out)
+
+    def test_windows_1252_is_still_checked(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.put(d, "a.md", "caf\u00e9 \u2013 fine\n".encode("cp1252"))
+            self.assertEqual(self.run_cli(d)[0], 0)
+            self.put(d, "a.md", "caf\u00e9 [x](gone.md)\n".encode("cp1252"))
+            self.assertEqual(self.run_cli(d)[0], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -53,7 +53,7 @@ Needs `##` sections: What happened, Root cause, Fix, Wider fix, Check that would
 ```
 python tools/lesson_lint.py RULES.json PATH [PATH ...] [--summary]
 ```
-Rules need `id`, `pattern`, `message`, `lesson`, `incident`; optional `files` globs. `lint-ignore: ID reason` suppresses one line (or the next); a suppression without a reason, or naming a missing rule, is a finding. `--summary` lists rules with zero hits. Exit 2 on a bad rules file or bad input: a path that does not exist, a file that cannot be read, a named file that is not UTF-8, or no file matching any rule.
+Rules need `id`, `pattern`, `message`, `lesson`, `incident`; optional `files` globs. `lint-ignore: ID reason` suppresses one line (or the next); a suppression without a reason, or naming a missing rule, is a finding. `--summary` lists rules with zero hits. Exit 2 on a bad rules file or bad input: a path that does not exist, a file that cannot be read, a text file that is UTF-16/32 or holds NUL bytes (other 8-bit encodings are still checked), or no file matching any rule.
 
 ## post_lint
 
@@ -74,7 +74,7 @@ Builds the JSON inventory that is committed as `REPO-MANIFEST.json` (no test cou
 ```
 python tools/repo_check.py [ROOT] [--deny REGEX] [--deny-file FILE] [--claim "REGEX=GLOB"] [--skip links|deny|claims] [--allow-unused]
 ```
-Relative Markdown links (fenced code ignored); built-in deny screen (private IPv4 ranges, UNC paths, user-profile paths, token-shaped strings, private-key headers) plus yours; stated counts (`--claim "(\d+) decision records=docs/adr/[0-9]*.md"` fails if any doc says another number, or if the claim matches no text at all). A pattern screen, not a secret scanner. Exit 2 if ROOT is not a folder or holds no text file, the deny file cannot be read, or no check is left to run: a run that checked nothing is not a pass.
+Relative Markdown links (fenced code ignored); built-in deny screen (private IPv4 ranges, UNC paths, user-profile paths, token-shaped strings, private-key headers) plus yours; stated counts (`--claim "(\d+) decision records=docs/adr/[0-9]*.md"` fails if any doc says another number, or if the claim matches no text at all). A pattern screen, not a secret scanner. Exit 2 if ROOT is not a folder or holds no text file, the deny file cannot be read, a file to be checked is UTF-16/32 or holds NUL bytes, or no check is left to run: a run that checked nothing is not a pass.
 
 ## commit_email_check
 

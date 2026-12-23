@@ -104,6 +104,8 @@ def lint(text, platform, rules):
         return ["unknown platform %r (rules define: %s)" % (platform, ", ".join(sorted(rules.get("platforms", {}))) or "none")]
     if not text or not text.strip():
         return ["text is empty"]
+    if "\x00" in text:
+        return ["text holds NUL characters (UTF-16/32 input?): no rule can be trusted to match it"]
     reasons = []
     n = len(text.strip())
     if "min_chars" in spec and n < spec["min_chars"]:
@@ -159,6 +161,8 @@ def main(argv=None):
                 text = f.read()
         else:
             text = sys.stdin.read()
+        if "\x00" in text:
+            raise OSError("the draft holds NUL characters (UTF-16/32?); save it as UTF-8")
     except (OSError, UnicodeDecodeError) as e:
         print("INPUT ERROR (nothing passed): %s" % e)
         return 2

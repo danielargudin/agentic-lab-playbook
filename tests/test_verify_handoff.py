@@ -126,6 +126,20 @@ class VerifyHandoffTests(unittest.TestCase):
         ok, lines = vh.verify(z, check_all=True)
         self.assertTrue(any(l.startswith("[WARN]") and "unsafe" in l for l in lines))
 
+class UndecodableManifestTests(unittest.TestCase):
+    def test_wide_manifest_beside_a_good_one_fails(self):
+        import hashlib, tempfile, zipfile
+        digest = hashlib.sha256(b"x").hexdigest()
+        for codec in ("utf-16", "utf-16-le", "utf-16-be", "utf-32"):
+            with tempfile.TemporaryDirectory() as d:
+                z = os.path.join(d, "b.zip")
+                with zipfile.ZipFile(z, "w") as f:
+                    f.writestr("a.txt", "x")
+                    f.writestr("HASHES.tsv", digest + "\ta.txt\n")
+                    f.writestr("SHA256SUMS.tsv", ("0" * 64 + "\ta.txt\n").encode(codec))
+                ok, lines = __import__("verify_handoff").verify(z)
+                self.assertFalse(ok, (codec, lines))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -96,7 +96,15 @@ def main(argv=None):
     p.add_argument("draft")
     p.add_argument("--lessons", help="lessons markdown, to report prose-only lessons")
     a = p.parse_args(argv)
-    findings = run_lints(pathlib.Path(a.draft).read_text(encoding="utf-8"))
+    try:
+        data = pathlib.Path(a.draft).read_bytes()
+        if b"\x00" in data:  # UTF-16/32 without a byte order mark: no rule would match
+            raise ValueError("NUL bytes; save it as UTF-8")
+        draft = data.decode("utf-8-sig")
+    except (OSError, ValueError) as e:
+        print("INPUT ERROR (nothing passed): %s: %s" % (a.draft, e))
+        return 2
+    findings = run_lints(draft)
     for f in findings:
         print("FAIL", f)
     if a.lessons:

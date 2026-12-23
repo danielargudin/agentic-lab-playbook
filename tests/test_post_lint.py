@@ -148,6 +148,21 @@ class ReviewTests(unittest.TestCase):
             self.assertTrue(any("placeholder" in r for r in self.reasons(OK + " " + bad)), bad)
 
 
+class UndecodableTests(unittest.TestCase):
+    def test_wide_draft_does_not_pass(self):
+        text = "We have guaranteed results for you today, friends. #ops"
+        for codec in ("utf-16", "utf-16-le", "utf-16-be", "utf-32"):
+            with tempfile.TemporaryDirectory() as d:
+                rp, tp = os.path.join(d, "r.json"), os.path.join(d, "t.txt")
+                with open(rp, "w", encoding="utf-8") as f:
+                    json.dump(RULES, f)
+                with open(tp, "wb") as f:
+                    f.write(text.encode(codec))
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(pl.main(["--rules", rp, "--platform", "short", "--text-file", tp]), 2, codec)
+        self.assertTrue(pl.lint("a\x00 b\x00 c\x00 longer than twenty characters", "short", RULES))
+
+
 class BadInputCliTests(unittest.TestCase):
     run_cli = CliTests.run_cli
 

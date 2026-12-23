@@ -103,6 +103,26 @@ class NothingScannedTests(unittest.TestCase):
             p.write_bytes(b"\xff\xfe\x00\x01")
             self.assertEqual(self.run_cli(str(p))[0], 2)
 
+class UndecodableTests(unittest.TestCase):
+    run_cli = NothingScannedTests.run_cli
+
+    def test_wide_text_in_a_folder_exit_2_and_is_named(self):
+        for codec in ("utf-16", "utf-16-le", "utf-16-be", "utf-32"):
+            with tempfile.TemporaryDirectory() as d:
+                pathlib.Path(d, "ok.md").write_bytes(b"fine\n")
+                pathlib.Path(d, "wide.md").write_bytes("short fade here\n".encode(codec))
+                code, out = self.run_cli(d)
+                self.assertEqual(code, 2, (codec, out))
+                self.assertIn("wide.md", out)
+
+    def test_windows_1252_is_checked_not_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            pathlib.Path(d, "ok.md").write_bytes(b"fine\n")
+            pathlib.Path(d, "old.md").write_bytes("caf\u00e9: short fade\n".encode("cp1252"))
+            code, out = self.run_cli(d)
+            self.assertEqual(code, 1, out)
+            self.assertIn("old.md", out)
+
 
 if __name__ == "__main__":
     unittest.main()
