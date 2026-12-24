@@ -4,7 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 import sha_verify as sv  # noqa: E402
@@ -95,6 +95,8 @@ class ShaVerifyTests(unittest.TestCase):
         with redirect_stdout(buf):
             self.assertEqual(sv.main(["create", self.root, "--out", out]), 0)
             self.assertEqual(sv.main(["check", out, "--strict"]), 0)
+            with redirect_stderr(io.StringIO()):          # an unset shell variable must not pick a folder
+                self.assertEqual(sv.main(["check", out, "--root", ""]), 2)
         self.assertIn("RESULT: PASS", buf.getvalue())
         self.put("a.txt", b"changed")
         buf = io.StringIO()

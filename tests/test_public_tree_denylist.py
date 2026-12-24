@@ -260,6 +260,19 @@ class PublicTreeIsClean(unittest.TestCase):
         spec = load()
         self.assertEqual(findings_in(log, "git-log", compiled(spec), spec) + name_findings(log, "git-log", spec), [])
 
+    def test_no_denylisted_content_in_tag_names_or_messages(self):
+        """A tag that is pushed publishes its name and its message; `git log` shows neither."""
+        if not is_checkout():
+            self.skipTest("not a git checkout")
+        try:
+            tags = subprocess.check_output(["git", "-c", "safe.directory=*", "for-each-ref", "refs/tags",
+                                            "--format=%(refname:short)%0a%(taggername)%0a%(contents)"],
+                                           cwd=ROOT, stderr=subprocess.DEVNULL).decode("utf-8", "replace")
+        except (OSError, subprocess.CalledProcessError):
+            self.skipTest("git unavailable")
+        spec = load()
+        self.assertEqual(findings_in(tags, "git-tag", compiled(spec), spec) + name_findings(tags, "git-tag", spec), [])
+
 
 if __name__ == "__main__":
     unittest.main()

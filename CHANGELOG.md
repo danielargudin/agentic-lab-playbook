@@ -6,7 +6,7 @@
 - Fixed: the pre-push hook refused every push if `python3` was only a placeholder that prints a hint, as Windows can have. It now takes the first of `python3` and `python` that really runs Python code. Copy the hook again to get this.
 - Fixed: if somebody else had pushed first, the hook stopped with `bad object`. It now checks the whole history, and, without `--force`, git then says to fetch.
 - Fixed: the hook did not look at the tagger address of an annotated tag that is pushed, only at commits. A tag with another address is refused now. Pull to get this: the installed hook uses the check in your current branch, so an older branch still has the old one. Tags that you pushed before were not checked by the hook; run `python tools/commit_email_check.py .` to check every tag in your clone.
-- Fixed: from a second git worktree the tree screen read the `.git` file there and the hook refused every push. It now screens the tracked files and the commit messages in a worktree too, and uses the untracked extra rules of the first folder.
+- Fixed: from a second git worktree the tree screen read the `.git` file there and the hook refused every push. It now screens the tracked files and the commit messages in a worktree too, and uses the untracked extra rules of another worktree that has them, also from the first folder.
 - Fixed: `retro_gate` kept only the last of two sections with the same heading, so a root cause that blames a person could pass. The texts are now joined.
 - Fixed: `vram_calc` could say "DOES NOT FIT" and "short by 0.0 GB". A gap that small is now "less than 0.1 GB".
 - Added: tests that make a real `git push` through the hook, in a temporary repository.
@@ -15,7 +15,9 @@
 - Fixed: in a worktree of a bare repository the tree screen did not find the untracked extra rules, so a push from there was screened without them. It now reads them from the other worktrees that have the file.
 - Changed: for a tag with a disallowed address, `commit_email_check` says to make the tag again. Before, it said to rewrite commits.
 - Added: two limits of the commit e-mail check are now written down (`mergetag`, `--force`).
-- Tests: 295 (was 273).
+- **Fixed, may need action:** an empty option value (a shell variable that was not set) skipped a check and the tool said PASS: `repo_check --deny-file ""` ran without the deny list, `verify_handoff --sha256 ""` did not compare, and `post_lint --text-file ""` read standard input instead. All three now refuse, and so do `repo_manifest --check ""` (which compared nothing and exited 0), `--write ""` and `sha_verify check --root ""`.
+- Fixed: the tree screen did not read the names or messages of tags, so a private string in an annotated tag could be pushed. It now screens the names and messages of local tags (bypasses are listed in `docs/LIMITS.md`); an old local tag with such a string stops the next push until it is made again.
+- Tests: 300 (was 273).
 
 ## Unreleased - 2026-12-22
 - Fixed: `lesson_lint` and `repo_check` printed PASS and exited 0 for a path that does not exist, or when there was nothing to scan. Both now exit 2.

@@ -137,7 +137,7 @@ def verify(zip_path, expected_sha=None, sample=10, check_all=False, seed=None, m
         lines.append("[%s] %s" % (status, msg))
 
     actual = sha256_file(zip_path)
-    if expected_sha:
+    if expected_sha is not None:
         if actual.lower() == expected_sha.strip().lower():
             rec("PASS", "zip sha256 matches (%s)" % actual)
         else:

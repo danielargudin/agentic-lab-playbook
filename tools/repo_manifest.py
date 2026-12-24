@@ -128,6 +128,10 @@ def main(argv=None):
     g.add_argument("--write", metavar="FILE")
     g.add_argument("--check", metavar="FILE")
     a = p.parse_args(argv)
+    for flag, value in (("--write", a.write), ("--check", a.check)):    # an unset shell variable arrives as ""
+        if value is not None and not value.strip():
+            print("ERROR: %s was given an empty value" % flag, file=sys.stderr)
+            return 2
     try:
         text = render(build(a.root))
     except (OSError, UnicodeDecodeError) as e:

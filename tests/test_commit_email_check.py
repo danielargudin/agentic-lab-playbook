@@ -335,6 +335,18 @@ class PushFromAWorktree(PushRepo):
                 self.assertEqual((rc, sent), (1, False), out)
                 self.assertIn("[extra-1]", out)
 
+    def test_a_leak_in_the_text_or_name_of_a_tag_is_stopped(self):
+        """A tag that is pushed publishes its name and its message."""
+        for name, message in (("v9", "see 192." + "168.0.9"), ("host-192." + "168.0.9", "x")):
+            with self.subTest(tag=name):
+                git(self.second, "tag", "-a", "-m", message, name)
+                rc, out, _ = self.push(repo=self.second, to="refs/tags/" + name)
+                sent = subprocess.run(["git", "-C", self.remote, "rev-parse", "-q", "--verify", "refs/tags/" + name],
+                                      stdout=subprocess.DEVNULL).returncode == 0
+                git(self.second, "tag", "-d", name)
+                self.assertEqual((rc, sent), (1, False), out)
+                self.assertIn("git-tag", out)
+
     def test_another_address_is_stopped(self):
         git(self.second, "commit", "-q", "--allow-empty", "-m", "x", env={"GIT_AUTHOR_EMAIL": BAD})
         rc, out, sent = self.push(repo=self.second)

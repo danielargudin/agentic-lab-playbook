@@ -135,6 +135,9 @@ def main(argv=None):
         else:
             sys.stdout.write(text)
         return 0
+    if a.root is not None and not a.root.strip():
+        print("INPUT ERROR (nothing passed): --root was given an empty value", file=sys.stderr)
+        return 2
     try:
         with open(a.sums, encoding="utf-8") as f:
             text = f.read()

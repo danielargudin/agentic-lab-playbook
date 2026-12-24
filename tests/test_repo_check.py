@@ -121,6 +121,16 @@ class NothingCheckedTests(unittest.TestCase):
             self.assertEqual(self.run_cli(d, "--deny-file", os.path.join(d, "no.txt"))[0], 2)
             self.assertEqual(self.run_cli(d, "--skip", "links", "--skip", "deny", "--skip", "claims")[0], 2)
 
+    def test_an_empty_deny_file_value_exits_2(self):
+        """`--deny-file "$FILE"` with FILE unset must not mean: no deny list."""
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "a.md"), "w", encoding="utf-8") as f:
+                f.write("fine\n")
+            code, out = self.run_cli(d, "--deny-file", "")
+            self.assertEqual(code, 2, out)
+            self.assertNotIn("PASS", out)
+
+
 class NoCheckLeftTests(unittest.TestCase):
     run_cli = NothingCheckedTests.run_cli
 

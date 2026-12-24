@@ -48,6 +48,9 @@ class ManifestTests(unittest.TestCase):
     def test_bad_input_is_exit_2(self):
         self.assertEqual(run([os.path.join(ROOT, "no-such-dir")])[0], 2)
         self.assertEqual(run([ROOT, "--check", os.path.join(ROOT, "no-such-file.json")])[0], 2)
+        for flag in ("--check", "--write"):         # an unset shell variable: nothing would be compared
+            for value in ("", "  "):
+                self.assertEqual(run([ROOT, flag, value])[0], 2, (flag, value))
 
     def test_empty_directory_gives_an_empty_inventory_not_a_crash(self):
         with tempfile.TemporaryDirectory() as d:
