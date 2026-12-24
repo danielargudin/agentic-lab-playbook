@@ -30,6 +30,13 @@ class LaneLockTests(unittest.TestCase):
         self.path = os.path.join(d.name, "lane.lock")
         self.lk = ll.LaneLock(self.path, stale_after=600, clock=self.clock, sleep=self.clock.sleep)
 
+    def test_cut_off_line_does_not_swallow_the_next_one(self):
+        """A writer that died mid-line must not glue the next RELEASED line onto its own."""
+        with open(self.path, "w", encoding="utf-8") as f:
+            f.write("2026-01-01T00:00:00Z ACTIVE bo")  # no newline
+        self.assertTrue(self.lk.release("bo"))
+        self.assertEqual(self.lk.state()[0], "FREE")
+
     def test_free_then_active_then_released(self):
         self.assertEqual(self.lk.state()[0], "FREE")
         self.assertTrue(self.lk.try_acquire("a", "batch"))
