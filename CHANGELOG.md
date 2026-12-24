@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased - 2026-12-23
+- Fixed: `lane_lock` wrote the next line onto a line that had been cut off (a writer died part way through), so a release or a stale break was lost and the lane stayed held. It now starts a new line. A line cut off inside its timestamp or before its second word still stops the tool with an error.
 - Fixed: on Linux the pre-push hook never ran after the `cp` in `tools/README.md`, because the file was not marked as executable; git ignored it and pushed. If you installed it before, copy it again.
 - Changed: the hook refuses the push when it finds no Python. Before, it said so and let the push through.
 - Fixed: the pre-push hook refused every push if `python3` was only a placeholder that prints a hint, as Windows can have. It now takes the first of `python3` and `python` that really runs Python code. Copy the hook again to get this.

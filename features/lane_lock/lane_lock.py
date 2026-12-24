@@ -61,9 +61,19 @@ class LaneLock:
             return ("STALE", owner, ts, purpose)
         return ("ACTIVE", owner, ts, purpose)
 
+    def _cut_off(self):
+        """True when the file ends without a newline: a writer died part way through a line."""
+        try:
+            with open(self.path, "rb") as f:
+                f.seek(-1, os.SEEK_END)
+                return f.read(1) != b"\n"
+        except OSError:  # no file yet, or an empty one
+            return False
+
     def _write(self, kind, owner, purpose=""):
+        start = "\n" if self._cut_off() else ""
         with open(self.path, "a", encoding="utf-8") as f:
-            f.write(("%s %s %s %s" % (_fmt(self.clock()), kind, owner, purpose)).rstrip() + "\n")
+            f.write(start + ("%s %s %s %s" % (_fmt(self.clock()), kind, owner, purpose)).rstrip() + "\n")
 
     def _guard_is_old(self):
         try:
