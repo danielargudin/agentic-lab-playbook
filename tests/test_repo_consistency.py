@@ -65,6 +65,8 @@ class CountsMatchDocs(unittest.TestCase):
             found = re.findall(r"Ran (\d{3,}) tests|the (\d+) tests run|# (\d+) tests:|not the (\d+) total", read(os.path.join(ROOT, name)))
             stated[name] = sorted({int(n) for hit in found for n in hit if n})
         self.assertEqual(stated, {name: [total] for name in stated})
+        newest = re.search(r"(?m)^- Tests: (\d+)", read(os.path.join(ROOT, "CHANGELOG.md")))
+        self.assertEqual(int(newest.group(1)), total, "newest CHANGELOG test count")
         for path, n in re.findall(r"`python (features/\S+/test_\S+\.py)` \| `Ran (\d+) tests", read(os.path.join(ROOT, "docs", "START-HERE.md"))):
             self.assertEqual(int(n), len(re.findall(r"(?m)^    def test_", read(os.path.join(ROOT, path)))), path)
 
