@@ -18,7 +18,7 @@
 - Added: two limits of the commit e-mail check are now written down (`mergetag`, `--force`).
 - **Fixed, may need action:** an empty option value (a shell variable that was not set) skipped a check and the tool said PASS: `repo_check --deny-file ""` ran without the deny list, `verify_handoff --sha256 ""` did not compare, and `post_lint --text-file ""` read standard input instead. All three now refuse, and so do `repo_manifest --check ""` (which compared nothing and exited 0), `--write ""` and `sha_verify check --root ""`.
 - Fixed: the tree screen did not read the names or messages of tags, so a private string in an annotated tag could be pushed. It now screens the names and messages of local tags (bypasses are listed in `docs/LIMITS.md`); an old local tag with such a string stops the next push until it is made again.
-- Tests: 300 (was 273).
+- Tests: 301 (was 273).
 
 ## Unreleased - 2026-12-22
 - Fixed: `lesson_lint` and `repo_check` printed PASS and exited 0 for a path that does not exist, or when there was nothing to scan. Both now exit 2.
