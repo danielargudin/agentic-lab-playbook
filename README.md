@@ -74,6 +74,8 @@ Windows PowerShell: the commands above are single-line and run as written (the o
 
 The test result says the code does what its tests say. It says nothing about your environment, and nothing about whether the rules in the ADRs are right.
 
+Coverage: CI measures line and branch coverage of the tools in `tools/` and fails under 91% (measured 93% on 2026-12-26, Windows, Python 3.14). The number says which lines ran, not that each is checked.
+
 ## What is inside
 
 | Path | What it is |
