@@ -1,4 +1,4 @@
-"""The facts block of the README is counted by docs/facts.py, never typed. These tests hold that.
+"""The facts line of the README is counted by docs/facts.py, never typed. These tests hold that.
 
 The README of 2026-12-22 said 227 tests while 235 ran, and a later page gave a split of the tests that did not add
 up. Both were typed by hand. Here: the committed block has to equal a fresh count, a block that states another
@@ -7,6 +7,7 @@ number fails, and a count that could not be made is exit 2, never a pass.
 import contextlib
 import io
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -16,8 +17,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 sys.path.insert(0, os.path.join(ROOT, "docs"))
 import facts  # noqa: E402
 
-FIXED = {"tests": 41, "tests_in_tests": 30, "tests_in_features": 11, "coverage_floor": 90,
-         "systems": {"Ubuntu": ["3.10"], "Windows": ["3.12"]}, "version": "1.2.3", "released": "2026-01-31",
+FIXED = {"tests": 41, "tests_in_tests": 30, "tests_in_features": 11, "coverage_floor": 90, "coverage": 95,
+         "systems": {"Linux": ["3.9", "3.10"], "Windows": ["3.12"]}, "version": "1.2.3", "released": "2026-01-31",
          "unreleased_sections": 1, "required_imports": [], "optional_imports": [],
          "inside": {"adrs": 1, "skills": 2, "features": 3, "tools": 4, "incidents": 5, "refused": 6, "accepted": 7}}
 
@@ -42,12 +43,14 @@ class TheCommittedBlock(unittest.TestCase):
         self.assertEqual(code, 0, said)
         self.assertIn("RESULT: PASS", said)
 
-    def test_the_block_stands_before_the_first_long_section(self):
-        """Facts and limits come before the method and before any praise."""
+    def test_the_sections_stand_in_the_order_of_the_sibling_projects(self):
+        """The facts line, then the command, then the limits, and only then the method."""
         with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
             text = f.read()
-        self.assertLess(text.index(facts.START), text.index("\n## Limits"))
-        self.assertLess(text.index("\n## Limits"), text.index("\n## The method"))
+        heads = [x.split(":")[0] for x in re.findall(r"(?m)^## (.+)$", text)]
+        self.assertEqual(heads, ["Try it", "What it does not do, and what was never tested", "How it works", "What is inside",
+                                 "Check it yourself", "Mistakes and corrections", "How this is made", "Related projects", "Licence"])
+        self.assertLess(text.index(facts.START), text.index("\n## Try it"))
 
 
 class TheOutputShown(unittest.TestCase):
@@ -82,7 +85,7 @@ class CheckAndWrite(unittest.TestCase):
         self.assertEqual(run(["--root", self.root, "--check"])[0], 0)
 
     def test_another_number_in_the_block_fails(self):
-        self.readme("# x\n\n" + self.block.replace("Ran 41 tests", "Ran 40 tests") + "\n")
+        self.readme("# x\n\n" + self.block.replace(": 41 tests", ": 40 tests") + "\n")
         code, said = run(["--root", self.root, "--check"])
         self.assertEqual(code, 1, said)
         self.assertIn("RESULT: FAIL", said)
@@ -110,18 +113,18 @@ class CheckAndWrite(unittest.TestCase):
         self.assertEqual(run(["--root", self.root, "--check"])[0], 0)
 
     def test_every_counted_value_is_in_the_block(self):
-        for value in ("| 41 |", "under 90%", "Ubuntu with Python 3.10; Windows with Python 3.12", "1.2.3 on 2026-01-31",
-                      "1 changelog section not yet released", "Python standard library only",
+        for value in (": 41 tests", "measures 95% line", "fails under 90%", "Linux (Python 3.9, 3.10) and Windows (Python 3.12)",
+                      "1.2.3 on 2026-01-31", "after it, not released: 1;", "no dependencies, Python 3.9 or newer",
                       "(30 in `tests/`, 11 in `features/`)", "1 architecture decision records", "2 `SKILL.md` files",
-                      "3 small standard-library reference implementations", "4 command-line tools", "5 incidents",
-                      "6 refused cases next to 7 accepted ones"):
+                      "3 reference programs", "4 command-line tools", "5 faults of the code listed",
+                      "6 refused and 7 accepted cases"):
             self.assertIn(value, self.block)
 
     def test_an_import_from_outside_is_named_in_the_block(self):
         block = facts.render(dict(FIXED, required_imports=["tools/a.py: requests"], optional_imports=["tests/t.py: yaml"]))
-        self.assertIn("1 required imports from outside the standard library (tools/a.py: requests)", block)
-        self.assertIn("1 optional import, skipped when absent (tests/t.py: yaml)", block)
-        self.assertNotIn("standard library only", block)
+        self.assertIn("needs packages from outside the standard library (tools/a.py: requests)", block)
+        self.assertIn("used only if installed: yaml in tests/t.py", block)
+        self.assertNotIn("no dependencies", block)
 
 
 class TheSources(unittest.TestCase):
@@ -136,6 +139,16 @@ class TheSources(unittest.TestCase):
             text = f.read()
         self.assertEqual(sum(len(v) for v in systems.values()), text.count("- {os:"))
         self.assertIn("--fail-under=%d" % floor, text)
+
+    def test_the_coverage_is_the_one_given_or_the_one_that_the_readme_states(self):
+        write(self.root, "README.md", "# x\n\nCI measures 12% line\n\n" + facts.render(FIXED) + "\n")
+        self.assertEqual(facts.stated_coverage(self.root), 95)
+        with mock.patch.multiple(facts, tests=lambda r: (1, 1, 0), workflow=lambda r: (90, {}), release=lambda r: ("1", "2", 0),
+                                 other_imports=lambda r: ([], []), inside=lambda r: {}):
+            self.assertEqual([facts.build(self.root)["coverage"], facts.build(self.root, 94)["coverage"]], [95, 94])
+        write(self.root, "README.md", "# x\n")
+        with self.assertRaises(facts.CannotCount):
+            facts.stated_coverage(self.root)
 
     def test_two_coverage_floors_or_no_matrix_cannot_be_counted(self):
         for text in ("run: coverage report --fail-under=90\n",

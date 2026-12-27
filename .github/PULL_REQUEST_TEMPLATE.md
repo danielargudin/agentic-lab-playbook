@@ -8,5 +8,5 @@ Write "not reviewed" if nobody did. That is allowed; hiding it is not.
 - [ ] Sources linked, or claim marked `[VERIFY]`
 - [ ] Tests pass: `python -W error::ResourceWarning -m unittest discover -s tests` (pytest alone skips the tests in `features/`)
 - [ ] A fix comes with a test that failed before it, committed first
-- [ ] Numbers in the README facts block were written by `python docs/facts.py --write`, not typed
+- [ ] Numbers in the README facts line were written by `python docs/facts.py --write`, not typed
 - [ ] No credentials, private paths, employer/customer data or personal info

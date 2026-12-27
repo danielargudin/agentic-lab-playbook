@@ -36,4 +36,4 @@
 
 **How do I report a security issue?** [`SECURITY.md`](../SECURITY.md). Do not open a public issue for a secret you found.
 
-**Who wrote this?** Drafted with AI assistance from the studio's own logs, reviewed and approved by the human owner, who is accountable for what is published. See the Provenance section of the [README](../README.md).
+**Who wrote this?** Drafted with AI assistance from the studio's own logs, reviewed and approved by the human owner, who is accountable for what is published. See [How this is made](../README.md#how-this-is-made).

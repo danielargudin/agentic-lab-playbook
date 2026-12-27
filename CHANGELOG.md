@@ -1,10 +1,15 @@
 # Changelog
 
 ## Unreleased - 2026-12-27
-- Changed: the README is rewritten. It starts with a command that takes seconds (`python tests/test_incidents.py`). Then come a facts block, the limits, the method in four steps with the file that enforces each step and where nothing does, and what did not work.
-- Added: `docs/facts.py` counts the facts block of the README: tests, coverage floor, CI systems, last release, imports from outside the standard library, inventory. `tests/test_facts.py` and a CI step fail when the block and the count differ, and when a count could not be made.
-- Added: `docs/CORRECTIONS.md`, ten statements that were wrong or that a reader could not check, with what is true and since when. `tests/test_corrections.py` looks up the commits and fails if the old words come back.
-- Fixed: the pull request template told contributors to run pytest, which skips the tests in `features/`. `CONTRIBUTING.md` had been corrected on 2026-12-14; the template was missed.
+- **Fixed, may need action:** some checks passed when there was nothing to check. `commit_email_check` said "commit emails ok" for a folder inside another repository, because git answered for the repository around it, and for a `--rev` range without a commit. `never_twice.py` said "PASS clear" for a ledger that does not exist and for an empty account. `lessons_to_gate.py` passed an empty draft, and `handoff_bundle.py verify` a bundle without a file. All of these are refused now. Before the first use of `never_twice.py` on the command line, create an empty ledger file. `docs/INCIDENTS.md` has five rows for them.
+- Fixed: `retro_gate`, `rubric_panel` and `preflight_gate` ended in a Python traceback for a missing file. They now print a message and exit with 2.
+- Added: a test requires a case with nothing to check for each guard in `docs/REFUSALS.md`, and a test follows links to a heading.
+- Changed: the README is rewritten, in the section order of the sibling projects: what it is, a facts line, one command, the limits, the method in four steps with what enforces each step and where nothing does, what did not work.
+- Added: `docs/facts.py` writes the facts line of the README: tests, coverage, CI systems, last release, imports from outside the standard library, inventory. `tests/test_facts.py` and CI fail when the line and the count differ, and when a count could not be made. The coverage job compares the measured coverage.
+- Added: `docs/CORRECTIONS.md`, twelve statements that were wrong or that a reader could not check, with what is true and since when. `tests/test_corrections.py` looks up the commits and fails if the old words come back.
+- Fixed: the pull request template and `guides/FAQ.md` told readers to run pytest, which skips the tests in `features/`. `CONTRIBUTING.md` had been corrected on 2026-12-14; the other two were missed.
+- Fixed: `AGENTS.md` said that each rule points at a decision record. 10 of the 34 do.
+- Removed: a sentence in `guides/FAQ.md` about what the repository does not contain, which no reader can check.
 - Fixed: the README said "Verify in 30 seconds", and START-HERE "(1 minute)", above the command that runs every test. It took 2 minutes 14 seconds for 319 tests on 2026-12-27.
 - Fixed: the README said that every rule is tied to a dated incident. 10 of the 34 rules name a decision record.
 - Removed: `SCORECARD.md`, our own grade of this repository (4.74 out of 5). A reader cannot check a grade. What it listed as still open is in `docs/LIMITS.md`.
@@ -14,7 +19,7 @@
 - Fixed: a passing test run printed three error lines (`fatal: cannot change to ...`, `INPUT ERROR (nothing written)` twice), from two tests that let a refused case write to the screen. The tests now catch the message and require it.
 - Changed: the pull request template asks who tried to break the change, other than its author. "Not reviewed" is an allowed answer.
 - Changed: `REPO-MANIFEST.json` names `docs/INCIDENTS.md` and `docs/CORRECTIONS.md` as entry points, not the removed scorecard.
-- Tests: 386 (was 362).
+- Tests: 399 (was 362).
 
 ## Unreleased - 2026-12-23
 - Added: line and branch coverage in CI, with a floor.

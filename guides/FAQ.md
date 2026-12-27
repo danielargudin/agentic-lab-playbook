@@ -10,7 +10,7 @@ The local-model recipes run on an ordinary laptop with a small model.
 run on your hardware once downloaded.
 
 **Can I use it at work?** It is MIT licensed. Models you download have their own licences:
-check them (see `ENTERPRISE-OPEN-WEIGHTS.md`). Nothing here contains employer data.
+check them (see `ENTERPRISE-OPEN-WEIGHTS.md`).
 
 **Which skills format is this?** Claude Code `SKILL.md` files; the ideas port to any agent
 that reads instruction files. Copy a folder from `skills/` into `.claude/skills/`.
@@ -20,4 +20,4 @@ type or marked `[VERIFY]`; corrections are welcome.
 
 **Why "Qwen4-35B-A3B"?** See `WHAT-THE-NAMES-MEAN.md`.
 
-**How do I run the tests?** `python -m pytest -q tests` (or `python -m unittest discover -s tests`).
+**How do I run the tests?** `python -m unittest discover -s tests`. pytest does not load the tests in `features/`.

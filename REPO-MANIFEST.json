@@ -288,7 +288,7 @@
       "id": "A2",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "`python -m pytest -q tests` collects only the tests in `tests/`, not the 386 total: it does not load the ones in `features/`."
+      "claim": "`python -m pytest -q tests` collects only the tests in `tests/`, not the 399 total: it does not load the ones in `features/`."
     },
     {
       "id": "A3",
@@ -372,7 +372,7 @@
       "id": "A11",
       "status": "VERIFIED",
       "status_text": "VERIFIED (synthetic data)",
-      "claim": "The seven gate tools fail closed: empty input, an unknown platform, a missing score, an empty checksum file and an unusable path are failures, not passes. The exit code differs by tool: some report a missing file as a Python traceback with exit 1."
+      "claim": "The seven gate tools fail closed: empty input, an unknown platform, a missing score, an empty checksum file and an unusable path are failures, not passes. The exit code differs by tool: an empty hash list and an empty draft end with 1, a missing file with 2."
     },
     {
       "id": "A12",
@@ -389,14 +389,14 @@
     {
       "id": "A19",
       "status": "VERIFIED",
-      "status_text": "VERIFIED (for these eight; not a claim that such faults became rarer)",
-      "claim": "Eight faults of this repository each have a fix commit in the history and a test that fails when the old file comes back."
+      "status_text": "VERIFIED (for these thirteen; not a claim that such faults became rarer)",
+      "claim": "Thirteen faults of this repository each have a fix commit in the history and a test that fails when the old file comes back."
     },
     {
       "id": "A20",
       "status": "VERIFIED",
-      "status_text": "VERIFIED (made-up inputs)",
-      "claim": "Each guard refuses the cases listed in `docs/REFUSALS.md`, with the exit code and message shown."
+      "status_text": "VERIFIED (made-up inputs; one or more ways to give each guard nothing, not every way)",
+      "claim": "Each guard refuses the cases listed in `docs/REFUSALS.md`, with the exit code and message shown. When nothing was checked, no guard ends with exit code 0."
     },
     {
       "id": "A21",
@@ -414,13 +414,13 @@
       "id": "A23",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "The facts block of the README (tests, coverage floor, CI systems, last release, imports from outside the standard library, inventory) is counted by a script, not typed."
+      "claim": "The facts line of the README (tests, coverage, CI systems, last release, imports from outside the standard library, inventory) is written by a script, not typed."
     },
     {
       "id": "A24",
       "status": "VERIFIED",
-      "status_text": "VERIFIED (for these ten; not a claim that the list is complete)",
-      "claim": "Ten statements of this repository that were wrong, or that a reader could not check, are listed with what is true and since when; the old words of the six from 2026-12-27 are gone."
+      "status_text": "VERIFIED (for these twelve; not a claim that the list is complete)",
+      "claim": "Twelve statements of this repository that were wrong, or that a reader could not check, are listed with what is true and since when; the old words of the ones from 2026-12-27 are gone."
     },
     {
       "id": "B1",

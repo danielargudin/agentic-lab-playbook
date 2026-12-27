@@ -1,6 +1,6 @@
 # Incidents that became checks
 
-**Limits first.** These are faults of this repository, found by our own tests and reviews in December 2026. The last row is a fault of the check of this page itself. No user reported one, and we do not know whether any did harm before it was found. The list is not complete. That a test fails without a fix shows that the test guards that fix; it does not show that agents make fewer mistakes since.
+**Limits first.** These are faults of this repository, found by our own tests and reviews in December 2026. `no-history-not-proven` is a fault of the check of this page itself, and `outer-repository-passes` is the same fault in another tool: we fixed the first one on 2026-12-27 and did not look for it elsewhere until a reviewer found it. No user reported one, and we do not know whether any did harm before it was found. The list is not complete. That a test fails without a fix shows that the test guards that fix; it does not show that agents make fewer mistakes since.
 
 Each row is one chain: what went wrong, the commit that fixed it, and the test in today's suite that fails when the old file comes back.
 
@@ -14,6 +14,11 @@ Each row is one chain: what went wrong, the commit that fixed it, and the test i
 | `missing-path-passes` | `lesson_lint` printed PASS for a path that does not exist. | `4b77997` | `tools/lesson_lint.py` | `test_lesson_lint.NothingScannedTests.test_missing_path_exit_2` | `0 != 2 : RESULT: PASS` |
 | `empty-option-passes` | `repo_check --deny-file ""`, as an unset shell variable gives it, ran without the deny list and printed PASS. | `f4676d0` | `tools/repo_check.py` | `test_repo_check.NothingCheckedTests.test_an_empty_deny_file_value_exits_2` | `0 != 2 : RESULT: PASS` |
 | `no-history-not-proven` | In a copy without git history, the check of this page printed NOT PROVEN for every row and said nothing about the history. If the copy lay in a folder of another repository, git answered for that repository and the test run failed ten times. | `fb1226b` | `tests/test_incidents.py` | `test_without_history.WithoutHistory.test_a_download_says_that_it_could_not_check` | `(1, True) != (2, False)` |
+| `outer-repository-passes` | The commit e-mail check said `commit emails ok` for a folder without a history of its own that lies inside another repository: git answered for the repository around it. | `d735c09` | `tools/commit_email_check.py` | `test_commit_email_check.Tests.test_a_folder_inside_another_repository_is_not_checked` | `(0, True) != (2, False)` |
+| `empty-range-passes` | The same check said `commit emails ok` for a `--rev` range that holds no commit. | `d735c09` | `tools/commit_email_check.py` | `test_commit_email_check.Tests.test_a_range_without_a_commit_is_not_a_pass` | `(0, True) != (2, False)` |
+| `missing-ledger-is-clear` | `never_twice.py` said `PASS clear` for a ledger file that does not exist, so a mistyped path cleared an action that had been done before. | `d735c09` | `features/never_twice/never_twice.py` | `test_never_twice.NeverTwiceTests.test_cli_a_ledger_that_does_not_exist_is_not_clear` | `(0, True) != (2, False)` |
+| `empty-draft-passes` | `lessons_to_gate.py` printed PASS for an empty draft. | `d735c09` | `features/lessons_to_gate/lessons_to_gate.py` | `test_lessons_to_gate.LessonsToGateTests.test_cli_an_empty_draft_is_not_a_pass` | `(0, True) != (2, False)` |
+| `empty-bundle-passes` | A mistyped source folder gave a handoff bundle without any file, and `handoff_bundle.py verify` passed it. | `d735c09` | `features/handoff_bundle/handoff_bundle.py` | `test_handoff_bundle.HandoffBundleTests.test_a_bundle_without_a_file_is_not_a_pass` | `(0, True) != (1, False)` |
 
 ## Check it yourself
 
@@ -34,7 +39,7 @@ For each row it looks up the commit, copies the repository to a temporary folder
 
 ## What they have in common
 
-- **A guard that did not run looked like a guard that passed.** That is true of the two hook rows, `pull-request-not-checked`, `missing-path-passes` and `empty-option-passes`. Since then we test a guard through the thing that starts it (a real `git push`, the command line), and "nothing was checked" is an exit code other than 0. The cases are in [REFUSALS.md](REFUSALS.md).
+- **A guard that did not run looked like a guard that passed.** That is true of the two hook rows, `pull-request-not-checked`, `missing-path-passes`, `empty-option-passes` and the last five rows. We test a guard through the thing that starts it (a real `git push`, the command line), and "nothing was checked" is an exit code other than 0. Until 2026-12-27 that was a rule without a test, and the last five rows broke it. Now a test requires such a case for each guard. The cases are in [REFUSALS.md](REFUSALS.md).
 - **Appending to a file is not one step.** That is true of `cut-off-lock-line` and `same-intent-twice`.
 
 The retro of the first two rows is in [receipts](receipts/2026-12-22-hook-retro.md).

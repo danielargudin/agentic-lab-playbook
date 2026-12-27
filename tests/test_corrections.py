@@ -21,6 +21,8 @@ GONE_WORDS = {
     "runs-in-1-minute": "check that it runs (1 minute)",
     "every-rule-an-incident": "every rule is tied to a dated incident",
     "pytest-in-template": "tests pass: `python -m pytest",
+    "pytest-in-guides-faq": "how do i run the tests?** `python -m pytest",
+    "each-rule-points-at-an-adr": "each pointing at the adr",
 }
 GONE_FILES = {"self-grade": "SCORECARD.md", "picture-with-numbers": os.path.join("assets", "hero.png")}
 MAY_QUOTE = {os.path.join("docs", "CORRECTIONS.md"), "CHANGELOG.md", os.path.join("tests", "test_corrections.py")}
@@ -119,13 +121,13 @@ class Corrections(unittest.TestCase):
 
 def main():
     bad = problems()
-    if not no_history(ci_has_it=False):
+    looked_up = not no_history(ci_has_it=False)
+    if looked_up:
         bad += ["commit %s is not in the history of HEAD" % c for c in missing_commits()[0]]
-    else:
-        print("no git history here: the commits were not looked up")
     for line in bad:
         print("NOT HELD    " + line)
-    print("RESULT: %s (%d rows)" % ("FAIL" if bad else "PASS", len(rows())))
+    print("RESULT: %s (%d rows%s)" % ("FAIL" if bad else "PASS", len(rows()),
+                                      "" if looked_up else "; no git history here, so the commits were NOT looked up"))
     return 1 if bad else 0
 
 
