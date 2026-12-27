@@ -29,6 +29,7 @@ The first row of each guard is a good case, because a guard that refuses everyth
 | `lesson_lint.py` | a page with the banned wording | 1 | `[L1]` |
 | `lesson_lint.py` | a path that does not exist | 2 | `no such path: gone.md` |
 | `lesson_lint.py` | a page saved as UTF-16, which no pattern can match | 2 | `UTF-16/32 or NUL bytes` |
+| `lesson_lint.py` | a folder with only an empty page | 2 | `INPUT ERROR` |
 | `post_lint.py` | a draft within the rules | 0 | `RESULT: PASS` |
 | `post_lint.py` | a banned phrase | 1 | `banned phrase: 'game-changer'` |
 | `post_lint.py` | a banned phrase split by a line break | 1 | `banned phrase: 'click the link'` |
@@ -40,6 +41,7 @@ The first row of each guard is a good case, because a guard that refuses everyth
 | `repo_check.py` | a link to a file that is not there | 1 | `broken link: gone.md` |
 | `repo_check.py` | a private network address in a page | 1 | `matches private IPv4` |
 | `repo_check.py` | a folder that does not exist | 2 | `INPUT ERROR` |
+| `repo_check.py` | a folder with only an empty page | 2 | `no text to check` |
 | `repo_check.py` | an empty value for `--deny-file` | 2 | `INPUT ERROR` |
 | `repo_manifest.py` | an inventory that is up to date | 0 | `OK: M.json matches` |
 | `repo_manifest.py` | a tool added after the inventory was written | 1 | `M.json is out of date` |
@@ -81,6 +83,7 @@ The first row of each guard is a good case, because a guard that refuses everyth
 | `agent_roster.py` | an install over a role changed by hand | 1 | `refused, nothing was changed` |
 | `agent_roster.py` | a folder that does not exist | 2 | `no folder` |
 | `agent_roster.py` | an empty value for `--target` | 2 | `--target was given an empty value` |
+| `agent_roster.py` | a source without a role | 2 | `no role` |
 | `commit_email_check.py` | an address that is allowed | 0 | `commit emails ok` |
 | `commit_email_check.py` | a commit with another address | 1 | `author email is not a GitHub noreply address` |
 | `commit_email_check.py` | a folder that is not a repository | 2 | `not a git repository` |

@@ -170,6 +170,7 @@ CASES = {
         "a page with the banned wording": lambda: lint("a short fade\n"),
         "a path that does not exist": lambda: lint("x\n", "gone.md"),
         "a page saved as UTF-16, which no pattern can match": lambda: lint("a short fade\n".encode("utf-16")),
+        "a folder with only an empty page": lambda: (os.mkdir("d"), put("d/a.md", ""), lint("x\n", "d"))[2],
     },
     "post_lint.py": {
         "a draft within the rules": post,
@@ -185,6 +186,7 @@ CASES = {
         "a link to a file that is not there": lambda: pages("[x](gone.md)\n"),
         "a private network address in a page": lambda: pages("see 192." + "168.0.9\n"),
         "a folder that does not exist": lambda: pages("x\n", "gone"),
+        "a folder with only an empty page": lambda: pages(""),
         "an empty value for `--deny-file`": lambda: pages("x\n", ".", "--deny-file", ""),
     },
     "repo_manifest.py": {
@@ -247,6 +249,8 @@ CASES = {
             lambda: put("live/agents/writer.md", "mine\n"), "install", "live/agents", "--apply"),
         "a folder that does not exist": lambda: roster(target="gone"),
         "an empty value for `--target`": lambda: roster(lambda: None, "install", "", "--apply"),
+        "a source without a role": lambda: (put("s/roster.tsv", "role\tuse_when\ttriggers\treviewer\n"), os.makedirs("s/roles"), os.mkdir("live"),
+                                            tool("agent_roster", "--source", "s", "check", "--target", "live"))[3],
     },
 }
 HOOK = {

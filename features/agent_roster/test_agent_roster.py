@@ -134,6 +134,22 @@ class Routing(Base):
         put(path, "\ufeff" + ar.read(path))
         self.assertEqual(self.cmd("lint")[0], 0)
 
+    def test_a_source_without_roles_is_an_error_not_a_pass(self):
+        os.makedirs(self.live)
+        log = os.path.join(self.d, "log.jsonl")
+        put(log, '{"ts": "2026-01-01T10:00:00Z", "role": "writer", "source": "named"}\n')
+        for f in os.listdir(os.path.join(self.source, "roles")):
+            os.remove(os.path.join(self.source, "roles", f))
+        by_file = (("lint",), ("check", "--target", self.live), ("install", "--target", self.live, "--apply"), ("settings", "--log", log))
+        for args in by_file:
+            with self.subTest("no role file", cmd=args[0]):
+                self.assertNotEqual(self.cmd(*args)[0], 0)
+        put(os.path.join(self.source, "roster.tsv"), "role\tuse_when\ttriggers\treviewer\n")
+        by_row = (("suggest", "fix it"), ("scorecard", log), ("evaluate", os.path.join(self.source, "labelled.tsv")))
+        for args in by_file + by_row:
+            with self.subTest("nothing at all", cmd=args[0]):
+                self.assertEqual(self.cmd(*args)[0], 2)
+
     def test_a_missing_block_stops_the_build(self):
         self.edit("writer.md", "@include nowhere\n")
         self.assertEqual(self.cmd("lint")[0], 2)
