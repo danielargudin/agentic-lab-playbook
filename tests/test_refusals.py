@@ -133,6 +133,22 @@ def bundle(change=lambda: None):
     return tool("handoff_bundle", "verify", "out")
 
 
+def roster(change=lambda: None, command="check", target="live/agents", *more):
+    source = os.path.join(ROOT, "features", "agent_roster", "example")
+    code, out = tool("agent_roster", "--source", source, "install", "--target", "live/agents", "--apply")
+    assert code == 0, out
+    change()
+    return tool("agent_roster", "--source", source, command, "--target", target, *more)
+
+
+def roster(change=lambda: None, command="check", target="live/agents", *more):
+    source = os.path.join(ROOT, "features", "agent_roster", "example")
+    code, out = tool("agent_roster", "--source", source, "install", "--target", "live/agents", "--apply")
+    assert code == 0, out
+    change()
+    return tool("agent_roster", "--source", source, command, "--target", target, *more)
+
+
 CASES = {
     "sha_verify.py": {
         "nothing changed": sums,
@@ -223,6 +239,14 @@ CASES = {
         "a bundle as it was built": bundle,
         "a file changed after it was built": lambda: bundle(lambda: put(next(
             p for p in glob.glob("out/**/a.txt", recursive=True)), "two\n")),
+    },
+    "agent_roster.py": {
+        "installed roles that match the source": roster,
+        "an installed role changed by hand": lambda: roster(lambda: put("live/agents/writer.md", "mine\n")),
+        "an install over a role changed by hand": lambda: roster(
+            lambda: put("live/agents/writer.md", "mine\n"), "install", "live/agents", "--apply"),
+        "a folder that does not exist": lambda: roster(target="gone"),
+        "an empty value for `--target`": lambda: roster(lambda: None, "install", "", "--apply"),
     },
 }
 HOOK = {

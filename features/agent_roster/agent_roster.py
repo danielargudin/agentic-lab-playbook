@@ -522,6 +522,10 @@ def main(argv=None):
     s.add_argument("--part", choices=("train", "hold"))
     s.add_argument("--errors", action="store_true", help="also list the misses")
     a = p.parse_args(argv)
+    for name in ("source", "target", "log", "backup"):      # an unset shell variable arrives as "", which means "here"
+        if not str(getattr(a, name, "x")).strip():
+            print("ERROR: %s%s was given an empty value" % ("" if name == "backup" else "--", name), file=sys.stderr)
+            return 2
     try:
         return run(a)
     except (OSError, ValueError) as e:            # RosterError and a file that is not UTF-8 are ValueErrors
