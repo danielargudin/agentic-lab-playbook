@@ -138,6 +138,8 @@ def verify_dir(bundle_dir):
         manifest, _ = _load_manifest(bundle_dir)
     except (OSError, ValueError) as e:
         return False, ["manifest.json unreadable: %s" % e]
+    if not manifest["files"]:
+        problems.append("the manifest lists no file, so there is nothing to verify")
     tsv = {}
     try:
         for line in pathlib.Path(bundle_dir, "hashes.tsv").read_text(encoding="utf-8").splitlines(True):

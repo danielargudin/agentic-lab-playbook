@@ -99,6 +99,7 @@ class NeverTwiceTests(unittest.TestCase):
             self.assertEqual((code, "PASS" in out.getvalue()), (2, False))
 
     def test_cli(self):
+        pathlib.Path(self.ledger.path).touch()                      # the first use starts with an empty file
         with contextlib.redirect_stdout(io.StringIO()):
             rc = nt.main([self.ledger.path, "acme", "text"])
         self.assertEqual(rc, 0)

@@ -117,8 +117,12 @@ def main(argv=None):
     p.add_argument("context_json")
     p.add_argument("--min-minutes", type=float, default=60)
     a = p.parse_args(argv)
-    ctx = json.loads(pathlib.Path(a.context_json).read_text(encoding="utf-8"))
-    ctx.setdefault("now_ts", time.time())
+    try:
+        ctx = json.loads(pathlib.Path(a.context_json).read_text(encoding="utf-8"))
+        ctx.setdefault("now_ts", time.time())
+    except (OSError, ValueError, AttributeError) as e:      # no file, no JSON, or JSON that is not an object
+        print("INPUT ERROR (nothing passed): %s: %s" % (a.context_json, e))
+        return 2
     gate = (Gate().add("identity", identity_matches())
             .add("spacing", spacing_ok(a.min_minutes))
             .add("lint", text_lint(DEFAULT_RULES)))

@@ -13,7 +13,7 @@ and, in addition:
   * "Wider fix" must say what was swept (it may say "none found", but may not be blank or "n/a").
 
   python tools/retro_gate.py RETRO.md [RETRO.md ...] [--root DIR]
-Exit 0 if all pass, 1 if any fails (every reason printed).
+Exit 0 if all pass, 1 if any fails (every reason printed), 2 if a file cannot be read.
 """
 import argparse
 import os
@@ -79,8 +79,12 @@ def main(argv=None):
     a = p.parse_args(argv)
     failed = 0
     for path in a.retros:
-        with open(path, encoding="utf-8") as f:
-            reasons = check_retro(f.read(), a.root)
+        try:
+            with open(path, encoding="utf-8") as f:
+                reasons = check_retro(f.read(), a.root)
+        except (OSError, UnicodeDecodeError) as e:
+            print("INPUT ERROR (nothing passed): %s: %s" % (path, e))
+            return 2
         if reasons:
             failed += 1
             print("FAIL %s" % path)

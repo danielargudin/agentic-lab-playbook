@@ -125,11 +125,15 @@ def inside(root):
         return sum(line.startswith("| `") for line in _read(root, *rel).splitlines())
 
     refusals = [line.split(" | ") for line in _read(root, "docs", "REFUSALS.md").splitlines() if line.startswith("| `")]
-    return {"adrs": n("docs", "adr", "[0-9][0-9][0-9][0-9]-*.md"), "skills": n("skills", "*", "SKILL.md"),
+    counts = {"adrs": n("docs", "adr", "[0-9][0-9][0-9][0-9]-*.md"), "skills": n("skills", "*", "SKILL.md"),
             "features": sum(os.path.isdir(d) for d in glob.glob(os.path.join(root, "features", "*"))),
             "tools": n("tools", "*.py"), "incidents": rows("docs", "INCIDENTS.md"),
             "refused": sum(len(r) > 2 and r[2].strip() != "0" for r in refusals),
             "accepted": sum(len(r) > 2 and r[2].strip() == "0" for r in refusals)}
+    empty = sorted(name for name, count in counts.items() if not count)
+    if empty:       # a folder that is not there also gives 0: UNKNOWN is not zero
+        raise CannotCount("nothing found for: %s (is a folder missing?)" % ", ".join(empty))
+    return counts
 
 
 def build(root):
