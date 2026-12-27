@@ -39,6 +39,8 @@ jobs:
             --claim '(\d+) architecture decision records=docs/adr/[0-9]*.md' \
             --claim '(\d+) `SKILL\.md` files=skills/*/SKILL.md'
           python tools/repo_manifest.py . --check REPO-MANIFEST.json
+      - name: The facts line of the README equals a fresh count
+        run: python docs/facts.py --check
       - name: Commit emails are GitHub noreply addresses only
         run: python tools/commit_email_check.py .
   coverage:
@@ -63,3 +65,4 @@ jobs:
           python -m coverage combine
           python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY" || true
           python -m coverage report --fail-under=91
+          python docs/facts.py --check --coverage "$(python -m coverage report --format=total)"

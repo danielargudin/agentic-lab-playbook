@@ -102,7 +102,7 @@ def main(argv=None):
     try:
         with open(a.panel, encoding="utf-8") as f:
             result = evaluate(json.load(f))
-    except (PanelError, ValueError, KeyError) as e:
+    except (OSError, PanelError, ValueError, KeyError) as e:
         print("INPUT ERROR: %s" % e)
         return 2
     if a.json:

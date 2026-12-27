@@ -38,7 +38,7 @@ Square boxes are written things; hexagons are tools in `tools/`; `preflight_gate
 | Skills | How do I run this procedure? | [`skills/`](../skills/) | Re-inventing prompts per session. |
 | Reference features | What does the mechanism look like in code? | [`features/`](../features/) | Rules nobody can mechanise. |
 | Tools | Can I run a check on my own repo today? | [`tools/`](../tools/README.md) | Checks that exist only as advice. |
-| Evidence | How sure are we? | [`CLAIMS-AND-EVIDENCE.md`](../CLAIMS-AND-EVIDENCE.md), [`SCORECARD.md`](../SCORECARD.md) | Overclaiming. |
+| Evidence | How sure are we? | [`CLAIMS-AND-EVIDENCE.md`](../CLAIMS-AND-EVIDENCE.md), [`CORRECTIONS.md`](CORRECTIONS.md) | Overclaiming. |
 
 ## Tools versus features
 

@@ -103,6 +103,15 @@ class NothingScannedTests(unittest.TestCase):
             p.write_bytes(b"\xff\xfe\x00\x01")
             self.assertEqual(self.run_cli(str(p))[0], 2)
 
+    def test_a_folder_with_only_a_blank_page_exits_2(self):
+        for blank in (b"", b" \r\n\t\n", b"\xef\xbb\xbf"):
+            with self.subTest(blank=blank), tempfile.TemporaryDirectory() as d:
+                pathlib.Path(d, "a.md").write_bytes(blank)
+                code, out = self.run_cli(d)
+                self.assertEqual((code, "PASS" in out.replace("nothing passed", "")), (2, False), out)
+                pathlib.Path(d, "b.md").write_text("fine\n", encoding="utf-8")
+                self.assertEqual(self.run_cli(d)[0], 0)             # a blank page beside a real one is no fault
+
 class UndecodableTests(unittest.TestCase):
     run_cli = NothingScannedTests.run_cli
 

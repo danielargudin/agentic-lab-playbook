@@ -1,174 +1,146 @@
-<p align="center"><img src="assets/hero.png" alt="Agentic Lab Playbook: rules, ADRs, skills and tested tools from an agent-run studio" width="100%"></p>
-
-<p align="center">
-<a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-blue"></a>
-<a href="https://github.com/danielargudin/agentic-lab-playbook/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/danielargudin/agentic-lab-playbook/actions/workflows/tests.yml/badge.svg"></a>
-<img alt="Python standard library only" src="https://img.shields.io/badge/python-stdlib%20only-3776AB">
-<img alt="runs offline" src="https://img.shields.io/badge/runs-offline-success">
-<a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-ff69b4"></a>
-</p>
-
 # Agentic Lab Playbook
 
-**Operating rules, decision records and small tested reference code from a studio where many AI agents work on shared files, accounts and queues. Every rule is tied to a dated incident. Where we could not measure something, we say so.**
+[![tests](https://github.com/danielargudin/agentic-lab-playbook/actions/workflows/tests.yml/badge.svg)](https://github.com/danielargudin/agentic-lab-playbook/actions/workflows/tests.yml)
 
-New here? [`docs/START-HERE.md`](docs/START-HERE.md) is the ten-minute path; [`docs/LIMITS.md`](docs/LIMITS.md) is what does not work. Machine-readable entry points: [`AGENTS.md`](AGENTS.md), [`llms.txt`](llms.txt), [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md).
+This repository holds the working rules of one small studio. In that studio AI coding agents do most of the work. One person owns the result. With the rules come small Python programs, with tests, that enforce some of them. One command undoes each fix listed here and shows that its test fails again.
 
-## In 30 seconds
-One of the 12 tools, on two example files from this repository. `retro_gate` refuses an incident review that names no mechanism:
+It is for a person or a small team that runs more than one AI agent session on the same files, accounts or queues. They have seen agents say "done" without proof, post the same thing twice, or report old numbers.
+
+When nothing was checked, the checks do not end with exit code 0. They print UNKNOWN for a value nobody read. They refuse to repeat an action whose result is unknown until somebody has read the live state. It is not a framework, an agent runtime, a benchmark or a product.
+
+<!-- facts: written by docs/facts.py, do not edit by hand -->
+**Facts**, written by `python docs/facts.py` and checked by the tests: 405 tests (266 in `tests/`, 139 in `features/`); CI measures 93% line and branch coverage of `tools/` on Linux and fails under 91%; CI runs the tests on Linux (Python 3.10, 3.12, 3.13) and Windows (Python 3.12); last release 0.4.0 on 2026-12-22; changelog sections after it, not released: 3; 10 architecture decision records, 12 `SKILL.md` files, 10 reference programs, 12 command-line tools; 13 faults of the code listed, each held by a test; 69 refused and 17 accepted cases; no dependencies, Python 3.10 or newer; used only if installed: yaml in tests/test_workflow.py
+<!-- /facts -->
+
+## Try it: one command, nothing to install
+
+You need git and Python 3.10 or newer, and a clone: a zip download has no history. The last command took 22 seconds on the author's Windows machine on 2026-12-27.
 
 ```console
-$ python tools/retro_gate.py docs/examples/data/ex1/retro-bad.md
-FAIL docs/examples/data/ex1/retro-bad.md
-  - root cause stops at a person ('Human error'); name the mechanism
-  - wider fix is 'n/a'; say what was swept (or 'swept X, none found')
-  - check section names no backticked path or command
-RESULT: FAIL
-$ python tools/retro_gate.py docs/examples/data/ex1/retro-good.md
-PASS docs/examples/data/ex1/retro-good.md
-RESULT: PASS
+$ git clone https://github.com/danielargudin/agentic-lab-playbook.git
+$ cd agentic-lab-playbook
+$ python tests/test_incidents.py
+SKIPPED     hook-not-executable (only on Linux)
+PROVEN      hook-without-python
+PROVEN      pull-request-not-checked
+PROVEN      cut-off-lock-line
+PROVEN      same-intent-twice
+PROVEN      missing-path-passes
+PROVEN      empty-option-passes
+PROVEN      no-history-not-proven
+PROVEN      outer-repository-passes
+PROVEN      empty-range-passes
+PROVEN      missing-ledger-is-clear
+PROVEN      empty-draft-passes
+PROVEN      empty-bundle-passes
 ```
 
-No install: Python 3.10 or newer and a clone. The full walkthrough is [`docs/examples/01-incident-to-gate.md`](docs/examples/01-incident-to-gate.md).
+For each fault in [`docs/INCIDENTS.md`](docs/INCIDENTS.md), the command runs the guarding test, restores the pre-fix file, then runs it again. PROVEN means the test passed with today's file and failed with the old one. This does not show the list is complete or that agents make fewer mistakes since.
 
-## Work in progress
+- One fault can only happen on Linux, so Windows prints SKIPPED for it. CI checks it on Linux.
+- `COULD NOT CHECK`: the folder has no git history of its own. Clone it as shown.
+- `NOT PROVEN`: a fault here. Please [open an issue](https://github.com/danielargudin/agentic-lab-playbook/issues/new/choose) with the line.
+- If your system has no `python` command, use `python3`, or `py` on Windows.
 
-This is early and we are still learning how to share it well.
+## Limits
 
-- **Solid:** the 365 tests (one skipped on the author's machine) run offline with only Python, the commands in the worked examples are run by the test suite, and every headline claim in [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md) carries a label (VERIFIED, REPORTED, UNKNOWN and so on).
-- **Early:** the evidence is one studio over about six weeks. The reference code is single-machine, file-based and unaudited. [`SCORECARD.md`](SCORECARD.md) is our own grading, not an outside review. The guides are point-in-time and may go stale.
-- **Feedback:** if something is wrong, unclear or missing, please [open an issue](https://github.com/danielargudin/agentic-lab-playbook/issues/new/choose) (bug or idea) or send a pull request ([`CONTRIBUTING.md`](CONTRIBUTING.md)). For a security problem, use the private report form linked in [`SECURITY.md`](SECURITY.md), not a public issue.
+- **One studio.** The records cover about six weeks, November to December 2026. There is no control group. We have not measured whether agents make fewer mistakes with these rules.
+- **Private records.** The incident records behind the rules and the decision records are private. Numbers taken from them are labelled REPORTED in [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md). They cannot be recounted from this repository.
+- **Rules without a record.** 10 of the 34 rules in [`AGENT_STANDARDS.md`](AGENT_STANDARDS.md) name a decision record. The other 24 stand without one.
+- **No outside use.** We know of no outside use, and on 2026-12-27 the repository had 0 stars and 0 forks. It had no issue or pull request from anyone but the owner's account. No person other than the owner has reviewed it, and it has had no security audit.
+- **One machine only.** The code works on one machine, with files, and it is not a security boundary. The privacy screens match shapes such as private addresses and token prefixes. They cannot see a name, or a private fact written in a sentence.
+- **Skills and tools.** 2 of the 12 skills have a record of real work done with them. 5 of the 12 tools have only run on made-up data here.
+- **Older notes.** The pages in `guides/` about running local models are older notes, each tied to its date. They are not part of the method.
 
-## What is distinctive here
+Never tested: macOS, Python older than 3.10, network drives, power loss, more than six processes competing for one lock, any agent program other than Claude Code.
 
-| Idea | Where | What it does |
-|---|---|---|
-| Multi-agent factory rules | [`AGENT_STANDARDS.md`](AGENT_STANDARDS.md), [`GLOSSARY.md`](GLOSSARY.md) | One rulebook for agents that share work: facts need a source, a pass on a fixture is not a claim about production, no turn ends on a promise. |
-| Architecture decision records | [`docs/adr/`](docs/adr/) (10) | Each ADR names the incident, the decision and what it cost. |
-| Lane lock and single writer | [`features/lane_lock`](features/lane_lock/), ADR 0004 | A file mutex with stale-lock detection so two agents never drive one browser profile at once. |
-| Never-twice ledger | [`features/never_twice`](features/never_twice/), ADR 0007 | Append-only intent ledger for irreversible actions. A missing response is an unknown outcome and blocks a blind retry until live state is read. |
-| Lessons become gates | [`features/lessons_to_gate`](features/lessons_to_gate/), ADR 0002 | A written lesson only counts once it is an executable check; a report lists lessons that are still prose. |
-| Fail-closed preflight | [`features/preflight_gate`](features/preflight_gate/) | An empty gate or a raising check is HOLD, not PASS. |
-| UNKNOWN is not zero | [`features/unknown_not_zero`](features/unknown_not_zero/), ADR 0009 | A value that was not read prints UNKNOWN, never 0. |
-| Red-seat review | [`skills/red-seat`](skills/red-seat/SKILL.md), ADR 0006 | Named failure classes (false green, done without evidence, stale count, claim past evidence) applied to public output. |
-| The right agent for the job | [`features/agent_roster`](features/agent_roster/), [case study](docs/CASE-STUDY-AGENT-ROUTING.md) | A Claude Code hook that suggests a specialist for a generic launch, one source for role files with drift check and rollback, and a test of how often the suggestion is right. The case study says what did not work. |
-| Receipts and verified handoffs | ADR 0003, [`tools/verify_handoff.py`](tools/verify_handoff.py), [`tools/sha_verify.py`](tools/README.md#sha_verify) | Hash-checked checkpoint bundles and `SHA256SUMS` files. |
-| Gate tools you can run on your own files | [`tools/README.md`](tools/README.md) | `retro_gate` (a retro must name a mechanism and a check), `lesson_lint` (rules carry their incident), `post_lint` (pre-publish lint with a receipt id), `rubric_panel` (UNKNOWN is not zero; disagreement holds), `closure_merge` (single-writer ledger), `repo_check` (links, deny patterns, stated counts), `repo_manifest` (machine-readable inventory, checked for drift). |
-| Receipts on real material | [`docs/receipts/`](docs/receipts/README.md) | Seven of the 12 tools run on this repository, a real defect of it and published measurements; CI runs them again and compares the output. The other five have none, and the page says why. |
-| Incidents and the checks they left | [`docs/INCIDENTS.md`](docs/INCIDENTS.md) | Seven real faults of this repository: the commit that fixed each, and today's test, which fails when the old file comes back. A script checks both. |
-| What the guards refuse | [`docs/REFUSALS.md`](docs/REFUSALS.md) | Made-up bad inputs for each guard, with the exit code and message; CI runs every row through the real command. |
-| Worked examples | [`docs/examples/`](docs/examples/01-incident-to-gate.md) | Three end-to-end walkthroughs whose commands are run by the test suite. |
-| Measured bake-offs and serving recipes | [genesis-recipes](https://github.com/BeeatriceAI/genesis-recipes) | Our companion repository: recipes with raw files and SHA256SUMS, each number labelled MEASURED or REPORTED, failures included. |
+The full list is in [`docs/LIMITS.md`](docs/LIMITS.md).
 
-Start with [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md): every headline claim, the file or command behind it, and what we could not verify.
+## How it works: build, attack, fix, keep the test
 
-## Verify in 30 seconds
+Every change here is meant to go through four steps: build, attack, fix, keep the test. Each step below names what enforces it and where nothing does.
 
-```bash
-git clone https://github.com/danielargudin/agentic-lab-playbook.git
-cd agentic-lab-playbook
-python -W error::ResourceWarning -m unittest discover -s tests   # 365 tests: 12 tools, 10 features, repo checks; no install needed
-python tools/vram_calc.py --params 8 --quant q4_k_m --context 8192 --layers 32 --kv-heads 8 --head-dim 128 --vram 12
-```
+### 1. Build
 
-Expect `Ran 365 tests ... OK (skipped=1)` (one test is skipped on the author's machine, two in CI) in a few minutes (2 minutes 20 on the author's machine on 2026-12-27, with other jobs running; most of it is real `git push` runs and old files put back). Use `python3` or `py` if `python` is not on your PATH; the CI matrix and the versions actually run are listed in [`SCORECARD.md`](SCORECARD.md). The vram command ends with `verdict : FITS COMFORTABLY (57% of VRAM)`.
+Each tool and each reference program comes with tests. A guard is tested through the thing that starts it, the command line or a real `git push` into a temporary repository. Testing only the function inside is not enough: twice the function was right and the guard never ran.
 
-Windows PowerShell: the commands above are single-line and run as written (the only change is `py` or `python` for `python3`). For the multi-line and `<`-redirect examples in the guides, PowerShell versions are given next to them (see section 6 and 7 of [`guides/RECIPES.md`](guides/RECIPES.md)); the KV-cache lines printed there are checked by a test.
+- Enforced by [`tests/test_refusals.py`](tests/test_refusals.py), which starts each guard once per row of [`docs/REFUSALS.md`](docs/REFUSALS.md), and by the coverage floor in [CI](.github/workflows/tests.yml).
+- Not enforced: the floor counts `tools/` only, not `features/`.
 
-The test result says the code does what its tests say. It says nothing about your environment, and nothing about whether the rules in the ADRs are right.
+### 2. Attack, by a different agent
 
-Coverage: CI measures line and branch coverage of the tools in `tools/` and fails under 91% (measured 93% on 2026-12-26, Windows, Python 3.14). The number says which lines ran, not that each is checked.
+An agent session that did not write the change tries to break it. It compares each claim with its evidence. Codex, the review bot of another vendor (OpenAI), also reads most pull requests when they are opened. On pull request 17 it found that one incident test could not work on Linux: [finding](https://github.com/danielargudin/agentic-lab-playbook/pull/17#discussion_r5064969341), [fix](https://github.com/danielargudin/agentic-lab-playbook/commit/9822444).
+
+- Written down in the [`red-seat`](skills/red-seat/SKILL.md) skill and in [decision record 0006](docs/adr/0006-red-seat-panels-for-public-output.md).
+- Not enforced: this step is a habit, and no code here can tell who reviewed a change. The counts are under [How this is made](#how-this-is-made).
+
+### 3. Fix, with the test first
+
+The failing test is committed before the fix. History shows the test failing first, with [`6940796`](https://github.com/danielargudin/agentic-lab-playbook/commit/6940796) as a commit of failing tests and [`d735c09`](https://github.com/danielargudin/agentic-lab-playbook/commit/d735c09) as the fix.
+
+- Not enforced: no script checks the order. Of the 100 commits up to `dcdb8ab` (2026-12-27), 7 are marked as such a failing test.
+
+### 4. Keep the test
+
+Each fixed fault gets a row in a table with the fault, the fix commit and the test. On every pull request, CI puts the old file back for every row. CI fails if the test no longer fails with the old file.
+
+- Enforced by [`tests/test_incidents.py`](tests/test_incidents.py) for the code and [`tests/test_corrections.py`](tests/test_corrections.py) for wrong statements.
+- Not enforced: a fault that got no row.
+
+### What did not work
+
+- On 2026-12-27 we fixed and published a check passing in the wrong folder, but did not search other tools. A reviewer then found the fault in `tools/commit_email_check.py`. When we searched all tools after that, three more passed when there was nothing to check.
+- Numbers typed by hand went out of date: the pages said 227 tests while 235 ran. Now a script counts and CI compares, see [`docs/CORRECTIONS.md`](docs/CORRECTIONS.md).
+- Opening the clone loads none of the 12 skills in Claude Code. They load after they are copied, see [`docs/receipts/SKILLS.md`](docs/receipts/SKILLS.md).
+- `vram_calc` was 24 percent too low for the one published model we compared it with, see [`docs/receipts/README.md`](docs/receipts/README.md).
+- In agent routing, suggesting three roles was no better than always naming the three most common ones: 73% against 75% of 248 launches, from our private records. See [`docs/CASE-STUDY-AGENT-ROUTING.md`](docs/CASE-STUDY-AGENT-ROUTING.md).
 
 ## What is inside
 
-| Path | What it is |
-|---|---|
-| `AGENTS.md`, `llms.txt`, `REPO-MANIFEST.json` | Orientation for agents and crawlers; the manifest is generated and drift-checked by `tools/repo_manifest.py`. |
-| `CLAIMS-AND-EVIDENCE.md` | Claim -> evidence -> status table. |
-| `GLOSSARY.md` | The vocabulary (gate, red seat, ledger, never-twice, lane, slice ...). |
-| `AGENT_STANDARDS.md` | Coding-standards-style rules for agent behaviour: facts, evidence, deletion, writers, posting, untrusted input. |
-| `docs/adr/` | 10 architecture decision records (Context, Decision, Consequences, Status). |
-| `skills/` | 12 `SKILL.md` files in Claude Code skill format. Copy a folder into `.claude/skills/`; opening the clone alone does not load them ([receipt](docs/receipts/SKILLS.md)). |
-| `features/` | 10 small standard-library reference implementations with unit tests. Index: `features/README.md`. |
-| `tools/` | 12 stdlib command-line tools with tests; index in `tools/README.md`. |
-| `docs/` | [`START-HERE.md`](docs/START-HERE.md) (ten minutes), [`ARCHITECTURE.md`](docs/ARCHITECTURE.md) (diagrams), [`FAQ.md`](docs/FAQ.md), [`LIMITS.md`](docs/LIMITS.md) (what does not work), `examples/`, `releases/`. |
-| `guides/` | Local-model material, below. |
+- [`docs/START-HERE.md`](docs/START-HERE.md): one command for each thing a reader may want, and how to adopt one rule.
+- [`AGENT_STANDARDS.md`](AGENT_STANDARDS.md) and [`GLOSSARY.md`](GLOSSARY.md): the rules for agents, and the words they use.
+- [`docs/adr/`](docs/adr/): decision records, each with context, decision and what it cost.
+- [`skills/`](skills/): `SKILL.md` files in Claude Code format. Copy a folder into `.claude/skills/`.
+- [`features/`](features/README.md): reference programs, each with its tests in one folder that can be copied out.
+- [`tools/`](tools/README.md): command-line checks to point at your own files. Exit code 0 is the only pass.
+- [`docs/examples/`](docs/examples/01-incident-to-gate.md): three walkthroughs on made-up data. The tests run their commands.
+- [`AGENTS.md`](AGENTS.md), [`llms.txt`](llms.txt), [`REPO-MANIFEST.json`](REPO-MANIFEST.json): entry points for agents and crawlers.
 
-## How to use it
+## Check it yourself
 
-1. Read `GLOSSARY.md` once. The other files use its terms.
-2. Point your agent at `AGENT_STANDARDS.md` from its main instruction file. Cut rules you cannot enforce.
-3. Read the ADRs for the reasoning; each says what it cost us.
-4. Install the skills you need; each is short and ends with a worked example.
-5. Turn at least one rule into a check the same day (ADR 0002).
+Each command runs in a clone and ends with exit code 0 if the claim holds.
 
-## How the pieces fit
+- The facts line above is current, except the coverage, which only CI measures: `python docs/facts.py --check`
+- Each listed fault has a test that notices when the fix is undone: `python tests/test_incidents.py`
+- The corrected statements have not come back: `python tests/test_corrections.py`
+- Each guard refuses what [`docs/REFUSALS.md`](docs/REFUSALS.md) says: `python -m unittest discover -s tests -p "test_refusals.py"`
+- Seven tools print the same again on real files, see [`docs/receipts/README.md`](docs/receipts/README.md): `python -m unittest discover -s tests -p "test_receipts.py"`
+- All of it, which takes minutes: `python -W error::ResourceWarning -m unittest discover -s tests`
 
-```mermaid
-flowchart LR
-  I[Incident or retro] --> L[Lesson entry]
-  L --> G[Gate: script or lint]
-  L --> A[ADR: why we decided]
-  A --> S[Skill: reusable prompt]
-  G --> F[features/: tested reference code]
-  S --> AG[Your agent]
-  F --> AG
-  AG --> R[Receipt and evidence]
-  R --> I
-```
+[`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md) lists each claim with the file or command behind it and a label: VERIFIED, REPORTED, UNKNOWN and others.
 
-## Who this is for
+## Mistakes and corrections
 
-- Anyone running more than one agent session against the same files, accounts or queues.
-- Solo builders and small teams who found agents fail in boring, repeatable ways (claiming done without evidence, double posting, stale numbers) and want fixes written as rules and gates.
+- [`docs/INCIDENTS.md`](docs/INCIDENTS.md): faults of the code, each with the fix commit and the test that fails when the old file comes back.
+- [`docs/CORRECTIONS.md`](docs/CORRECTIONS.md): statements that were wrong or could not be checked, with what we said, what is true, and since when.
+- [`CHANGELOG.md`](CHANGELOG.md): every change, with the faults fixed.
 
-## Local-model guides (beginner track)
+## How this is made
 
-These are secondary to the operating material above. The first two are onboarding; the last two hold the measured serving facts.
+AI agents, as Claude Code sessions running Anthropic models, write the code, the tests and the pages. Since 2026-12-27 a local open-weights model words the sentences that tell the story from lists of facts. The agent then checks them against the facts. Danny Argudin, the owner, answers for what is published. No person other than the owner has reviewed the code. A review by an AI is not a review by a person.
 
-| Guide | What you get |
-|---|---|
-| [`guides/RECIPES.md`](guides/RECIPES.md) | Run a small model on a laptop (for example `ollama run llama3.2:3b`; the download is about 2 GB, then it runs offline), a "which model fits" table, mini-projects. |
-| [`guides/WHAT-THE-NAMES-MEAN.md`](guides/WHAT-THE-NAMES-MEAN.md) | Parameters, "A3B" (mixture of experts), tokens, context, GGUF, quantization names. |
-| [`guides/LOCAL-MODELS-101.md`](guides/LOCAL-MODELS-101.md) | Quantizing, serving a team, measuring. Section 11 records what we run, with a metadata block. |
-| [`guides/ENTERPRISE-OPEN-WEIGHTS.md`](guides/ENTERPRISE-OPEN-WEIGHTS.md) | Licence, security and data checklist before using open weights at work. |
-| [`guides/FAQ.md`](guides/FAQ.md), [`guides/WHAT-PEOPLE-WANT-LOCAL-AI.md`](guides/WHAT-PEOPLE-WANT-LOCAL-AI.md) | Short answers; questions people ask about local AI. |
+We counted pull requests 1 to 18 on 2026-12-27. Two descriptions say what an agent's review of the change found: [11](https://github.com/danielargudin/agentic-lab-playbook/pull/11) and [18](https://github.com/danielargudin/agentic-lab-playbook/pull/18). Three more only ask for a review or say that one is pending: [6](https://github.com/danielargudin/agentic-lab-playbook/pull/6), [13](https://github.com/danielargudin/agentic-lab-playbook/pull/13) and [16](https://github.com/danielargudin/agentic-lab-playbook/pull/16). All three were merged, but the descriptions of 13 and 16 do not say that the review took place. Codex, OpenAI's review bot, read 16 of the 18 at opening and stopped on two at its usage limit. It left eight findings on five of them, six fixed and two open in [`docs/LIMITS.md`](docs/LIMITS.md). It reads the first version of a pull request, not the later commits.
 
-## Provenance (read this before adopting anything)
+- Of the 100 commits up to `dcdb8ab`, 65 name the AI model: `git log --grep=Co-Authored-By --oneline dcdb8ab` lists them.
+- Since 2026-12-22 every change to `main` has come as a pull request, with CI on Linux and Windows. GitHub does not refuse a merge while a check fails: that setting is off (checked 2026-12-27).
 
-Distilled from receipts of a solo agent-run studio: dated lesson entries, decision ledgers, ingest logs and retros from roughly November to December 2026 (about six weeks of receipts). The examples are ours. Numbers quoted here come from those files; where we could trace a number we label its source type, and anything we could not trace is marked `[VERIFY]`, `UNKNOWN` or "unverified" in `CLAIMS-AND-EVIDENCE.md`. This is not a benchmark, not a product and not advice. Verify before you adopt: your accounts, platforms and risk tolerance differ, and some rules here exist because of one specific incident.
+## Related projects
 
-**How this was made.** This playbook was drafted by AI agents (Claude Code sessions and local models) from the studio's own logs, then reviewed and approved by the human owner, Danny Argudin, who is accountable for what is published. The incidents are real; the prose and the reference code were written with AI assistance, tested by the included test suite, and checked against upstream docs on the dates shown. Where we could not verify something we say so. `rafikiAOS` is the studio account used for commits.
-
-Public since 2026-12-10 under the MIT licence.
-
-## Honest limits
-
-- One owner, one machine room. Rules about multi-person approval are absent because we had none.
-- Many of our gates are scripts in a private repository that are not included. The ADRs describe their contract; `features/` is the public, generic subset, written fresh for this repo.
-- "It worked for us" means one studio over weeks. We did not run controlled comparisons.
-- Receipts behind the incident numbers are private. The reproducible raw data lives in the companion repository, and only for the recipes that say MEASURED.
-- The reference features are single-machine, file-based and unaudited for adversarial use.
-- Open questions we have not measured: throughput at more than one concurrent request, quality difference between Q8_0 and FP8/BF16, tool-call pass-through beyond light testing.
-- The agents that wrote the original receipts also made the mistakes recorded in them. The retros are the point.
-
-## Contributing
-
-Starter tasks: [`GOOD-FIRST-ISSUES.md`](GOOD-FIRST-ISSUES.md). Rules: [`CONTRIBUTING.md`](CONTRIBUTING.md). Security: [`SECURITY.md`](SECURITY.md).
+[postgate](https://github.com/BeeatriceAI/postgate) · [benchgate](https://github.com/BeeatriceAI/benchgate) · [genesis-recipes](https://github.com/BeeatriceAI/genesis-recipes)<br>
+[ledgerchain](https://github.com/BeeatriceAI/ledgerchain) · [agentic-lab-playbook](https://github.com/danielargudin/agentic-lab-playbook) · [Qwen4-35B-A3B GGUF](https://huggingface.co/rafikiaos/Qwen4-35B-A3B-GGUF-noimatrix)
 
 ## Licence
 
-MIT (see `LICENSE`). Use it, fork it, adapt it; examples are ours, so verify before you adopt. Cite it with `CITATION.cff`. Changes: `CHANGELOG.md`.
+MIT: see [`LICENSE`](LICENSE). To cite: [`CITATION.cff`](CITATION.cff). To help: [`CONTRIBUTING.md`](CONTRIBUTING.md). To report a security problem in private: [`SECURITY.md`](SECURITY.md).
 
-Not affiliated with or endorsed by Alibaba/Qwen, Ollama, Hugging Face, Anthropic or any other project named here; names are used to describe tools and models.
-
-If this saved you time, please consider giving the repository a star.
-
-## More from the same author
-
-- [genesis-recipes](https://github.com/BeeatriceAI/genesis-recipes): local-LLM benchmark recipes
-- [benchgate](https://github.com/BeeatriceAI/benchgate): gated LLM benchmark for shared servers
-- [ledgerchain](https://github.com/BeeatriceAI/ledgerchain): tamper-evident JSONL ledger
-- [postgate](https://github.com/BeeatriceAI/postgate): pre-publish gate for social captions
-- [Qwen4-35B-A3B GGUF quantized models](https://huggingface.co/rafikiaos/Qwen4-35B-A3B-GGUF-noimatrix) on Hugging Face
-- Built by the rafikiAOS studio: shop, music, books, apps at [rafikiaos.com](https://rafikiaos.com)
+Not affiliated with or endorsed by any project or company named here.

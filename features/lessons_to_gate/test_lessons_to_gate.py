@@ -3,6 +3,7 @@ import io
 import pathlib
 import os
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,6 +26,16 @@ class LessonsToGateTests(unittest.TestCase):
 
     def test_empty_draft_passes(self):
         self.assertEqual(lg.run_lints(""), [])
+
+    def test_cli_an_empty_draft_is_not_a_pass(self):
+        with tempfile.TemporaryDirectory() as folder:
+            draft = os.path.join(folder, "draft.txt")
+            with open(draft, "w", encoding="utf-8") as f:
+                f.write(" \n")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = lg.main([draft])
+        self.assertEqual((code, "RESULT: PASS" in out.getvalue()), (2, False))
 
     def test_coverage_lists_prose_only_lessons(self):
         md = pathlib.Path(os.path.join(HERE, "example_lessons.md")).read_text(encoding="utf-8")

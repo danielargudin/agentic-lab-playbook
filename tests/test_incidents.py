@@ -2,6 +2,8 @@
 
     python tests/test_incidents.py            # every row; prints PROVEN, SKIPPED or NOT PROVEN
 
+Exit codes: 0 every row proven, 1 a row is not, 2 no git history here, so nothing could be checked.
+
 For one row it copies the tracked files to a temporary folder and runs the named test there (it has to pass), then puts
 back the file as it was just before the fix commit, with its old file mode, and runs the test again. It has to fail with
 an AssertionError that holds the text in the last column (" ... " separates parts that all have to be there). Any other error, or a test that did not run, is not proof.
@@ -17,7 +19,7 @@ import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 PAGE = os.path.join(ROOT, "docs", "INCIDENTS.md")
-KEYS = ("id", "what", "commit", "file", "test", "says")
+KEYS = ("id", "what", "commit", "file", "test", "says")      # "what" starts with the day of the fix commit
 LINUX_ONLY = {"hook-not-executable"}        # git for Windows runs a hook whatever its file mode
 ONLY = {"hook-not-executable": "mode", "hook-without-python": "text"}   # one commit fixed both; on Linux the first hides the second
 TRIES = {"same-intent-twice": 5}            # a race between processes: seen once in five runs is enough
@@ -57,6 +59,8 @@ def problem(row):
         return "no expected message"
     if git("merge-base", "--is-ancestor", commit, "HEAD")[0]:
         return "commit %s is not in the history of HEAD" % commit
+    if not row["what"].startswith("Fixed %s. " % git("log", "-1", "--format=%cs", commit)[1].decode().strip()):
+        return "the row does not start with the day of commit %s" % commit
     if git("diff", "--quiet", commit + "^", commit, "--", name)[0] != 1:
         return "commit %s did not change %s" % (commit, name)
     code, old = git("show", "%s^:%s" % (commit, name))
@@ -86,6 +90,11 @@ def problem(row):
 
 
 def main():
+    if no_history(ci_has_it=False):
+        print("COULD NOT CHECK: no git history here. This is a download, a shallow clone, or a copy that lies in a folder\n"
+              "of another repository. Clone the repository and run this again:\n"
+              "    git clone https://github.com/danielargudin/agentic-lab-playbook.git")
+        return 2
     bad, listed = 0, rows()
     for row in listed:
         if row["id"] in LINUX_ONLY and os.name == "nt":
@@ -97,12 +106,17 @@ def main():
     return 1 if bad or not listed else 0
 
 
-def no_history():
-    if git("cat-file", "-e", "HEAD~1")[0] == 0:
+def no_history(ci_has_it=True):
+    """True for a zip download, a shallow clone, and a copy in a folder of another repository: there git
+    looks upwards and answers for that repository, whose history is not ours."""
+    code, top = git("rev-parse", "--show-toplevel")
+    top = top.decode("utf-8", "replace").strip()
+    ours = code == 0 and os.path.isdir(top) and os.path.samefile(top, ROOT)
+    if ours and git("cat-file", "-e", "HEAD~1")[0] == 0:
         return False
-    if os.environ.get("CI"):
+    if ci_has_it and os.environ.get("CI"):
         raise AssertionError("CI has the full history, so this check must run there")
-    return True                              # a zip download or a shallow clone
+    return True
 
 
 class Incidents(unittest.TestCase):
@@ -127,7 +141,7 @@ class Incidents(unittest.TestCase):
         for change, why in (({"says": "no such text"}, "another reason"), ({"says": " "}, "no expected message"),
                             ({"test": good["test"] + "_gone"}, "did not run"),
                             ({"test": "test_lane_lock.LaneLockTests.test_free_then_active_then_released"}, "old file the test passed"),
-                            ({"commit": "0" * 40}, "not in the history"), ({"file": "SECURITY.md"}, "did not change")):
+                            ({"commit": "0" * 40}, "not in the history"), ({"what": "Fixed 2026-01-01. x"}, "the day of commit"), ({"file": "SECURITY.md"}, "did not change")):
             with self.subTest(why):
                 self.assertIn(why, str(problem(dict(good, **change))))
 

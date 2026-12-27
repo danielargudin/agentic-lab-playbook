@@ -42,7 +42,7 @@ class RosterError(ValueError):
 # --- routing -----------------------------------------------------------------------------------------------
 
 def load_roster(path):
-    """Rows as dicts. Extra columns are allowed. Raises RosterError when a needed column or cell is missing."""
+    """Rows as dicts. Extra columns are allowed. Raises RosterError when a needed column or cell, or every row, is missing."""
     with open(path, encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f, delimiter="\t")
         rows = list(reader)
@@ -52,6 +52,8 @@ def load_roster(path):
     for n, r in enumerate(rows, 2):
         if any(r[c] is None for c in COLUMNS):
             raise RosterError("%s row %d: too few cells" % (path, n))
+    if not rows:
+        raise RosterError("%s: no role in it" % path)
     return rows
 
 
@@ -109,6 +111,8 @@ def build(source):
     built = {}
     for f in role_files(os.path.join(source, "roles")):
         built[f] = _INCLUDE.sub(block, read(os.path.join(source, "roles", f)))
+    if not built:                                   # an empty source must not read as "no faults" or "no drift"
+        raise RosterError("no role file in %s" % os.path.join(source, "roles"))
     return built
 
 

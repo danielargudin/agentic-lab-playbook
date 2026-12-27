@@ -52,7 +52,7 @@ I did not write a new rule. I did run the example rules over this repository's o
 
 ## What this run does not show
 
-Linux and macOS (CI covers Ubuntu, see [`SCORECARD.md`](../SCORECARD.md)), any Python other than 3.14.4, a reader who has never used a terminal, or whether the rules are right for your setup.
+Linux and macOS (CI covers Ubuntu, see `.github/workflows/tests.yml`), any Python other than 3.14.4, a reader who has never used a terminal, or whether the rules are right for your setup.
 
 ## Second pass after the fixes
 

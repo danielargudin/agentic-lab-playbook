@@ -10,7 +10,9 @@ Offending emails are never printed (CI logs are public); only the commit, the ro
 Usage:
   python tools/commit_email_check.py [REPO] [--rev REV ...] [--allow-file FILE]
   python tools/commit_email_check.py --pre-push REPO < stdin-of-git-pre-push-hook
-Exit codes: 0 clean, 1 offending address found, 2 bad input or git failure.
+REPO has to be the top folder of a repository. In a folder below it git would look upwards and answer for the
+repository around it, so that is refused, and so is a --rev that names no commit.
+Exit codes: 0 clean, 1 offending address found, 2 bad input, nothing to check, or git failure.
 """
 import argparse
 import os
@@ -27,6 +29,14 @@ def git(repo, *args):
     if p.returncode != 0:
         raise RuntimeError(p.stderr.strip() or "git failed")
     return p.stdout
+
+
+def need_top(repo):
+    """git looks upwards from a folder that has no history of its own and answers for the repository around it."""
+    bare = git(repo, "rev-parse", "--is-bare-repository").strip() == "true"
+    top = git(repo, "rev-parse", "--absolute-git-dir" if bare else "--show-toplevel").rstrip("\n")
+    if not os.path.samefile(top, repo):
+        raise RuntimeError("%s is not the top folder of a git repository, so nothing was checked" % repo)
 
 
 def load_allow(path):
@@ -112,6 +122,9 @@ def main(argv=None):
     ap.add_argument("--pre-push", action="store_true", help="read git pre-push hook lines on stdin")
     a = ap.parse_args(argv)
     try:
+        need_top(a.repo)
+        if a.rev and not git(a.repo, "rev-list", "--max-count=1", *a.rev).strip():
+            raise RuntimeError("no commit in %s, so nothing was checked" % " ".join(a.rev))
         extra = load_allow(a.allow_file or os.path.join(a.repo, ".commit-email-allow"))
         revs = a.rev
         if a.pre_push:

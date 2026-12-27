@@ -21,6 +21,8 @@ led.resolve(aid, "done", permalink="https://example.com/p/1")
 # no answer came back?  led.resolve(aid, "unknown"), look at the live page, then:
 led.reconcile(aid, observed_live=True)
 ```
+On the command line, `python never_twice.py actions.jsonl ACCOUNT TEXT` looks up an action and writes nothing. The ledger file has to exist: before the first action, create an empty one. A mistyped path would otherwise read as "never done".
+
 Limits: single-machine file append, no cross-host locking; pair it with `lane_lock` when several writers share a file.
 
 **Concurrency and crashes.** Check-then-append runs under a short-lived `O_EXCL` guard file, so two processes on one machine cannot both record the same intent (tested with six real processes). An abandoned guard is removed only under `<ledger>.guard.takeover`, as in `lane_lock`; if a process dies during a takeover, remove that file by hand. A half-written last line (a crash mid-append) makes `check()` return HOLD until a person fixes the file; a corrupt line anywhere else raises. This is not a distributed lock and was not tested against power loss.

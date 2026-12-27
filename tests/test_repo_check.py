@@ -121,6 +121,17 @@ class NothingCheckedTests(unittest.TestCase):
             self.assertEqual(self.run_cli(d, "--deny-file", os.path.join(d, "no.txt"))[0], 2)
             self.assertEqual(self.run_cli(d, "--skip", "links", "--skip", "deny", "--skip", "claims")[0], 2)
 
+    def test_a_folder_with_only_a_blank_page_exits_2(self):
+        for blank in (b"", b" \r\n\t\n", b"\xef\xbb\xbf"):
+            with self.subTest(blank=blank), tempfile.TemporaryDirectory() as d:
+                with open(os.path.join(d, "a.md"), "wb") as f:
+                    f.write(blank)
+                self.assertEqual(self.run_cli(d)[0], 2)
+                with open(os.path.join(d, "b.txt"), "w", encoding="utf-8") as f:
+                    f.write("fine\n")
+                self.assertEqual(self.run_cli(d)[0], 0)             # a blank page beside a real one is no fault
+                self.assertEqual(self.run_cli(d, "--skip", "deny")[0], 2)      # links are looked for in Markdown only
+
     def test_an_empty_deny_file_value_exits_2(self):
         """`--deny-file "$FILE"` with FILE unset must not mean: no deny list."""
         with tempfile.TemporaryDirectory() as d:

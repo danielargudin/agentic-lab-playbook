@@ -10,7 +10,8 @@
     "CLAIMS-AND-EVIDENCE.md",
     "docs/START-HERE.md",
     "docs/LIMITS.md",
-    "SCORECARD.md"
+    "docs/INCIDENTS.md",
+    "docs/CORRECTIONS.md"
   ],
   "verify": [
     "python -W error::ResourceWarning -m unittest discover -s tests",
@@ -287,7 +288,7 @@
       "id": "A2",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "`python -m pytest -q tests` collects only the 231 tests in `tests/`, not the 365 total (counted 2026-12-27: 231 of 365)."
+      "claim": "`python -m pytest -q tests` collects only the tests in `tests/`, not the 405 total: it does not load the ones in `features/`."
     },
     {
       "id": "A3",
@@ -371,7 +372,7 @@
       "id": "A11",
       "status": "VERIFIED",
       "status_text": "VERIFIED (synthetic data)",
-      "claim": "The seven gate tools fail closed: empty input, an unknown platform, a missing score, an empty checksum file and an unusable path are failures, not passes. The exit code differs by tool: some report a missing file as a Python traceback with exit 1."
+      "claim": "The seven gate tools fail closed: empty input, an unknown platform, a missing score, an empty checksum file and an unusable path are failures, not passes. The exit code differs by tool: an empty hash list and an empty draft end with 1, a missing file with 2."
     },
     {
       "id": "A12",
@@ -388,14 +389,14 @@
     {
       "id": "A19",
       "status": "VERIFIED",
-      "status_text": "VERIFIED (for these seven; not a claim that such faults became rarer)",
-      "claim": "Seven faults of this repository each have a fix commit in the history and a test that fails when the old file comes back."
+      "status_text": "VERIFIED (for these thirteen; not a claim that such faults became rarer)",
+      "claim": "Thirteen faults of this repository each have a fix commit in the history and a test that fails when the old file comes back."
     },
     {
       "id": "A20",
       "status": "VERIFIED",
-      "status_text": "VERIFIED (made-up inputs)",
-      "claim": "Each guard refuses the cases listed in `docs/REFUSALS.md`, with the exit code and message shown."
+      "status_text": "VERIFIED (made-up inputs; one or more ways to give each guard nothing, not every way)",
+      "claim": "Each guard refuses the cases listed in `docs/REFUSALS.md`, with the exit code and message shown. When nothing was checked, no guard ends with exit code 0."
     },
     {
       "id": "A21",
@@ -408,6 +409,18 @@
       "status": "VERIFIED",
       "status_text": "VERIFIED on one machine (that the advice arrives, not that a model follows it)",
       "claim": "A real Claude Code 2.1.265 runs the `agent_roster` hook, passes its advice to the model and launches the agent; with the hook's folder gone it still launches the agent. It lists and drops role files as the table behind `lint` says (43 forms, with plain and with Windows line endings)."
+    },
+    {
+      "id": "A23",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED",
+      "claim": "The facts line of the README (tests, coverage, CI systems, last release, imports from outside the standard library, inventory) is written by a script, not typed."
+    },
+    {
+      "id": "A24",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED (for these twelve; not a claim that the list is complete)",
+      "claim": "Twelve statements of this repository that were wrong, or that a reader could not check, are listed with what is true and since when; the old words of the ones from 2026-12-27 are gone."
     },
     {
       "id": "B1",
@@ -504,12 +517,6 @@
       "status": "REPORTED",
       "status_text": "REPORTED",
       "claim": "Commands in the guides were \"checked against upstream docs on 2026-12-10/11\"."
-    },
-    {
-      "id": "D3",
-      "status": "UNVERIFIED",
-      "status_text": "UNVERIFIED (provenance UNKNOWN)",
-      "claim": "`assets/hero.png` is the hero image."
     },
     {
       "id": "D5",

@@ -242,6 +242,11 @@ def main(argv=None):
     p.add_argument("text")
     p.add_argument("--permalink")
     a = p.parse_args(argv)
+    why = ("no ledger at %s; before the first action, create an empty file there" % a.ledger if not os.path.isfile(a.ledger)
+           else "the account is empty" if not norm_account(a.account) else "the text is empty" if not a.text.strip() else "")
+    if why:
+        print("INPUT ERROR (nothing checked): " + why)
+        return 2
     d = Ledger(a.ledger).check(a.account, a.text, a.permalink)
     print(("PASS " if d.allowed else "HOLD ") + d.reason)
     return 0 if d.allowed else 1

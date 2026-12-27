@@ -24,10 +24,12 @@ The first row of each guard is a good case, because a guard that refuses everyth
 | `retro_gate.py` | a root cause that blames a person | 1 | `root cause stops at a person` |
 | `retro_gate.py` | a check that names no file or command | 1 | `check section names no backticked path or command` |
 | `retro_gate.py` | a wider fix of "n/a" | 1 | `wider fix is 'n/a'` |
+| `retro_gate.py` | a retro that does not exist | 2 | `INPUT ERROR` |
 | `lesson_lint.py` | a page without the banned wording | 0 | `RESULT: PASS` |
 | `lesson_lint.py` | a page with the banned wording | 1 | `[L1]` |
 | `lesson_lint.py` | a path that does not exist | 2 | `no such path: gone.md` |
 | `lesson_lint.py` | a page saved as UTF-16, which no pattern can match | 2 | `UTF-16/32 or NUL bytes` |
+| `lesson_lint.py` | a folder with only an empty page | 2 | `INPUT ERROR` |
 | `post_lint.py` | a draft within the rules | 0 | `RESULT: PASS` |
 | `post_lint.py` | a banned phrase | 1 | `banned phrase: 'game-changer'` |
 | `post_lint.py` | a banned phrase split by a line break | 1 | `banned phrase: 'click the link'` |
@@ -39,6 +41,7 @@ The first row of each guard is a good case, because a guard that refuses everyth
 | `repo_check.py` | a link to a file that is not there | 1 | `broken link: gone.md` |
 | `repo_check.py` | a private network address in a page | 1 | `matches private IPv4` |
 | `repo_check.py` | a folder that does not exist | 2 | `INPUT ERROR` |
+| `repo_check.py` | a folder with only an empty page | 2 | `no text to check` |
 | `repo_check.py` | an empty value for `--deny-file` | 2 | `INPUT ERROR` |
 | `repo_manifest.py` | an inventory that is up to date | 0 | `OK: M.json matches` |
 | `repo_manifest.py` | a tool added after the inventory was written | 1 | `M.json is out of date` |
@@ -48,6 +51,7 @@ The first row of each guard is a good case, because a guard that refuses everyth
 | `rubric_panel.py` | a score that nobody read | 1 | `Accuracy: 1 reading(s), need 2` |
 | `rubric_panel.py` | graders who are far apart | 1 | `graders differ by 3` |
 | `rubric_panel.py` | a panel file that is not JSON | 2 | `INPUT ERROR` |
+| `rubric_panel.py` | a panel file that does not exist | 2 | `INPUT ERROR` |
 | `closure_merge.py` | a closing line for a known id | 0 | `RESULT: PASS` |
 | `closure_merge.py` | a closing line for an unknown id | 1 | `unknown  1 ['T-9']` |
 | `closure_merge.py` | a ledger with the same id twice | 1 | `ledger rows need unique ids` |
@@ -55,9 +59,12 @@ The first row of each guard is a good case, because a guard that refuses everyth
 | `lessons_to_gate.py` | one comment per block | 0 | `RESULT: PASS` |
 | `lessons_to_gate.py` | a comment that runs over two lines | 1 | `L-001 line 1: comment spans 2 lines` |
 | `lessons_to_gate.py` | a draft that does not exist | 2 | `INPUT ERROR` |
+| `lessons_to_gate.py` | an empty draft | 2 | `the draft is empty` |
 | `never_twice.py` | an action that is not in the ledger | 0 | `PASS clear` |
 | `never_twice.py` | an action that was started and has no outcome yet | 1 | `is intent; read the live state` |
 | `never_twice.py` | a ledger whose last line is cut off | 1 | `ends with a partial line` |
+| `never_twice.py` | a ledger that does not exist | 2 | `no ledger at gone.jsonl` |
+| `never_twice.py` | an empty value for the account | 2 | `the account is empty` |
 | `lane_lock.py` | a lane that is free | 0 | `ACQUIRED` |
 | `lane_lock.py` | a lane that somebody else holds | 1 | `BUSY: lane held by a` |
 | `lane_lock.py` | a release by somebody who does not hold it | 1 | `lock held by a, not b` |
@@ -67,16 +74,21 @@ The first row of each guard is a good case, because a guard that refuses everyth
 | `preflight_gate.py` | too soon after the last post | 1 | `only 0 min since last action` |
 | `preflight_gate.py` | a link in the text | 1 | `no-url-in-body` |
 | `preflight_gate.py` | no text | 1 | `no text to lint` |
+| `preflight_gate.py` | a context file that does not exist | 2 | `INPUT ERROR` |
 | `handoff_bundle.py` | a bundle as it was built | 0 | `RESULT: PASS` |
 | `handoff_bundle.py` | a file changed after it was built | 1 | `hash mismatch: payload/a.txt` |
+| `handoff_bundle.py` | a bundle built from a folder that does not exist | 1 | `the manifest lists no file` |
 | `agent_roster.py` | installed roles that match the source | 0 | `no drift` |
 | `agent_roster.py` | an installed role changed by hand | 1 | `changed outside the source: writer.md` |
 | `agent_roster.py` | an install over a role changed by hand | 1 | `refused, nothing was changed` |
 | `agent_roster.py` | a folder that does not exist | 2 | `no folder` |
 | `agent_roster.py` | an empty value for `--target` | 2 | `--target was given an empty value` |
+| `agent_roster.py` | a source without a role | 2 | `no role` |
 | `commit_email_check.py` | an address that is allowed | 0 | `commit emails ok` |
 | `commit_email_check.py` | a commit with another address | 1 | `author email is not a GitHub noreply address` |
 | `commit_email_check.py` | a folder that is not a repository | 2 | `not a git repository` |
+| `commit_email_check.py` | a folder inside another repository | 2 | `is not the top folder of a git repository` |
+| `commit_email_check.py` | a range without a commit | 2 | `no commit in HEAD..HEAD` |
 | `hooks/pre-push` | a commit with an address that is allowed | 0 | `commit emails ok` |
 | `hooks/pre-push` | a commit with another address | 1 | `author email is not a GitHub noreply address` |
 | `hooks/pre-push` | a tag made with another address | 1 | `tagger email is not a GitHub noreply address` |
@@ -85,7 +97,7 @@ The first row of each guard is a good case, because a guard that refuses everyth
 
 Not in the table: `vram_calc.py` and `token_estimate.py` calculate and refuse only bad arguments; `decisions_ledger.py`, `gpu_hum.py`, `standup_digest.py` and `unknown_not_zero.py` report and guard nothing.
 
-Known and not in the table: `retro_gate.py` also ends with exit 1 for a file that does not exist, but as a Python traceback and not as a message.
+When nothing was checked, no guard here ends with exit code 0. For each guard except `lane_lock.py`, which reads no input to check, the table holds at least one such case, and a test requires it. One case for each guard does not show that there is no other way to give it nothing.
 
 ```
 python -m unittest discover -s tests -p test_refusals.py

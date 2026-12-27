@@ -101,6 +101,8 @@ def main(argv=None):
         if b"\x00" in data:  # UTF-16/32 without a byte order mark: no rule would match
             raise ValueError("NUL bytes; save it as UTF-8")
         draft = data.decode("utf-8-sig")
+        if not draft.strip():
+            raise ValueError("the draft is empty")
     except (OSError, ValueError) as e:
         print("INPUT ERROR (nothing passed): %s: %s" % (a.draft, e))
         return 2

@@ -110,8 +110,10 @@ class CreateNothingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, "SHA256SUMS")
             for folder in (os.path.join(d, "no_such_dir"), d):
-                with contextlib.redirect_stdout(io.StringIO()):
+                said = io.StringIO()         # the message goes to stderr; a passing run must not show it
+                with contextlib.redirect_stdout(io.StringIO()), redirect_stderr(said):
                     self.assertEqual(__import__('sha_verify').main(["create", folder, "--out", out]), 2, folder)
+                self.assertIn("INPUT ERROR (nothing written)", said.getvalue(), folder)
                 self.assertFalse(os.path.exists(out))
 
 

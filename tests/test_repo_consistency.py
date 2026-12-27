@@ -45,7 +45,7 @@ class CountsMatchDocs(unittest.TestCase):
         self.assertEqual((len(adrs), len(skills), len(features), len(tools)), (10, 12, 10, 12))
         readme = read(os.path.join(ROOT, "README.md"))
         for needle in ("10 architecture decision records", "12 `SKILL.md` files",
-                       "10 small standard-library reference implementations"):
+                       "10 reference programs"):
             self.assertIn(needle, readme)
 
     def test_stated_test_totals_are_the_real_ones(self):
@@ -62,7 +62,7 @@ class CountsMatchDocs(unittest.TestCase):
         total = int(out)
         stated = {}                  # three digits: START-HERE also quotes one feature's own small run
         for name in ("README.md", "AGENTS.md", "CLAIMS-AND-EVIDENCE.md", os.path.join("docs", "START-HERE.md")):
-            found = re.findall(r"Ran (\d{3,}) tests|the (\d+) tests run|# (\d+) tests:|not the (\d+) total", read(os.path.join(ROOT, name)))
+            found = re.findall(r"Ran (\d{3,}) tests|the (\d+) tests run|checked by the tests: (\d+) tests|# (\d+) tests:|not the (\d+) total", read(os.path.join(ROOT, name)))
             stated[name] = sorted({int(n) for hit in found for n in hit if n})
         self.assertEqual(stated, {name: [total] for name in stated})
         newest = re.search(r"(?m)^- Tests: (\d+)", read(os.path.join(ROOT, "CHANGELOG.md")))
@@ -120,6 +120,24 @@ class LinksResolve(unittest.TestCase):
                 target = os.path.normpath(os.path.join(os.path.dirname(path), url))
                 if not os.path.exists(target):
                     broken.append("%s -> %s" % (os.path.relpath(path, ROOT), url))
+        self.assertEqual(broken, [])
+
+
+    def test_links_to_a_heading_lead_to_a_heading(self):
+        """CLAIMS and the FAQ named README sections that were gone. A link with an anchor can be checked, plain words cannot."""
+        def anchors(path):
+            heads = re.findall(r"(?m)^#{1,6} +(.+?)\s*$", re.sub(r"(?ms)^```.*?^```", "", read(path)))
+            return {re.sub(r"[^\w\- ]", "", re.sub(r"\]\([^)]*\)", "", h).lower()).replace(" ", "-") for h in heads}
+        broken, seen = [], 0
+        for path in text_files():
+            if path.endswith(".md"):
+                for url, name in re.findall(r"\]\(([^)#\s]*)#([^)\s]+)\)", read(path)):
+                    target = os.path.normpath(os.path.join(os.path.dirname(path), url)) if url else path
+                    if not url.startswith("http") and target.endswith(".md") and os.path.exists(target):
+                        seen += 1
+                        if name not in anchors(target):
+                            broken.append("%s -> %s#%s" % (os.path.relpath(path, ROOT), url, name))
+        self.assertGreater(seen, 5)
         self.assertEqual(broken, [])
 
 
