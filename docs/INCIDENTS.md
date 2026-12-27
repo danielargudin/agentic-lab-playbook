@@ -25,8 +25,9 @@ python tests/test_incidents.py
 For each row it looks up the commit, copies the repository to a temporary folder, runs the test there, puts back the old file from git and runs the test again. The first run has to pass, the second has to fail with the text in the last column. CI does the same on every pull request.
 
 - The first row can only fail on Linux; on Windows it is reported as skipped, because git there runs the hook whatever its file mode.
+- One commit fixed both hook rows, and on Linux the first fault hides the second. So the first row puts back only the old file mode, and the second only the old text.
 - `same-intent-twice` is a race, so the old file may be tried up to five times until it shows. The number before `!= 1` is how many processes recorded the intent; we have seen 3 and 6.
-- The old file is the whole file from just before the fix, so it also lacks later changes. That is why the text of the failure has to match.
+- In the other rows the old file is the whole file from just before the fix, so it also lacks later changes. That is why the text of the failure has to match.
 
 ## What they have in common
 

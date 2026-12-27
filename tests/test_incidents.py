@@ -19,6 +19,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 PAGE = os.path.join(ROOT, "docs", "INCIDENTS.md")
 KEYS = ("id", "what", "commit", "file", "test", "says")
 LINUX_ONLY = {"hook-not-executable"}        # git for Windows runs a hook whatever its file mode
+ONLY = {"hook-not-executable": "mode", "hook-without-python": "text"}   # one commit fixed both; on Linux the first hides the second
 TRIES = {"same-intent-twice": 5}            # a race between processes: seen once in five runs is enough
 
 
@@ -70,9 +71,11 @@ def problem(row):
         result, said = run(folder, row["test"])
         if result != "passed":
             return "with today's file the test %s: %s" % (result, said)
-        with open(os.path.join(folder, name), "wb") as f:
-            f.write(old)
-        os.chmod(os.path.join(folder, name), int(mode[-3:].decode(), 8))
+        if ONLY.get(row["id"]) != "mode":
+            with open(os.path.join(folder, name), "wb") as f:       # keeps the file mode
+                f.write(old)
+        if ONLY.get(row["id"]) != "text":
+            os.chmod(os.path.join(folder, name), int(mode[-3:].decode(), 8))
         for _ in range(TRIES.get(row["id"], 1)):
             result, said = run(folder, row["test"])
             if result != "passed":
