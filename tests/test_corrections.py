@@ -33,8 +33,9 @@ def rows():
     return [dict(zip(KEYS, cells)) for cells in found if len(cells) == len(KEYS)]
 
 
-def git(*args):
-    return subprocess.run(["git", "-C", ROOT] + list(args), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
+def git(*args, out=False):
+    p = subprocess.run(["git", "-C", ROOT] + list(args), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    return p.stdout.decode("utf-8", "replace").strip() if out else p.returncode
 
 
 def pages():
@@ -75,12 +76,16 @@ def missing_commits():
     return [c for c in named if git("merge-base", "--is-ancestor", c, "HEAD")], named
 
 
-def no_history():
-    if git("cat-file", "-e", "HEAD~1") == 0:
+def no_history(ci_has_it=True):
+    """True for a zip download, a shallow clone, and a copy in a folder of another repository: there git
+    looks upwards and answers for that repository, whose history is not ours."""
+    top = git("rev-parse", "--show-toplevel", out=True)
+    ours = bool(top) and os.path.isdir(top) and os.path.samefile(top, ROOT)
+    if ours and git("cat-file", "-e", "HEAD~1") == 0:
         return False
-    if os.environ.get("CI"):
+    if ci_has_it and os.environ.get("CI"):
         raise AssertionError("CI has the full history, so this check must run there")
-    return True                              # a zip download or a shallow clone
+    return True
 
 
 class Corrections(unittest.TestCase):
@@ -114,7 +119,7 @@ class Corrections(unittest.TestCase):
 
 def main():
     bad = problems()
-    if not no_history():
+    if not no_history(ci_has_it=False):
         bad += ["commit %s is not in the history of HEAD" % c for c in missing_commits()[0]]
     else:
         print("no git history here: the commits were not looked up")
