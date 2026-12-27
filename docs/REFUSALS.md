@@ -69,6 +69,11 @@ The first row of each guard is a good case, because a guard that refuses everyth
 | `preflight_gate.py` | no text | 1 | `no text to lint` |
 | `handoff_bundle.py` | a bundle as it was built | 0 | `RESULT: PASS` |
 | `handoff_bundle.py` | a file changed after it was built | 1 | `hash mismatch: payload/a.txt` |
+| `agent_roster.py` | installed roles that match the source | 0 | `no drift` |
+| `agent_roster.py` | an installed role changed by hand | 1 | `changed outside the source: writer.md` |
+| `agent_roster.py` | an install over a role changed by hand | 1 | `refused, nothing was changed` |
+| `agent_roster.py` | a folder that does not exist | 2 | `no folder` |
+| `agent_roster.py` | an empty value for `--target` | 2 | `--target was given an empty value` |
 | `commit_email_check.py` | an address that is allowed | 0 | `commit emails ok` |
 | `commit_email_check.py` | a commit with another address | 1 | `author email is not a GitHub noreply address` |
 | `commit_email_check.py` | a folder that is not a repository | 2 | `not a git repository` |

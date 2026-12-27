@@ -1,0 +1,6 @@
+role	use_when	triggers	reviewer
+reviewer	Independent check of finished work	^review|^check|^verify|^audit|review|audit|recheck|second look	reviewer
+systems-engineer	Code, automation and repository changes with tests	^fix|^refactor|bug|test|tests|script|repo|deploy|build fails|database|~build|~add	reviewer
+web-operator	One approved job on a website that needs a sign-in	^post|^upload|^schedule|upload|post|form|booking|web page|~submit	reviewer
+writer	Articles, release notes and documentation	^write|^draft|article|docs|documentation|release notes|blog|newsletter|~make	reviewer
+data-analyst	Numbers from files, with the way they were counted	^measure|^count|csv|chart|figures|numbers|statistics|report on|spreadsheet	reviewer

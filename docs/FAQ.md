@@ -12,7 +12,7 @@
 
 **Do these rules work for teams?** Unknown. The evidence is one operator. Rules about reviewers, approvals and ownership would need a team to test them.
 
-**What is the difference between `features/` and `tools/`?** Features are teaching-sized reference implementations, one per ADR, each copy-out-able. Tools are command-line utilities you point at your own files, with an exit-code contract. See [`ARCHITECTURE.md`](ARCHITECTURE.md).
+**What is the difference between `features/` and `tools/`?** Features are teaching-sized reference implementations, most of one ADR each, each copy-out-able. Tools are command-line utilities you point at your own files, with an exit-code contract. See [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 **What does "fail closed" mean here?** An empty input, an unknown platform, a missing score or an unreadable file is a failure, never a pass. A check that cannot run is HOLD.
 

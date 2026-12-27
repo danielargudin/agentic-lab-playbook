@@ -19,6 +19,7 @@ Read this before adopting anything. It is deliberately blunt.
 - **A gate can only check what it was told to check.** [`retro_gate`](../tools/README.md#retro_gate) verifies a retro has a mechanism and a check; it cannot tell whether the mechanism is correct. [`rubric_panel`](../tools/README.md#rubric_panel) aggregates numbers; it cannot tell whether the graders were independent.
 - **Placeholder platform rules.** The limits in `tools/examples/post_rules.json` are invented for the example. Platforms change their limits; set yours from current documentation.
 - **Python versions.** CI runs the full suite on the versions listed in `.github/workflows/tests.yml`. Others are untested.
+- **Agent suggestions are word matching.** On our own held-out launches [`agent_roster`](../features/agent_roster/README.md) was right first time on 66% of 248 where a role had been named, and on 7 of 18 recent generic ones. Three suggestions were no better than always naming the three most common roles ([case study](CASE-STUDY-AGENT-ROUTING.md)).
 
 ## Things that are missing on purpose
 

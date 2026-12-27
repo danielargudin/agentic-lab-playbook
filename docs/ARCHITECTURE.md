@@ -42,7 +42,7 @@ Square boxes are written things; hexagons are tools in `tools/`; `preflight_gate
 
 ## Tools versus features
 
-- **Features** (`features/<name>/`) are teaching-sized reference implementations of one ADR each. Each folder is copy-out-able and imports nothing from the others (one documented exception).
+- **Features** (`features/<name>/`) are teaching-sized reference implementations, most of one ADR each. Each folder is copy-out-able and imports nothing from the others (one documented exception).
 - **Tools** (`tools/*.py`) are command-line utilities you point at your own files. Each has a documented CLI, an exit-code contract (0 pass, 1 findings, 2 bad input) and tests in `tests/`.
 
 Both are standard-library Python, offline, and file-based. Nothing here opens a network connection.

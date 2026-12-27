@@ -142,6 +142,12 @@
   ],
   "features": [
     {
+      "name": "agent_roster",
+      "path": "features/agent_roster",
+      "readme": "features/agent_roster/README.md",
+      "test": "features/agent_roster/test_agent_roster.py"
+    },
+    {
       "name": "decisions_ledger",
       "path": "features/decisions_ledger",
       "readme": "features/decisions_ledger/README.md",
@@ -275,19 +281,19 @@
       "id": "A1",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "The 12 tools and 9 reference features have unit tests, and all pass."
+      "claim": "The 12 tools and 10 reference features have unit tests, and all pass."
     },
     {
       "id": "A2",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "`python -m pytest -q tests` collects only the 231 tests in `tests/`, not the 319 total (counted 2026-12-27: 231 of 319)."
+      "claim": "`python -m pytest -q tests` collects only the 231 tests in `tests/`, not the 365 total (counted 2026-12-27: 231 of 365)."
     },
     {
       "id": "A3",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "The repo holds 10 ADRs, 12 skills, 9 features, 12 tools."
+      "claim": "The repo holds 10 ADRs, 12 skills, 10 features, 12 tools."
     },
     {
       "id": "A10",
@@ -398,6 +404,12 @@
       "claim": "Claude Code 2.1.265 lists all 12 skills when they are copied to `.claude/skills/` or given with `--plugin-dir`, and none when the clone is only opened."
     },
     {
+      "id": "A22",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED on one machine (that the advice arrives, not that a model follows it)",
+      "claim": "A real Claude Code 2.1.265 runs the `agent_roster` hook, passes its advice to the model and launches the agent; with the hook's folder gone it still launches the agent. It lists and drops role files as the table behind `lint` says (43 forms, with plain and with Windows line endings)."
+    },
+    {
       "id": "B1",
       "status": "REPORTED",
       "status_text": "REPORTED. Lesson files and release logs are in a private repository. Not reproducible from public material.",
@@ -420,6 +432,12 @@
       "status": "UNVERIFIED",
       "status_text": "UNVERIFIED. One studio, weeks, no controlled comparison, no before/after measurement.",
       "claim": "The rules \"held\" for us."
+    },
+    {
+      "id": "B5",
+      "status": "REPORTED",
+      "status_text": "REPORTED. The launch records are private. Before that date the counted sessions could not see any role file. Putting the files in place, six new roles, an instruction and the hook arrived on the same night, so none gets sole credit; quality of the work was not measured.",
+      "claim": "Before 2026-12-22, 99% of 2,621 dated agent launches were generic; from 22 to 26 December 3 to 13% a day. The first suggestion was right on 66% of 248 held-out launches (33% for always naming the most common role) and on 7 of 18 recent generic ones."
     },
     {
       "id": "C1",

@@ -12,7 +12,7 @@ Rubric: **Accuracy** of claims; **Reproducibility** (every tool runs, tests pass
 | Reproducibility | 4 | `python -m unittest discover -s tests`: 99 tests, OK (Python 3.14.4, Windows 11). But the run printed demo output including `RESULT: FAIL`, 14 `open()` calls leaked file handles (ResourceWarning), `token_estimate.py --help` treated the flag as text, and CI ran on Ubuntu only. |
 | Clarity | 4 | Quickstart is three lines with no expected output and no note on `python` vs `python3`. |
 | Safety and privacy | 4 | Pattern scan of the tree: no LAN addresses, UNC or user paths, tokens or employer markers; history uses a noreply address only. Gaps: nothing enforced this in CI, and GPU model and memory sizes are published on purpose. |
-| Usefulness | 4 | Ten ADRs with incidents, twelve skills, nine tested reference tools, guides. Stranger can copy a feature folder alone. Single-studio evidence only. |
+| Usefulness | 4 | Ten ADRs with incidents, twelve skills, ten tested reference tools, guides. Stranger can copy a feature folder alone. Single-studio evidence only. |
 | Maintenance | 4 | MIT licence, CHANGELOG, CONTRIBUTING, issue and PR templates, CI. Counts in docs and relative links were not tested. |
 | Honesty | 5 | Honest-limits section, status labels (VERIFIED, REPORTED, ESTIMATE, UNKNOWN), AI-assistance statement, fixture-vs-production caveat. |
 
@@ -67,7 +67,7 @@ v4 mean: 4.74 (4.8+4.8+4.8+4.4+4.6+4.8+5 = 33.2, divided by 7 = 4.74). v3 was 4.
 ## Re-run it
 
 ```bash
-python -W error::ResourceWarning -m unittest discover -s tests   # expect: Ran 319 tests ... OK
+python -W error::ResourceWarning -m unittest discover -s tests   # expect: Ran 365 tests ... OK
 python tools/repo_check.py .                                       # expect: RESULT: PASS (0 finding(s))
 python tools/repo_manifest.py . --check REPO-MANIFEST.json   # expect: OK
 python tools/token_estimate.py --help
