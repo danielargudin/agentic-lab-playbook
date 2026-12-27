@@ -28,7 +28,7 @@ class ManifestTests(unittest.TestCase):
         m = rm.build(ROOT)
         self.assertEqual(len(m["adrs"]), 10)
         self.assertEqual(len(m["skills"]), 12)
-        self.assertEqual(len(m["features"]), 9)
+        self.assertEqual(len(m["features"]), 10)
         self.assertEqual(len(m["tools"]), 12)
         self.assertTrue(all(c["status"] != "UNLABELLED" for c in m["claims"]), "a claim row has no status label")
         self.assertIn("A1", [c["id"] for c in m["claims"]])

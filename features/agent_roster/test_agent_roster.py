@@ -15,7 +15,7 @@ sys.path.insert(0, HERE)
 import agent_roster as ar  # noqa: E402
 import launch_hook as lh  # noqa: E402
 
-SECRET = "zebra-crossing-secret"
+MARKER = "zebra-crossing"
 
 
 def put(path, text):
@@ -275,7 +275,7 @@ class Hook(Base):
     def launch(self, data=None, command=None, **given):
         if data is None:
             data = json.dumps({"tool_name": "Agent", "session_id": "0a1b2c3d-9999", "cwd": self.project,
-                               "tool_input": dict({"prompt": SECRET}, **given)}).encode()
+                               "tool_input": dict({"prompt": MARKER}, **given)}).encode()
         p = subprocess.run(command or self.command, input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=self.env, timeout=60)
         text = p.stdout.decode()
         return p.returncode, json.loads(text)["hookSpecificOutput"] if text else None
@@ -285,21 +285,21 @@ class Hook(Base):
             return [json.loads(x) for x in f]
 
     def test_a_generic_launch_gets_the_best_role_and_no_permission_decision(self):
-        code, out = self.launch(description="Fix the login test " + SECRET)
+        code, out = self.launch(description="Fix the login test " + MARKER)
         self.assertEqual((code, sorted(out)), (0, ["additionalContext", "hookEventName"]))
         self.assertIn("Best fit by its description: systems-engineer", out["additionalContext"])
         self.assertIn("separate reviewer", out["additionalContext"])
         self.assertEqual(self.rows()[0]["suggested"][0], "systems-engineer")
 
     def test_named_and_helper_launches_are_logged_without_advice(self):
-        for kind, role, source in (("writer", "writer", "named"), ("Explore", "explore", "builtin"), (SECRET, "other", "named")):
+        for kind, role, source in (("writer", "writer", "named"), ("Explore", "explore", "builtin"), (MARKER, "other", "named")):
             self.assertEqual(self.launch(description="Fix the test", subagent_type=kind), (0, None))
             self.assertEqual([self.rows()[-1][k] for k in ("role", "source")], [role, source])
 
     def test_the_log_never_holds_free_text(self):
-        self.launch(description=SECRET, subagent_type=SECRET, model=SECRET, name=SECRET)
-        self.launch(description="Fix the test " + SECRET)
-        self.launch(json.dumps({"tool_name": "Agent", "session_id": SECRET, "tool_input": {}}).encode())
+        self.launch(description=MARKER, subagent_type=MARKER, model=MARKER, name=MARKER)
+        self.launch(description="Fix the test " + MARKER)
+        self.launch(json.dumps({"tool_name": "Agent", "session_id": MARKER, "tool_input": {}}).encode())
         self.assertNotIn("zebra", json.dumps(self.rows()))
 
     def test_only_installed_roles_are_suggested(self):
