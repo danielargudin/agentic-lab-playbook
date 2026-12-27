@@ -97,7 +97,7 @@
     {
       "name": "post-preflight",
       "path": "skills/post-preflight/SKILL.md",
-      "description": "Run the pre-submit checks for any public post, upload, comment or schedule: intent entry, identity read-back, gate, spacing, attachment read-back, never-twice. Use immediately before typing or clicking Post."
+      "description": "Run the pre-submit checks for any public post, upload, comment or schedule (intent entry, identity read-back, gate, spacing, attachment read-back, never-twice). Use immediately before typing or clicking Post."
     },
     {
       "name": "red-seat",
@@ -281,7 +281,7 @@
       "id": "A2",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "`python -m pytest -q tests` collects only the 213 tests in `tests/`, not the 301 total (counted 2026-12-24: 213 of 301)."
+      "claim": "`python -m pytest -q tests` collects only the 231 tests in `tests/`, not the 319 total (counted 2026-12-27: 231 of 319)."
     },
     {
       "id": "A3",
@@ -378,6 +378,24 @@
       "status": "VERIFIED",
       "status_text": "VERIFIED for the tools (our own files; not a claim about usefulness); REPORTED for the two skills",
       "claim": "Seven of the 12 tools print the committed output again when run on real files: this repository, a real defect of it, and published measurements. Two of the 12 skills have a work receipt."
+    },
+    {
+      "id": "A19",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED (for these seven; not a claim that such faults became rarer)",
+      "claim": "Seven faults of this repository each have a fix commit in the history and a test that fails when the old file comes back."
+    },
+    {
+      "id": "A20",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED (made-up inputs)",
+      "claim": "Each guard refuses the cases listed in `docs/REFUSALS.md`, with the exit code and message shown."
+    },
+    {
+      "id": "A21",
+      "status": "VERIFIED",
+      "status_text": "VERIFIED on one machine (listed, not used)",
+      "claim": "Claude Code 2.1.265 lists all 12 skills when they are copied to `.claude/skills/` or given with `--plugin-dir`, and none when the clone is only opened."
     },
     {
       "id": "B1",

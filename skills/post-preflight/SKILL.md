@@ -1,6 +1,6 @@
 ---
 name: post-preflight
-description: Run the pre-submit checks for any public post, upload, comment or schedule: intent entry, identity read-back, gate, spacing, attachment read-back, never-twice. Use immediately before typing or clicking Post.
+description: Run the pre-submit checks for any public post, upload, comment or schedule (intent entry, identity read-back, gate, spacing, attachment read-back, never-twice). Use immediately before typing or clicking Post.
 ---
 
 # post-preflight
