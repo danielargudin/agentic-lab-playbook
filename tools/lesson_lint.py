@@ -17,7 +17,7 @@ the line above; a suppression with no reason, or naming no existing rule, is its
   python tools/lesson_lint.py RULES.json PATH [PATH ...] [--summary]
 Exit 0 clean, 1 findings, 2 bad rules or bad input. Bad input means a path that does not exist,
 a folder or file that cannot be read, a text file that is UTF-16/32 or holds NUL bytes, or a run in
-which no file matched any rule: nothing was checked, so nothing passed. Other 8-bit encodings are
+which no file with text in it matched any rule: nothing was checked, so nothing passed. Other 8-bit encodings are
 still checked. Binary files found inside a folder are skipped. `--summary` appends a per-rule count (rules with 0 hits are listed so dead rules are visible).
 """
 import argparse
@@ -138,7 +138,7 @@ def main(argv=None):
                 text = data.decode("utf-8-sig", errors="replace" if meant else "strict")
             except UnicodeDecodeError:
                 continue  # a non-text file inside a folder
-            if any(fnmatch.fnmatch(os.path.basename(path), g) for r in rules for g in r.get("files") or ["*"]):
+            if text.strip() and any(fnmatch.fnmatch(os.path.basename(path), g) for r in rules for g in r.get("files") or ["*"]):
                 scanned += 1
             for line_no, rid, msg in scan_text(path, text, rules):
                 print("%s:%d [%s] %s" % (path, line_no, rid, msg))
@@ -148,7 +148,7 @@ def main(argv=None):
         print("INPUT ERROR (nothing passed): %s" % e)
         return 2
     if not scanned and not total:
-        print("INPUT ERROR (nothing passed): no file under the given paths matched any rule")
+        print("INPUT ERROR (nothing passed): no file with text in it under the given paths matched any rule")
         return 2
     if a.summary:
         for rid, n in counts.items():
