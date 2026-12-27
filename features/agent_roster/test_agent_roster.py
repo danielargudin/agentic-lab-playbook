@@ -325,7 +325,7 @@ class Install(Base):
 
     def test_nothing_to_write_makes_no_backup(self):
         self.install()
-        folder = os.path.join(self.d, "live", "agent-roster-state", "backups")
+        folder = os.path.join(self.d, "live", "agent-roster-state", "agents", "backups")
         n = len(os.listdir(folder))
         self.assertIn("nothing to write", self.install()[1])
         self.assertEqual(len(os.listdir(folder)), n)

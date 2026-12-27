@@ -228,11 +228,12 @@ def dump(path, value):
 
 
 class Target:
-    """One folder of installed roles. Its records and backups are kept beside it, in `agent-roster-state`."""
+    """One folder of installed roles. Its records and backups are kept beside it, in `agent-roster-state/<name of the folder>`,
+    so two targets in one folder never read each other's record."""
 
     def __init__(self, folder):
         self.folder = os.path.abspath(folder)
-        self.state = os.path.join(os.path.dirname(self.folder), "agent-roster-state")
+        self.state = os.path.join(os.path.dirname(self.folder), "agent-roster-state", os.path.basename(self.folder))
         self.manifest_file = os.path.join(self.state, "manifest.json")    # what we installed last
         self.pending_file = os.path.join(self.state, "pending.json")      # there only while files are being written
 
@@ -426,13 +427,14 @@ def scorecard(lines, roster):
         roles[role] = roles.get(role, 0) + 1
     reviewers = {r["reviewer"] for r in roster}
     names = [r["role"] for r in roster]
+    reviewed = {r["role"] for r in roster if r["reviewer"] not in ("", r["role"])}      # a reviewer can have a reviewer too
     count = lambda wanted: str(sum(roles.get(x, 0) for x in wanted))  # noqa: E731
     out = [["day_utc", "launches", "generic", "generic_pct"]]
     out += [[k, str(total), str(g), "%.1f" % (100 * g / total)] for k, (total, g) in sorted(days.items())]
     out += [[], ["role", "launches", "share_pct"]]
     out += [[k, str(v), "%.1f" % (100 * v / n)] for k, v in sorted(roles.items(), key=lambda x: (-x[1], x[0]))]
     # Two plain counts, not a coverage figure: a log of launches cannot tell which job a reviewer looked at.
-    out += [[], ["launches of roles that have a separate reviewer: " + count(x for x in names if x not in reviewers)],
+    out += [[], ["launches of roles that have a separate reviewer: " + count(reviewed)],
             ["launches of reviewers: " + count(reviewers)],
             ["never launched: " + (", ".join(x for x in names if x not in roles) or "none")],
             ["lines that could not be read: %d" % bad]]
