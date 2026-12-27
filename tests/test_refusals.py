@@ -141,14 +141,6 @@ def roster(change=lambda: None, command="check", target="live/agents", *more):
     return tool("agent_roster", "--source", source, command, "--target", target, *more)
 
 
-def roster(change=lambda: None, command="check", target="live/agents", *more):
-    source = os.path.join(ROOT, "features", "agent_roster", "example")
-    code, out = tool("agent_roster", "--source", source, "install", "--target", "live/agents", "--apply")
-    assert code == 0, out
-    change()
-    return tool("agent_roster", "--source", source, command, "--target", target, *more)
-
-
 CASES = {
     "sha_verify.py": {
         "nothing changed": sums,

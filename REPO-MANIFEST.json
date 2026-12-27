@@ -287,7 +287,7 @@
       "id": "A2",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "`python -m pytest -q tests` collects only the 231 tests in `tests/`, not the 356 total (counted 2026-12-27: 231 of 356)."
+      "claim": "`python -m pytest -q tests` collects only the 231 tests in `tests/`, not the 362 total (counted 2026-12-27: 231 of 362)."
     },
     {
       "id": "A3",
@@ -407,7 +407,7 @@
       "id": "A22",
       "status": "VERIFIED",
       "status_text": "VERIFIED on one machine (that the advice arrives, not that a model follows it)",
-      "claim": "A real Claude Code 2.1.265 runs the `agent_roster` hook, passes its advice to the model and launches the agent; with the hook's folder gone it still launches the agent."
+      "claim": "A real Claude Code 2.1.265 runs the `agent_roster` hook, passes its advice to the model and launches the agent; with the hook's folder gone it still launches the agent. It lists and drops role files as the table behind `lint` says (43 forms, with plain and with Windows line endings)."
     },
     {
       "id": "B1",
@@ -436,7 +436,7 @@
     {
       "id": "B5",
       "status": "REPORTED",
-      "status_text": "REPORTED. The launch records are private. Six new roles, an instruction and the hook arrived on the same day, so none gets sole credit; quality of the work was not measured.",
+      "status_text": "REPORTED. The launch records are private. Before that date the counted sessions could not see any role file. Putting the files in place, six new roles, an instruction and the hook arrived on the same night, so none gets sole credit; quality of the work was not measured.",
       "claim": "Before 2026-12-22, 99% of 2,621 dated agent launches were generic; from 22 to 26 December 3 to 13% a day. The first suggestion was right on 66% of 248 held-out launches (33% for always naming the most common role) and on 7 of 18 recent generic ones."
     },
     {

@@ -13,6 +13,7 @@ from unittest import mock
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import agent_roster as ar  # noqa: E402
+import claude_code_check as real  # noqa: E402
 import launch_hook as lh  # noqa: E402
 
 MARKER = "zebra-crossing"
@@ -103,13 +104,35 @@ class Routing(Base):
         for part in ("'Re-check', which can never match", "'', which can never match", "'nobody', which is not"):
             self.assertIn(part, out)
 
-    def test_lint_refuses_settings_that_claude_code_skips_without_a_word(self):
-        """Seen with 2.1.265: a role whose description holds a colon and a space, without quotes, is not listed at all."""
+    def test_lint_refuses_and_notes_what_claude_code_drops(self):
+        """The table holds the answers of the real program; claude_code_check.py asks it again."""
         path = os.path.join(self.source, "roles", "writer.md")
-        for text, fault in (("Text: any kind", True), ("[draft] text", True), ("*all* text", True), ("@home text", True),
-                            ('"Text: any kind"', False), ("'Text: any kind'", False), ("Text # any", False), ("Text at 10:30", False)):
-            put(path, "---\nname: writer\ndescription: %s\ntools: [Read, Write]\n---\nWrite.\n" % text)
-            self.assertEqual("put the value in quotes" in self.cmd("lint")[1], fault, text)
+        for form, plain, windows in real.FORMS:
+            put(path, real.role("writer", form))
+            code, out = self.cmd("lint")
+            self.assertEqual((code, "note: " in out), (0 if plain else 1, plain and not windows), (form, out))
+
+    def test_the_name_may_be_quoted_and_must_be_text(self):
+        path = os.path.join(self.source, "roles", "writer.md")
+        put(path, real.role('"writer"  # note', "description: Text"))
+        self.assertEqual(self.cmd("lint")[0], 0)
+        for name in ("poet", "'writer", ""):
+            put(path, real.role(name, "description: Text"))
+            self.assertIn("writer.md: the name in the settings block is not 'writer'", self.cmd("lint")[1], name)
+        put(os.path.join(self.source, "roles", "123.md"), real.role("123", "description: Text"))
+        self.assertIn("123.md: 'name'", self.cmd("lint")[1])
+
+    def test_a_role_that_only_plain_line_endings_keep_alive_installs_and_is_noted_by_check(self):
+        put(os.path.join(self.source, "roles", "writer.md"), real.role("writer", "description: Text: any kind").replace("\n", "\r\n"))
+        code, out = self.install()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn(b"\r", self.bytes()["writer.md"])
+        self.assertIn("note: writer.md: 'description'", self.cmd("check", "--target", self.live)[1])
+
+    def test_a_byte_order_mark_is_not_a_fault(self):
+        path = os.path.join(self.source, "roles", "writer.md")
+        put(path, "\ufeff" + ar.read(path))
+        self.assertEqual(self.cmd("lint")[0], 0)
 
     def test_a_missing_block_stops_the_build(self):
         self.edit("writer.md", "@include nowhere\n")
@@ -233,6 +256,30 @@ class Install(Base):
         safety = out.strip().rsplit(" in ", 1)[1]
         self.assertEqual(ar.read(os.path.join(safety, "files", "writer.md")), "edited\n")
 
+    def test_a_rollback_that_stops_half_way_says_so_and_can_be_repeated(self):
+        old = {f: b"mine\n" for f in ("reviewer.md", "writer.md")}
+        for f in old:
+            put(os.path.join(self.live, f), "mine\n")
+        saved, real_write, real_aside = self.backup_in(self.install("--accept", ar.digest("mine\n"))[1]), ar.write, ar.set_aside
+
+        def held(real_one):
+            def step(path, *more):
+                if path == os.path.join(self.live, name):
+                    raise PermissionError(13, "in use")
+                real_one(path, *more)
+            return step
+
+        for name in ("writer.md", "web-operator.md"):             # one to restore, one to move out
+            with mock.patch.object(ar, "write", held(real_write)), mock.patch.object(ar, "set_aside", held(real_aside)):
+                code, out = run("rollback", saved)
+            self.assertEqual(code, 2)
+            self.assertNotEqual(self.bytes(), old)
+            self.assertIn("in use", out)
+            self.assertIn("partly done", out)
+            self.assertEqual(self.backup_in(out), saved)
+        self.assertEqual(run("rollback", saved)[0], 0)
+        self.assertEqual(self.bytes(), old)
+
     def test_a_damaged_backup_is_refused(self):
         saved = self.backup_in(self.install()[1])
         self.edit("writer.md", "More.\n")
@@ -260,6 +307,30 @@ class Install(Base):
         self.assertIn("nothing to write", self.install()[1])
         self.assertEqual(len(os.listdir(folder)), n)
 
+    def test_a_tilde_is_the_home_folder_in_every_path(self):
+        """Windows PowerShell 5.1, cmd and `--target=~/x` in bash hand it over as it is."""
+        home, here = os.path.join(self.d, "home"), os.path.join(self.d, "here")
+        shutil.copytree(self.source, os.path.join(home, "roster"))
+        os.makedirs(here)
+        env = dict(os.environ, HOME=home, USERPROFILE=home)
+
+        def tool(*args):
+            p = subprocess.run([sys.executable, "-B", os.path.join(HERE, "agent_roster.py"), "--source", "~/roster"] + list(args),
+                               cwd=here, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            self.assertEqual(p.returncode, 0, p.stdout)
+            return p.stdout.decode()
+
+        saved = self.backup_in(tool("install", "--target", "~/.claude/agents", "--apply"))
+        self.assertTrue(os.path.isfile(os.path.join(home, ".claude", "agents", "writer.md")))
+        tool("check", "--target=~/.claude/agents")
+        log = json.loads(tool("settings", "--log", "~/log.jsonl"))["hooks"]["PreToolUse"][0]["hooks"][0]["args"][-1]
+        self.assertEqual(log, os.path.join(home, "log.jsonl"))
+        put(log, '{"ts": "2026-01-01T00:00:00Z", "role": "writer", "source": "named"}\n')
+        tool("scorecard", "~/log.jsonl")
+        tool("evaluate", "~/roster/labelled.tsv")
+        tool("rollback", "~" + saved[len(home):])
+        self.assertEqual(os.listdir(here), [])
+
     def test_check_of_a_folder_that_is_not_there_is_an_error(self):
         self.assertEqual(self.check(), 2)
 
@@ -279,7 +350,8 @@ class Hook(Base):
         self.log = os.path.join(self.d, "logs", "launches.jsonl")
         entry = ar.settings(self.source, self.log)["hooks"]["PreToolUse"][0]["hooks"][0]
         self.command = [entry["command"]] + entry["args"]
-        self.env = dict(os.environ, HOME=self.d, USERPROFILE=self.d)
+        self.env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CONFIG_DIR"}
+        self.env.update(HOME=self.d, USERPROFILE=self.d)
 
     def launch(self, data=None, command=None, **given):
         if data is None:
@@ -314,6 +386,16 @@ class Hook(Base):
     def test_only_installed_roles_are_suggested(self):
         os.remove(os.path.join(self.live, "systems-engineer.md"))
         self.assertNotIn("Best fit", self.launch(description="Fix the login bug")[1]["additionalContext"])
+
+    def test_roles_are_found_in_another_settings_folder(self):
+        """With CLAUDE_CONFIG_DIR set, 2.1.265 reads the roles there and not those in ~/.claude."""
+        os.rename(self.live, os.path.join(self.d, "agents"))
+        self.assertIsNone(self.launch(description="Fix the login test")[1])
+        self.env["CLAUDE_CONFIG_DIR"] = self.d
+        self.assertIn("Best fit", self.launch(description="Fix the login test")[1]["additionalContext"])
+        shutil.copytree(os.path.join(self.d, "agents"), os.path.join(self.d, ".claude", "agents"))
+        self.env["CLAUDE_CONFIG_DIR"] = os.path.join(self.d, "empty")
+        self.assertIsNone(self.launch(description="Fix the login test")[1])
 
     def test_roles_of_the_project_are_found_from_a_folder_below_it(self):
         os.makedirs(os.path.join(self.project, ".git"))

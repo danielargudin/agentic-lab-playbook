@@ -11,7 +11,8 @@ import os
 import sys
 import time
 
-AGENTS = os.path.join(os.path.expanduser("~"), ".claude", "agents")
+HOME = os.path.expanduser("~")
+AGENTS = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(HOME, ".claude"), "agents")
 
 
 def on_this_machine(path):
@@ -19,7 +20,7 @@ def on_this_machine(path):
     if not isinstance(path, str) or not os.path.isabs(path):
         return False
     drive = os.path.splitdrive(path)[0]
-    if os.name != "nt" or drive.lower() == os.path.splitdrive(AGENTS)[0].lower():
+    if os.name != "nt" or drive.lower() == os.path.splitdrive(HOME)[0].lower():
         return True
     if not drive.endswith(":"):
         return False
@@ -40,7 +41,7 @@ def installed(*folders):
 def project_folders(cwd):
     """Where Claude Code 2.1.265 finds a project's roles: the folder of the session and each one above it, up to the top
     of the repository. Outside a repository it goes up to the home folder, which it leaves out."""
-    found, home = [], os.path.normcase(os.path.expanduser("~"))
+    found, home = [], os.path.normcase(HOME)
     while on_this_machine(cwd) and os.path.normcase(cwd) != home:
         found.append(os.path.join(cwd, ".claude", "agents"))
         up = os.path.dirname(cwd)
@@ -76,7 +77,7 @@ def decide(event, roster):
     given = given if isinstance(given, dict) else {}
     kind = given.get("subagent_type") or ""
     kind = kind.lower() if isinstance(kind, str) else "other"
-    known = installed(AGENTS, *project_folders(event.get("cwd")))
+    known = installed(*[AGENTS] * on_this_machine(AGENTS), *project_folders(event.get("cwd")))
     advice, picks = "", []
     if kind in agent_roster.GENERIC:
         source, role = "none", ""

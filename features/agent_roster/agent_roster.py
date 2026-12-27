@@ -29,6 +29,10 @@ FIRST_WORD = 3
 _WORDS = re.compile(r"[a-z0-9']+")
 _INCLUDE = re.compile(r"^@include\b[ \t]*(\S*)[ \t]*\n?", re.M)
 _ROLE = re.compile(r"[a-z0-9][a-z0-9-]{0,59}")
+_SETTING = re.compile(r"([^\s:#][^:]*?)[ \t]*:(?:[ \t]+(.*)|$)")
+_COMMENT = re.compile(r"(^|\s)#.*")
+_QUOTED = re.compile(r"""("(?:[^"\\]|\\(?:[0abtnvfreN_LP "/\t\n\\]|x[\da-fA-F]{2}|u[\da-fA-F]{4}|U[\da-fA-F]{8}))*"|'(?:[^']|'')*')\s*(#.*)?""")
+_NOT_TEXT = re.compile(r"~?|null|true|false|[-+]?((\d+\.?\d*|\.\d+)(e[-+]?\d+)?|0x[\da-f]+|\.inf)|\.nan|\[[^][]*\]|\{[^{}]*\}", re.I)
 
 
 class RosterError(ValueError):
@@ -84,8 +88,8 @@ def rank(description, roster, allowed=None):
 # --- the source --------------------------------------------------------------------------------------------
 
 def read(path):
-    """Text with plain line endings: a checkout's line-ending setting must never count as a change."""
-    with open(path, encoding="utf-8", newline="") as f:
+    """Text with plain line endings and no byte order mark: a checkout's line-ending setting must never count as a change."""
+    with open(path, encoding="utf-8-sig", newline="") as f:
         return f.read().replace("\r\n", "\n")
 
 
@@ -108,27 +112,58 @@ def build(source):
     return built
 
 
+def inspect(role, block):
+    """(faults, notes) of one settings block. Claude Code leaves a role that it cannot read out of its list without a word.
+
+    Not a YAML reader. `FORMS` in claude_code_check.py holds what the real program accepts and drops.
+    """
+    settings, faults, notes = [], [], []
+    for line in block.split("\n"):
+        found = _SETTING.fullmatch(line)
+        if line[:1] in " \t" or line.startswith(("- ", "]", "}")) and settings:   # goes on with the setting above; also an empty line
+            if settings:
+                settings[-1][1] += "\n" + line
+        elif found:
+            settings.append([found[1], found[2] or ""])
+        elif line[0] != "#":
+            faults.append("the settings line '%s' is not 'name: value'" % line)
+    values = dict(settings)
+    for key, value in settings:
+        value = value.strip() if value[:1] != "\n" else value
+        first, _, rest = value.partition("\n")
+        plain = _COMMENT.sub("", first).strip()
+        if first[:1] in ('"', "'") and first:
+            broken = not _QUOTED.fullmatch(value)
+        else:
+            broken = plain[:1] not in ("", "|", ">") and bool(
+                re.search(r":(\t|$)", plain) or re.match(r"[-?](\s|$)", plain) or plain[0] not in "[{" and re.search(r":(\s|$)|(?m:^- )", rest))
+            if not broken and (": " in plain or plain[:1] in tuple("*@%`") or plain[:1] in ("[", "{") and _COMMENT.sub("", value).strip()[-1] not in "]}"):
+                notes.append("'%s' is read only while the file has plain line endings, not Windows ones; put the value in quotes" % key)
+        if broken or key in ("name", "description") and first and _NOT_TEXT.fullmatch(plain):
+            faults.append("'%s' cannot be read as text; put the value in quotes" % key)
+    name = _COMMENT.sub("", values.get("name", "")).strip()
+    if name not in (role, '"%s"' % role, "'%s'" % role):
+        faults.append("the name in the settings block is not '%s'" % role)
+    if not values.get("description", "").strip():
+        faults.append("no description")
+    return faults, notes
+
+
 def lint(source):
-    """Faults that would make a role unusable or leave the roster and the role files apart."""
-    built, roster, faults = build(source), load_roster(os.path.join(source, "roster.tsv")), []
+    """(faults, notes). A fault makes a role unusable or sets the roster and the role files apart."""
+    built, roster, faults, notes = build(source), load_roster(os.path.join(source, "roster.tsv")), [], []
     names = [r["role"] for r in roster]
     for f, text in built.items():
         role = f[:-3]
-        head = text.split("---\n")
+        head = re.split(r"(?m)^---[ \t]*\n", text, maxsplit=2)
         if not _ROLE.fullmatch(role):
             faults.append("%s: use small letters, digits and hyphens in the file name" % f)
         if len(head) < 3 or head[0]:
             faults.append("%s: does not start with a --- block of settings" % f)
         else:
-            if not re.search(r"(?m)^name: %s[ \t]*$" % re.escape(role), head[1]):
-                faults.append("%s: the name in the settings block is not '%s'" % (f, role))
-            if not re.search(r"(?m)^description: *\S", head[1]):
-                faults.append("%s: no description" % f)
-            for key, value in re.findall(r"(?m)^([\w-]+): *(\S.*?) *$", head[1]):
-                # Claude Code skips such a role without a word, so nobody notices that it cannot be launched.
-                if value[0] not in "\"'[{" and (re.search(r":( |$)", value) or value[0] in "*&!@%`") or key == "description" and value[0] in "[{":
-                    faults.append("%s: '%s' cannot be read as YAML; put the value in quotes" % (f, key))
-            if not "---\n".join(head[2:]).strip():
+            for found, into in zip(inspect(role, head[1]), (faults, notes)):
+                into += ["%s: %s" % (f, x) for x in found]
+            if not head[2].strip():
                 faults.append("%s: no instructions" % f)
         if role not in names:
             faults.append("%s: no row in roster.tsv, so it is never suggested" % f)
@@ -142,7 +177,7 @@ def lint(source):
         for t in r["triggers"].split("|"):
             if not t.strip("^~*") or words(t.strip("^~*")) != t.strip("^~*"):
                 faults.append("roster.tsv: %s has the trigger '%s', which can never match" % (r["role"], t))
-    return list(dict.fromkeys(faults))
+    return list(dict.fromkeys(faults)), notes
 
 
 # --- install, drift, rollback -----------------------------------------------------------------------------
@@ -320,6 +355,14 @@ def rollback(backup):
     ours = dict(load_json(t.manifest_file, {}), **t.pending().get("files", {}))
     now, lines = live(t.folder), []
     safety = t.backup("before rollback to " + os.path.basename(backup))
+    try:
+        _put_back(t, backup, record, ours, now, safety, lines)
+    except OSError as e:                              # most often Windows with a role open in another program
+        raise RosterError("rollback stopped: %s\nit is partly done; close the file, then finish with:\n%s" % (e, undo_command(backup))) from None
+    return lines + ["rolled back; the files from just before are in %s" % safety]
+
+
+def _put_back(t, backup, record, ours, now, safety, lines):
     for f, old in record["files"].items():
         if f in now and now[f] not in (old, ours.get(f)):
             lines.append("replaced %s, which was edited since; that text is in %s" % (f, os.path.join(safety, "files")))
@@ -336,7 +379,6 @@ def rollback(backup):
     dump(t.manifest_file, record["manifest"])
     if os.path.exists(t.pending_file):
         os.remove(t.pending_file)
-    return lines + ["rolled back; the files from just before are in %s" % safety]
 
 
 # --- measuring ---------------------------------------------------------------------------------------------
@@ -466,7 +508,9 @@ def run(a):
                 if picks[:1] != [r["role"]]:
                     print("  wanted %s, got %s: %s" % (r["role"], ", ".join(picks) or "nothing", r["description"]))
         return 0
-    faults = lint(a.source)
+    faults, notes = lint(a.source)
+    for note in notes:
+        print("note: " + note, file=sys.stderr)
     if faults:
         print("\n".join(["the source has faults; nothing was changed"] + faults))
         return 1
@@ -522,10 +566,12 @@ def main(argv=None):
     s.add_argument("--part", choices=("train", "hold"))
     s.add_argument("--errors", action="store_true", help="also list the misses")
     a = p.parse_args(argv)
-    for name in ("source", "target", "log", "backup"):      # an unset shell variable arrives as "", which means "here"
-        if not str(getattr(a, name, "x")).strip():
-            print("ERROR: %s%s was given an empty value" % ("" if name == "backup" else "--", name), file=sys.stderr)
-            return 2
+    for name in ("source", "target", "log", "backup", "labelled"):
+        if hasattr(a, name):
+            if not getattr(a, name).strip():                # an unset shell variable arrives as "", which means "here"
+                print("ERROR: %s was given an empty value" % (name if name in ("backup", "labelled") else "--" + name), file=sys.stderr)
+                return 2
+            setattr(a, name, os.path.expanduser(getattr(a, name)))      # cmd and Windows PowerShell pass ~ on as it is
     try:
         return run(a)
     except (OSError, ValueError) as e:            # RosterError and a file that is not UTF-8 are ValueErrors

@@ -35,7 +35,7 @@ No install: Python 3.10 or newer and a clone. The full walkthrough is [`docs/exa
 
 This is early and we are still learning how to share it well.
 
-- **Solid:** the 356 tests (one skipped on the author's machine) run offline with only Python, the commands in the worked examples are run by the test suite, and every headline claim in [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md) carries a label (VERIFIED, REPORTED, UNKNOWN and so on).
+- **Solid:** the 362 tests (one skipped on the author's machine) run offline with only Python, the commands in the worked examples are run by the test suite, and every headline claim in [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md) carries a label (VERIFIED, REPORTED, UNKNOWN and so on).
 - **Early:** the evidence is one studio over about six weeks. The reference code is single-machine, file-based and unaudited. [`SCORECARD.md`](SCORECARD.md) is our own grading, not an outside review. The guides are point-in-time and may go stale.
 - **Feedback:** if something is wrong, unclear or missing, please [open an issue](https://github.com/danielargudin/agentic-lab-playbook/issues/new/choose) (bug or idea) or send a pull request ([`CONTRIBUTING.md`](CONTRIBUTING.md)). For a security problem, use the private report form linked in [`SECURITY.md`](SECURITY.md), not a public issue.
 
@@ -67,11 +67,11 @@ Start with [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md): every headline cl
 ```bash
 git clone https://github.com/danielargudin/agentic-lab-playbook.git
 cd agentic-lab-playbook
-python -W error::ResourceWarning -m unittest discover -s tests   # 356 tests: 12 tools, 10 features, repo checks; no install needed
+python -W error::ResourceWarning -m unittest discover -s tests   # 362 tests: 12 tools, 10 features, repo checks; no install needed
 python tools/vram_calc.py --params 8 --quant q4_k_m --context 8192 --layers 32 --kv-heads 8 --head-dim 128 --vram 12
 ```
 
-Expect `Ran 356 tests ... OK (skipped=1)` (one test is skipped on the author's machine, two in CI) in a few minutes (2 minutes 20 on the author's machine on 2026-12-27, with other jobs running; most of it is real `git push` runs and old files put back). Use `python3` or `py` if `python` is not on your PATH; the CI matrix and the versions actually run are listed in [`SCORECARD.md`](SCORECARD.md). The vram command ends with `verdict : FITS COMFORTABLY (57% of VRAM)`.
+Expect `Ran 362 tests ... OK (skipped=1)` (one test is skipped on the author's machine, two in CI) in a few minutes (2 minutes 20 on the author's machine on 2026-12-27, with other jobs running; most of it is real `git push` runs and old files put back). Use `python3` or `py` if `python` is not on your PATH; the CI matrix and the versions actually run are listed in [`SCORECARD.md`](SCORECARD.md). The vram command ends with `verdict : FITS COMFORTABLY (57% of VRAM)`.
 
 Windows PowerShell: the commands above are single-line and run as written (the only change is `py` or `python` for `python3`). For the multi-line and `<`-redirect examples in the guides, PowerShell versions are given next to them (see section 6 and 7 of [`guides/RECIPES.md`](guides/RECIPES.md)); the KV-cache lines printed there are checked by a test.
 
