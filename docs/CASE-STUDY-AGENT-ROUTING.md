@@ -1,23 +1,26 @@
 # Case study: getting the right agent launched
 
-One studio, one owner, many Claude Code sessions, about three months of launch records. The figures were counted on 2026-12-27 from private launch records and are REPORTED: you cannot recount them from this repository. The code is in [`features/agent_roster`](../features/agent_roster/README.md), and there you can measure your own.
+One studio, one owner, many Claude Code sessions. The figures were counted on 2026-12-27 from private launch records and are REPORTED: you cannot recount them from this repository. The code is in [`features/agent_roster`](../features/agent_roster/README.md), and there you can measure your own.
 
 ## The problem
 
-We had written specialist agents and hardly used them. Of 2,621 recorded launches up to 2026-12-21, 99% went to the generic agent. On each of the last 14 of those days it was 97 to 100%.
+By 18 December we had 24 role files for audits, a shop and a comic. None of them had been launched by name. Of 2,621 dated launches from 26 September to 21 December, 99% went to the generic agent, and on each of the last 14 of those days it was 97 to 100%. (Another 2,653 launch records carry no date and are left out.)
 
-The role files had drifted as well. The same role existed in several folders, and five files differed between two of them. A reviewer then found a third folder that we had not listed, the one that our main session really read.
+- **There was no role for the everyday work.** Reviews, website jobs and code changes had no file to pick.
+- **Eight of the 24 files could not be launched.** Their description held a colon without quotes. Claude Code leaves such a role out of its list and says nothing; we saw that again with version 2.1.265.
+- **The files had drifted.** The same role existed in several folders, and five files differed between two of them. A reviewer then found a third folder that we had not listed, the one that our main session really read.
 
 ## What we changed
 
-1. **2026-12-22:** the owner told the lead agent to use specialists. On the same day a hook went live that answered every generic launch with the list of all roles.
-2. **2026-12-27:** one source for all role files, with install, drift check and rollback, and a hook that names the one to three best roles instead of all of them.
+1. **22 December, all in one night:** six roles for everyday work, the unreadable files repaired, an instruction to the lead agent to use specialists, and a hook that answered every generic launch with the list of all roles.
+2. **27 December:** one source for all role files, with install, drift check and rollback, and a hook that names the one to three best roles instead of all of them.
 
 ## What happened
 
 From 22 to 26 December the generic share was 3 to 13% a day (69 of 931 launches).
 
-- **We cannot say which change did it.** The instruction and the hook arrived on the same day. Neither gets sole credit.
+- **We cannot say which change did it.** The new roles, the instruction and the hook arrived together. None gets sole credit.
+- **The new roles look like the largest part.** They took 761 of the 931 launches (82%). The 24 older ones took 34.
 - **The ranking gets no credit at all.** It came five days later, so there is no result for it yet.
 - The two periods were counted in different ways: before from the transcripts of one group of sessions, after from the hook's log of all sessions. Counted from the transcripts, 23 to 27 December gives 0 to 5% a day.
 - **We have no figure that shows the work itself got better.** We counted launches, not quality.
@@ -45,15 +48,16 @@ How we read it:
 - **A "wrong role" note.** When a named role looked wrong, the hook said so. On 164 held-out launches it spoke up 10 times and the labels agreed 4 times. It is not in the public version.
 - **A review-coverage column.** "Jobs with no reviewer launched afterwards" was 0 for every role. It looked like full coverage and only showed that in a long session some reviewer always starts later. The public scorecard prints two plain counts instead.
 - **A stricter column.** "No reviewer named the job's files" was true for nearly every job, because the records did not know which files most jobs had written: 550 of 657 had none recorded. It measured missing data.
-- **The first installer.** An independent review found that a file held open left a half install, that the rollback command printed afterwards then led back to the half install, and that an edit made during an install was lost. We fixed these before we used it. A second review found that a killed process still caused the first two; the public version stops and names the right backup.
+- **The first installer.** An independent review found that a file held open left a half install, that the rollback command printed afterwards then led back to the half install, and that an edit made during an install was lost. We fixed these before we used it. A second review found that a stopped or killed process could still cause the first two; the public version stops and names the right backup.
 - **Our own version was not portable.** On Linux its hook would not have seen a project's roles, because its test for "on this machine" needed a drive letter.
 
 ## What we would do again
 
-1. Tell the lead agent to use specialists. It costs one sentence.
-2. Keep one source for role files and let a check find the drift.
-3. Compare every suggestion with "always name the most common role" before believing it.
-4. Give the reviewer the installer, not only the prompts. That is where the faults were.
+1. Look at what is really launched, then write roles for that work first.
+2. Check that every role file is listed. A file that nobody can launch looks exactly like a file that nobody chooses.
+3. Keep one source for role files and let a check find the drift.
+4. Compare every suggestion with "always name the most common role" before believing it.
+5. Give the reviewer the installer, not only the prompts. That is where the faults were.
 
 ## Not measured
 

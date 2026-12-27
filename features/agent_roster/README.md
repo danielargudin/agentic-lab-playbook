@@ -1,11 +1,11 @@
 # agent_roster
 
-**Problem.** You wrote specialist agents, and the lead agent still launches the generic one. Meanwhile the same role file exists in two or three folders, and the copies drift apart. Our own numbers, and what did not work, are in the [case study](../../docs/CASE-STUDY-AGENT-ROUTING.md).
+**Problem.** You wrote specialist agents, and the lead agent still launches the generic one. One role file has a typing slip in its settings, so Claude Code leaves it out without a word. The same role file exists in two or three folders, and the copies drift apart. Our own numbers, and what did not work, are in the [case study](../../docs/CASE-STUDY-AGENT-ROUTING.md).
 
 **What it does.**
 
 - `launch_hook.py` runs before every agent launch in Claude Code. For a generic launch it names the one to three best roles from the short description. It is advice: it never blocks and gives no permission decision.
-- `agent_roster.py` keeps one source for all role files: install with a backup, a drift check, a rollback, a count of what was launched, and a measurement of how often the suggestion is right.
+- `agent_roster.py` keeps one source for all role files: a check of the files, install with a backup, a drift check, a rollback, a count of what was launched, and a measurement of how often the suggestion is right.
 - `example/` is a made-up roster of five roles, so you can try everything before you write your own.
 
 Needs Python 3.10 or newer, nothing else. Suggest, install, check and measure work without Claude Code; only the hook needs it.
@@ -53,6 +53,7 @@ Make a table with the columns `description` and `role` from your real launches. 
 - The log holds the time, eight characters of the session id, known role names and the suggestions, never the description or the prompt. It knows about launches only: not whether a job finished, was reviewed or was any good.
 - The settings entry uses the `args` form of a Claude Code hook. An older version that does not know `args` was not tried.
 - The hook has a limit of 5 seconds in the settings entry. It took about 80 ms per launch (median of 40, 2026-12-27, one busy Windows PC). On Windows it skips project folders on a network drive; on Linux and macOS it cannot tell.
+- `lint` knows the settings faults we have met, such as a colon without quotes. It is not a YAML reader.
 - Two copies of the source would bring the drift back. Keep one.
 
 Tests: `python test_agent_roster.py`. With Claude Code installed, `python claude_code_check.py` starts the real program against a stand-in model on your own machine (no account, no cost) and checks that the advice arrives and that a missing hook does not stop the launch.

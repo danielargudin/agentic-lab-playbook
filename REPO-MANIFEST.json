@@ -287,7 +287,7 @@
       "id": "A2",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "`python -m pytest -q tests` collects only the 231 tests in `tests/`, not the 354 total (counted 2026-12-27: 231 of 354)."
+      "claim": "`python -m pytest -q tests` collects only the 231 tests in `tests/`, not the 356 total (counted 2026-12-27: 231 of 356)."
     },
     {
       "id": "A3",
@@ -436,8 +436,8 @@
     {
       "id": "B5",
       "status": "REPORTED",
-      "status_text": "REPORTED. The launch records are private. An instruction and the hook arrived on the same day, so neither gets sole credit; quality of the work was not measured.",
-      "claim": "Before 2026-12-22, 99% of 2,621 recorded agent launches were generic; from 22 to 26 December 3 to 13% a day. The first suggestion was right on 66% of 248 held-out launches (33% for always naming the most common role) and on 7 of 18 recent generic ones."
+      "status_text": "REPORTED. The launch records are private. Six new roles, an instruction and the hook arrived on the same day, so none gets sole credit; quality of the work was not measured.",
+      "claim": "Before 2026-12-22, 99% of 2,621 dated agent launches were generic; from 22 to 26 December 3 to 13% a day. The first suggestion was right on 66% of 248 held-out launches (33% for always naming the most common role) and on 7 of 18 recent generic ones."
     },
     {
       "id": "C1",

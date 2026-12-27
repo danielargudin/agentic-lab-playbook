@@ -103,6 +103,14 @@ class Routing(Base):
         for part in ("'Re-check', which can never match", "'', which can never match", "'nobody', which is not"):
             self.assertIn(part, out)
 
+    def test_lint_refuses_settings_that_claude_code_skips_without_a_word(self):
+        """Seen with 2.1.265: a role whose description holds a colon and a space, without quotes, is not listed at all."""
+        path = os.path.join(self.source, "roles", "writer.md")
+        for text, fault in (("Text: any kind", True), ("[draft] text", True), ("*all* text", True), ("@home text", True),
+                            ('"Text: any kind"', False), ("'Text: any kind'", False), ("Text # any", False), ("Text at 10:30", False)):
+            put(path, "---\nname: writer\ndescription: %s\ntools: [Read, Write]\n---\nWrite.\n" % text)
+            self.assertEqual("put the value in quotes" in self.cmd("lint")[1], fault, text)
+
     def test_a_missing_block_stops_the_build(self):
         self.edit("writer.md", "@include nowhere\n")
         self.assertEqual(self.cmd("lint")[0], 2)
@@ -221,6 +229,7 @@ class Install(Base):
         code, out = run("rollback", saved)
         self.assertEqual((code, self.bytes()), (0, {"mine.md": b"mine\n"}))
         self.assertIn("kept mine.md", out)
+        self.assertIn("moved out writer.md, which was edited since", out)
         safety = out.strip().rsplit(" in ", 1)[1]
         self.assertEqual(ar.read(os.path.join(safety, "files", "writer.md")), "edited\n")
 
@@ -305,6 +314,14 @@ class Hook(Base):
     def test_only_installed_roles_are_suggested(self):
         os.remove(os.path.join(self.live, "systems-engineer.md"))
         self.assertNotIn("Best fit", self.launch(description="Fix the login bug")[1]["additionalContext"])
+
+    def test_roles_of_the_project_are_found_from_a_folder_below_it(self):
+        os.makedirs(os.path.join(self.project, ".git"))
+        put(os.path.join(self.d, "project", "a", "b", "x"), "")
+        top, self.project = self.project, os.path.join(self.project, "a", "b")
+        self.assertIn("Best fit", self.launch(description="Fix the login test")[1]["additionalContext"])
+        os.makedirs(os.path.join(top, "a", ".git"))                      # another repository: its parents do not count
+        self.assertIsNone(self.launch(description="Fix the login test")[1])
 
     def test_bad_input_never_blocks(self):
         for data in (b"", b"{", b"[1]", b"\xff\xfe\x00", b'{"tool_name": "Agent", "tool_input": 5}', b'{"tool_name": "Agent", "cwd": 7}',

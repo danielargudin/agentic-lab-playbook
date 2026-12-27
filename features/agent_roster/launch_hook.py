@@ -37,6 +37,19 @@ def installed(*folders):
     return names - {"readme"}
 
 
+def project_folders(cwd):
+    """Where Claude Code 2.1.265 finds a project's roles: the folder of the session and each one above it, up to the top
+    of the repository. Outside a repository it goes up to the home folder, which it leaves out."""
+    found, home = [], os.path.normcase(os.path.expanduser("~"))
+    while on_this_machine(cwd) and os.path.normcase(cwd) != home:
+        found.append(os.path.join(cwd, ".claude", "agents"))
+        up = os.path.dirname(cwd)
+        if up == cwd or os.path.exists(os.path.join(cwd, ".git")):
+            break
+        cwd = up
+    return found
+
+
 def advise(description, roster, known):
     """(text, [suggested roles]) for a generic launch."""
     import agent_roster
@@ -63,10 +76,7 @@ def decide(event, roster):
     given = given if isinstance(given, dict) else {}
     kind = given.get("subagent_type") or ""
     kind = kind.lower() if isinstance(kind, str) else "other"
-    folders = [AGENTS]
-    if on_this_machine(event.get("cwd")):
-        folders.append(os.path.join(event["cwd"], ".claude", "agents"))
-    known = installed(*folders)
+    known = installed(AGENTS, *project_folders(event.get("cwd")))
     advice, picks = "", []
     if kind in agent_roster.GENERIC:
         source, role = "none", ""

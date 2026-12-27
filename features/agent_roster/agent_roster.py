@@ -124,6 +124,10 @@ def lint(source):
                 faults.append("%s: the name in the settings block is not '%s'" % (f, role))
             if not re.search(r"(?m)^description: *\S", head[1]):
                 faults.append("%s: no description" % f)
+            for key, value in re.findall(r"(?m)^([\w-]+): *(\S.*?) *$", head[1]):
+                # Claude Code skips such a role without a word, so nobody notices that it cannot be launched.
+                if value[0] not in "\"'[{" and (re.search(r":( |$)", value) or value[0] in "*&!@%`") or key == "description" and value[0] in "[{":
+                    faults.append("%s: '%s' cannot be read as YAML; put the value in quotes" % (f, key))
             if not "---\n".join(head[2:]).strip():
                 faults.append("%s: no instructions" % f)
         if role not in names:
@@ -326,7 +330,7 @@ def rollback(backup):
         if f not in record["files"]:
             if f in ours:
                 set_aside(t.path(f), safety)
-                lines.append("moved out %s" % f)
+                lines.append("moved out %s%s" % (f, "" if now[f] == ours[f] else ", which was edited since"))
             else:
                 lines.append("kept %s, which this tool did not install" % f)
     dump(t.manifest_file, record["manifest"])
