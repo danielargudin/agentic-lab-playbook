@@ -6,7 +6,9 @@ Read this before adopting anything. It is deliberately blunt.
 
 - **One studio, a few weeks.** The incidents behind the ADRs come from one operator running many agent sessions between roughly November and December 2026. There is no control group and no before/after measurement. "It held for us" is [UNVERIFIED](../CLAIMS-AND-EVIDENCE.md) for you.
 - **Receipts are private.** The incident counts, request counts and timings quoted in ADRs are labelled REPORTED. You cannot reproduce them from this repository.
-- **Self-assessment.** [`SCORECARD.md`](../SCORECARD.md) is the maintainers' own grade against their own rubric. It has not been reviewed by an outside party. Treat it as a changelog with numbers, not as a rating.
+- **No outside review.** No person other than the owner has reviewed this repository, and it has had no security audit. Until 2026-12-27 a file here held our own grade of it (4.74 out of 5); a reader could not check a grade, so the file is removed ([`CORRECTIONS.md`](CORRECTIONS.md)).
+- **No outside use that we know of.** On 2026-12-27: 0 stars, 0 forks, no issue or pull request from anyone but the owner's account.
+- **Review by a different agent is a habit, not a check.** Nothing in this repository can tell who reviewed a change. 5 of the 18 pull request descriptions up to 2026-12-27 mention such a review. The branch `main` is not protected: GitHub does not refuse a merge while a check fails.
 
 ## Code limits
 
@@ -18,7 +20,9 @@ Read this before adopting anything. It is deliberately blunt.
 - **Regex is not understanding.** [`lesson_lint`](../tools/README.md#lesson_lint) and [`post_lint`](../tools/README.md#post_lint) catch wording. A rephrased mistake gets through. A rule that matches too much trains people to suppress it.
 - **A gate can only check what it was told to check.** [`retro_gate`](../tools/README.md#retro_gate) verifies a retro has a mechanism and a check; it cannot tell whether the mechanism is correct. [`rubric_panel`](../tools/README.md#rubric_panel) aggregates numbers; it cannot tell whether the graders were independent.
 - **Placeholder platform rules.** The limits in `tools/examples/post_rules.json` are invented for the example. Platforms change their limits; set yours from current documentation.
-- **Python versions.** CI runs the full suite on the versions listed in `.github/workflows/tests.yml`. Others are untested.
+- **Python versions and systems.** CI runs the full suite on the versions listed in `.github/workflows/tests.yml`. Others are untested: Python 3.9 and older, and macOS. Python 3.12 has run only in CI.
+- **Coverage.** The floor in CI counts the lines and branches of `tools/` only. `features/` is not measured.
+- **Tools on made-up data only.** Five of the twelve tools have no run on real files here ([`receipts`](receipts/README.md)).
 - **Agent suggestions are word matching.** On our own held-out launches [`agent_roster`](../features/agent_roster/README.md) was right first time on 66% of 248 where a role had been named, and on 7 of 18 recent generic ones. Three suggestions were no better than always naming the three most common roles ([case study](CASE-STUDY-AGENT-ROUTING.md)).
 
 ## Things that are missing on purpose

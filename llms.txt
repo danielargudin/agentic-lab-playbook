@@ -12,6 +12,7 @@
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the parts fit, with diagrams
 - [docs/LIMITS.md](docs/LIMITS.md): what does not work
 - [docs/INCIDENTS.md](docs/INCIDENTS.md): real faults of this repository, the fix commit and the test that fails without it
+- [docs/CORRECTIONS.md](docs/CORRECTIONS.md): statements that were wrong or could not be checked, with what is true and since when
 - [docs/REFUSALS.md](docs/REFUSALS.md): what each guard refuses, every row run by a test
 - [docs/receipts/README.md](docs/receipts/README.md): which tools and skills ran on real material, and which did not
 - [docs/FAQ.md](docs/FAQ.md): short answers

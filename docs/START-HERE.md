@@ -2,7 +2,7 @@
 
 You do not need to read the whole repository. Pick the path that matches what you want.
 
-## 0. Check that it runs (1 minute)
+## 0. Check that it runs
 
 ```bash
 git clone https://github.com/danielargudin/agentic-lab-playbook.git
@@ -10,7 +10,7 @@ cd agentic-lab-playbook
 python -W error::ResourceWarning -m unittest discover -s tests
 ```
 
-Expect `Ran 362 tests ... OK`. Use `python3` or `py` if `python` is not on your PATH. The suite has been run locally on Python 3.11, 3.13 and 3.14; CI runs 3.10, 3.12 and 3.13 on Ubuntu and 3.12 on Windows (see [`SCORECARD.md`](../SCORECARD.md)).
+Expect `Ran 386 tests ... OK`. Use `python3` or `py` if `python` is not on your PATH. The suite has been run locally on Python 3.11, 3.13 and 3.14; CI runs 3.10, 3.12 and 3.13 on Ubuntu and 3.12 on Windows (the facts block of the [README](../README.md#facts) is counted from the CI file). The whole suite takes minutes, not seconds: see the time measured there. For a first check in seconds, run `python tests/test_incidents.py`.
 
 ## 1. Choose a path
 

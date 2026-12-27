@@ -50,6 +50,20 @@ class TheCommittedBlock(unittest.TestCase):
         self.assertLess(text.index("\n## Limits"), text.index("\n## The method"))
 
 
+class TheOutputShown(unittest.TestCase):
+    def test_the_readme_shows_one_line_for_every_incident_row(self):
+        """The first command of the README prints one line per row of docs/INCIDENTS.md. The lines shown are those of
+        Windows, where one row is skipped. A row added to the page and not to the README fails here."""
+        sys.path.insert(0, os.path.join(ROOT, "tests"))
+        import test_incidents
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+            text = f.read()
+        shown = text.split("$ python tests/test_incidents.py\n", 1)[1].split("```", 1)[0].splitlines()
+        expected = ["SKIPPED     %s (only on Linux)" % r["id"] if r["id"] in test_incidents.LINUX_ONLY else "PROVEN      " + r["id"]
+                    for r in test_incidents.rows()]
+        self.assertEqual(shown, expected)
+
+
 class CheckAndWrite(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

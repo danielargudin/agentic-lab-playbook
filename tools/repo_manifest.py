@@ -106,7 +106,7 @@ def build(root):
         "license": _cff(root, "license"),
         "language": "python (standard library only)",
         "entry_points": [p for p in ("AGENTS.md", "llms.txt", "CLAIMS-AND-EVIDENCE.md", "docs/START-HERE.md",
-                                     "docs/LIMITS.md", "SCORECARD.md") if os.path.exists(os.path.join(root, p))],
+                                     "docs/LIMITS.md", "docs/INCIDENTS.md", "docs/CORRECTIONS.md") if os.path.exists(os.path.join(root, p))],
         "verify": ["python -W error::ResourceWarning -m unittest discover -s tests",
                    "python tools/repo_check.py ."],
         "adrs": _adrs(root),

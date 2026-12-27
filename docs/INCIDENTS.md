@@ -1,6 +1,6 @@
 # Incidents that became checks
 
-**Limits first.** These are faults of this repository, found by our own tests and reviews in December 2026. No user reported one, and we do not know whether any did harm before it was found. The list is not complete. That a test fails without a fix shows that the test guards that fix; it does not show that agents make fewer mistakes since.
+**Limits first.** These are faults of this repository, found by our own tests and reviews in December 2026. The last row is a fault of the check of this page itself. No user reported one, and we do not know whether any did harm before it was found. The list is not complete. That a test fails without a fix shows that the test guards that fix; it does not show that agents make fewer mistakes since.
 
 Each row is one chain: what went wrong, the commit that fixed it, and the test in today's suite that fails when the old file comes back.
 
@@ -13,6 +13,7 @@ Each row is one chain: what went wrong, the commit that fixed it, and the test i
 | `same-intent-twice` | Six processes that started together could each record the same intent, in the ledger whose one job is to allow it once. | `30206db` | `features/never_twice/never_twice.py` | `test_never_twice.ConcurrencyAndCrashTests.test_parallel_processes_record_one_intent_only` | `!= 1 : [' ... 'WON'` |
 | `missing-path-passes` | `lesson_lint` printed PASS for a path that does not exist. | `4b77997` | `tools/lesson_lint.py` | `test_lesson_lint.NothingScannedTests.test_missing_path_exit_2` | `0 != 2 : RESULT: PASS` |
 | `empty-option-passes` | `repo_check --deny-file ""`, as an unset shell variable gives it, ran without the deny list and printed PASS. | `f4676d0` | `tools/repo_check.py` | `test_repo_check.NothingCheckedTests.test_an_empty_deny_file_value_exits_2` | `0 != 2 : RESULT: PASS` |
+| `no-history-not-proven` | In a copy without git history, the check of this page printed NOT PROVEN for every row and said nothing about the history. If the copy lay in a folder of another repository, git answered for that repository and the test run failed ten times. | `fb1226b` | `tests/test_incidents.py` | `test_without_history.WithoutHistory.test_a_download_says_that_it_could_not_check` | `(1, True) != (2, False)` |
 
 ## Check it yourself
 
@@ -21,6 +22,8 @@ In a full clone (not a zip download, which has no history):
 ```
 python tests/test_incidents.py
 ```
+
+Exit code 0 means every row is proven, 1 that a row is not. In a copy without history it prints `COULD NOT CHECK` and exits with 2.
 
 For each row it looks up the commit, copies the repository to a temporary folder, runs the test there, puts back the old file from git and runs the test again. The first run has to pass, the second has to fail with the text in the last column. CI does the same on every pull request.
 
