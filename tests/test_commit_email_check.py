@@ -50,6 +50,37 @@ class Tests(Repo):
         sha = self.commit("a", author=BAD, committer=BAD)
         self.assertEqual(cec.scan(self.r), [(sha[:7], "author"), (sha[:7], "committer")])
 
+    def program(self, *args):
+        """(exit code, True if it said that the addresses are ok)."""
+        out = io.StringIO()
+        with redirect_stdout(out), redirect_stderr(out):
+            code = cec.main(list(args))
+        return code, "emails ok" in out.getvalue()
+
+    def test_a_folder_inside_another_repository_is_not_checked(self):
+        """git looks upwards: it answered for the repository around the folder, and the check said ok."""
+        self.commit("a")
+        inside = os.path.join(self.r, "projects", "download")
+        os.makedirs(inside)
+        self.assertEqual(self.program(inside), (2, False))
+        self.assertEqual(self.program(self.r), (0, True))
+        self.assertEqual(self.program(os.path.join(inside, "..", "..")), (0, True))      # the same folder, spelled another way
+
+    def test_a_worktree_and_a_bare_repository_are_checked(self):
+        self.commit("a")
+        tree, bare = os.path.join(self.r, "tree"), os.path.join(self.r, "bare.git")
+        git(self.r, "worktree", "add", "-q", tree, "-b", "other")
+        git(self.r, "clone", "-q", "--bare", self.r, bare)
+        self.assertEqual([self.program(tree), self.program(bare)], [(0, True)] * 2)
+        os.makedirs(os.path.join(bare, "inside"))
+        self.assertEqual(self.program(os.path.join(bare, "inside")), (2, False))
+
+    def test_a_range_without_a_commit_is_not_a_pass(self):
+        self.commit("a")
+        self.assertEqual(self.program(self.r, "--rev", "HEAD..HEAD"), (2, False))
+        self.commit("b")
+        self.assertEqual(self.program(self.r, "--rev", "HEAD~1..HEAD"), (0, True))
+
     def test_allow_file_exact_address(self):
         self.commit("a", author=BAD)
         self.assertEqual(cec.scan(self.r, extra={BAD}), [])

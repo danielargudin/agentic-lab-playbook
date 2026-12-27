@@ -81,6 +81,23 @@ class NeverTwiceTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             self.ledger.resolve("A9999", "done")
 
+    def test_cli_a_ledger_that_does_not_exist_is_not_clear(self):
+        """A mistyped path answered "PASS clear" for an action that the real ledger holds."""
+        self.ledger.resolve(self.ledger.record_intent("acme", "text"), nt.DONE)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = nt.main([self.ledger.path + "x", "acme", "text"])
+        self.assertEqual((code, "PASS" in out.getvalue()), (2, False))
+
+    def test_cli_an_empty_account_or_text_is_not_clear(self):
+        """An unset shell variable gives an empty value, which no entry matches."""
+        self.ledger.resolve(self.ledger.record_intent("acme", "text"), nt.DONE)
+        for account, text in (("", "text"), ("acme", " ")):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = nt.main([self.ledger.path, account, text])
+            self.assertEqual((code, "PASS" in out.getvalue()), (2, False))
+
     def test_cli(self):
         with contextlib.redirect_stdout(io.StringIO()):
             rc = nt.main([self.ledger.path, "acme", "text"])

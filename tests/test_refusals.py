@@ -163,6 +163,7 @@ CASES = {
         "a root cause that blames a person": lambda: retro(cause="Human error."),
         "a check that names no file or command": lambda: retro(check="More attention."),
         "a wider fix of \"n/a\"": lambda: retro(wider="n/a"),
+        "a retro that does not exist": lambda: tool("retro_gate", "gone.md"),
     },
     "lesson_lint.py": {
         "a page without the banned wording": lambda: lint("a fade of two seconds\n"),
@@ -197,6 +198,7 @@ CASES = {
         "a score that nobody read": lambda: panel(5, None),
         "graders who are far apart": lambda: panel(5, 2),
         "a panel file that is not JSON": lambda: (put("panel.json", "x"), tool("rubric_panel", "panel.json"))[1],
+        "a panel file that does not exist": lambda: tool("rubric_panel", "gone.json"),
     },
     "closure_merge.py": {
         "a closing line for a known id": lambda: merge(CLOSE % "T-1"),
@@ -208,11 +210,14 @@ CASES = {
         "one comment per block": lambda: comments("First.\n---\nSecond.\n"),
         "a comment that runs over two lines": lambda: comments("First\nand more.\n"),
         "a draft that does not exist": lambda: tool("lessons_to_gate", "gone.txt"),
+        "an empty draft": lambda: comments(" \n"),
     },
     "never_twice.py": {
         "an action that is not in the ledger": twice,
         "an action that was started and has no outcome yet": lambda: twice(intent()),
         "a ledger whose last line is cut off": lambda: twice(intent()[:-9]),
+        "a ledger that does not exist": lambda: tool("never_twice", "gone.jsonl", "acme", "hello"),
+        "an empty value for the account": lambda: (put("ledger.jsonl", ""), tool("never_twice", "ledger.jsonl", "", "hello"))[1],
     },
     "lane_lock.py": {
         "a lane that is free": lambda: tool("lane_lock", "lane.lock", "acquire", "--owner", "a"),
@@ -226,11 +231,14 @@ CASES = {
         "too soon after the last post": lambda: preflight(last_action_ts=9999),
         "a link in the text": lambda: preflight(text="see https://example.com"),
         "no text": lambda: preflight(text=""),
+        "a context file that does not exist": lambda: tool("preflight_gate", "gone.json"),
     },
     "handoff_bundle.py": {
         "a bundle as it was built": bundle,
         "a file changed after it was built": lambda: bundle(lambda: put(next(
             p for p in glob.glob("out/**/a.txt", recursive=True)), "two\n")),
+        "a bundle built from a folder that does not exist": lambda: (
+            tool("handoff_bundle", "build", "gone", "out", "--name", "b"), tool("handoff_bundle", "verify", "out"))[1],
     },
     "agent_roster.py": {
         "installed roles that match the source": roster,
@@ -246,6 +254,8 @@ HOOK = {
         "an address that is allowed": lambda t: t.program(),
         "a commit with another address": lambda t: (t.commit("b", author=push.BAD), t.program())[1],
         "a folder that is not a repository": lambda t: tool("commit_email_check", t.path),
+        "a folder inside another repository": lambda t: (put(os.path.join(t.r, "in", "x"), ""), tool("commit_email_check", os.path.join(t.r, "in")))[1],
+        "a range without a commit": lambda t: tool("commit_email_check", t.r, "--rev", "HEAD..HEAD"),
     },
     "hooks/pre-push": {
         "a commit with an address that is allowed": lambda t: t.pushed(),
@@ -255,6 +265,20 @@ HOOK = {
         "no Python on the machine": lambda t: t.pushed(python=False),
     },
 }
+
+
+# The README says that no check ends with exit code 0 when nothing was checked. One such case for each guard.
+NOTHING = {
+    "sha_verify.py": "an empty hash list", "verify_handoff.py": "a zip without a manifest",
+    "retro_gate.py": "a retro that does not exist", "lesson_lint.py": "a path that does not exist",
+    "post_lint.py": "an empty draft", "repo_check.py": "a folder that does not exist",
+    "repo_manifest.py": "an inventory that does not exist", "rubric_panel.py": "a panel file that does not exist",
+    "closure_merge.py": "a closing file that does not exist", "lessons_to_gate.py": "an empty draft",
+    "never_twice.py": "a ledger that does not exist", "preflight_gate.py": "a context file that does not exist",
+    "handoff_bundle.py": "a bundle built from a folder that does not exist", "agent_roster.py": "a folder that does not exist",
+    "commit_email_check.py": "a folder inside another repository", "hooks/pre-push": "no Python on the machine",
+}
+TAKES_NO_INPUT = {"lane_lock.py"}       # it takes or gives back a lane; a lock file that is not there means free
 
 
 def rows():
@@ -274,6 +298,11 @@ class Refusals(unittest.TestCase):
             codes = [r[2] for r in rows() if r[0] == guard]
             self.assertEqual(codes[0], 0, guard)
             self.assertTrue(len(codes) > 1 and 0 not in codes[1:], guard)
+
+    def test_every_guard_has_a_case_with_nothing_to_check_and_refuses_it(self):
+        codes = {r[:2]: r[2] for r in rows()}
+        self.assertEqual({r[0] for r in rows()}, set(NOTHING) | TAKES_NO_INPUT)
+        self.assertEqual([c for c in NOTHING.items() if not codes.get(c)], [])      # not on the page, or exit code 0
 
     def test_every_tool_is_in_the_table_or_named_as_no_guard(self):
         with open(os.path.join(ROOT, "docs", "REFUSALS.md"), encoding="utf-8") as f:

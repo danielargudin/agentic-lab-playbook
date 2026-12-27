@@ -178,7 +178,27 @@ class TheSources(unittest.TestCase):
         with self.assertRaises(facts.CannotCount):
             facts.tests(self.root)
 
+    def inventory(self, without=None):
+        for rel in ("docs/adr/0001-a.md", "skills/a/SKILL.md", "features/a/a.py", "tools/a.py"):
+            if not rel.startswith(without or "-"):
+                write(self.root, rel, "x\n")
+        write(self.root, "docs/INCIDENTS.md", "| Id |\n|---|\n" + ("" if without == "docs/INCIDENTS.md" else "| `one` | x |\n"))
+        write(self.root, "docs/REFUSALS.md", "| Guard | Case | Exit | It prints |\n|---|---|---|---|\n" + (
+            "" if without == "docs/REFUSALS.md" else "| `a.py` | good | 0 | `PASS` |\n| `a.py` | bad | 1 | `x` |\n"))
+
+    def test_a_missing_folder_or_an_empty_table_is_not_a_count_of_zero(self):
+        """Without docs/adr the script wrote "0 architecture decision records", and --check passed that."""
+        for without in ("docs/adr", "skills", "features", "tools", "docs/INCIDENTS.md", "docs/REFUSALS.md"):
+            with self.subTest(without), tempfile.TemporaryDirectory() as self.root:
+                self.inventory(without)
+                with self.assertRaises(facts.CannotCount):
+                    facts.inside(self.root)
+        with tempfile.TemporaryDirectory() as self.root:
+            self.inventory()
+            self.assertEqual(set(facts.inside(self.root).values()), {1})
+
     def test_rows_of_the_refusal_table_are_split_by_exit_code(self):
+        self.inventory()
         write(self.root, "docs/REFUSALS.md", "| Guard | Case | Exit | It prints |\n|---|---|---|---|\n"
                                            "| `a.py` | good | 0 | `PASS` |\n| `a.py` | bad | 1 | `x` |\n| `a.py` | worse | 2 | `y` |\n")
         write(self.root, "docs/INCIDENTS.md", "| Id |\n|---|\n| `one` | x |\n")

@@ -88,6 +88,14 @@ class HandoffBundleTests(unittest.TestCase):
         self.assertEqual(len(rows), 2)
         self.assertEqual(len(rows[0].split("\t")[0]), 64)
 
+    def test_a_bundle_without_a_file_is_not_a_pass(self):
+        """A mistyped source folder gave a bundle of no files, and `verify` passed it."""
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            hb.main(["build", os.path.join(self.root, "no-such-folder"), os.path.join(self.root, "b0"), "--name", "b0"])
+            code = hb.main(["verify", os.path.join(self.root, "b0")])
+        self.assertEqual((code, "RESULT: PASS" in out.getvalue()), (1, False))
+
     def test_cli_verify(self):
         self.build()
         with contextlib.redirect_stdout(io.StringIO()):
