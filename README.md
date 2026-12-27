@@ -4,7 +4,7 @@
 
 This repository holds the working rules of one small studio. In that studio AI coding agents do most of the work. One person owns the result. With the rules come small Python programs, with tests, that enforce some of them. One command undoes each fix listed here and shows that its test fails again.
 
-It is for a person or a small team that runs more than one AI agent session on the same files, accounts or queues and has seen agents say "done" without proof, post the same thing twice, or report old numbers.
+It is for a person or a small team that runs more than one AI agent session on the same files, accounts or queues. They have seen agents say "done" without proof, post the same thing twice, or report old numbers.
 
 When nothing was checked, the checks do not end with exit code 0. They print UNKNOWN for a value nobody read. They refuse to repeat an action whose result is unknown until somebody has read the live state. It is not a framework, an agent runtime, a benchmark or a product.
 
@@ -42,7 +42,7 @@ For each fault in [`docs/INCIDENTS.md`](docs/INCIDENTS.md), the command runs the
 - `NOT PROVEN`: a fault here. Please [open an issue](https://github.com/danielargudin/agentic-lab-playbook/issues/new/choose) with the line.
 - If your system has no `python` command, use `python3`, or `py` on Windows.
 
-## What it does not do, and what was never tested
+## Limits
 
 - **One studio.** The records cover about six weeks, November to December 2026. There is no control group. We have not measured whether agents make fewer mistakes with these rules.
 - **Private records.** The incident records behind the rules and the decision records are private. Numbers taken from them are labelled REPORTED in [`CLAIMS-AND-EVIDENCE.md`](CLAIMS-AND-EVIDENCE.md). They cannot be recounted from this repository.

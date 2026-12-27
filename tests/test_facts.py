@@ -48,7 +48,7 @@ class TheCommittedBlock(unittest.TestCase):
         with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
             text = f.read()
         heads = [x.split(":")[0] for x in re.findall(r"(?m)^## (.+)$", text)]
-        self.assertEqual(heads, ["Try it", "What it does not do, and what was never tested", "How it works", "What is inside",
+        self.assertEqual(heads, ["Try it", "Limits", "How it works", "What is inside",
                                  "Check it yourself", "Mistakes and corrections", "How this is made", "Related projects", "Licence"])
         self.assertLess(text.index(facts.START), text.index("\n## Try it"))
 

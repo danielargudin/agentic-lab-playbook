@@ -83,7 +83,7 @@ exact facts and other languages.
 - **CPU only:** works everywhere, slower. Fine for 3B to 8B for chat.
 - **GPU:** much faster when the model fits in VRAM. If it does not fit, llama.cpp can
   split: `-ngl N` offloads N layers to the GPU and runs the rest on CPU **[VERIFY]**.
-- **Apple Silicon:** unified memory, so the whole RAM pool counts. Good value for bigger models.
+- **Machines with unified memory:** the GPU and the CPU share the RAM, so the whole pool counts.
 
 ## 6. What a long context costs
 

@@ -19,7 +19,7 @@ import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 PAGE = os.path.join(ROOT, "docs", "INCIDENTS.md")
-KEYS = ("id", "what", "commit", "file", "test", "says")
+KEYS = ("id", "what", "commit", "file", "test", "says")      # "what" starts with the day of the fix commit
 LINUX_ONLY = {"hook-not-executable"}        # git for Windows runs a hook whatever its file mode
 ONLY = {"hook-not-executable": "mode", "hook-without-python": "text"}   # one commit fixed both; on Linux the first hides the second
 TRIES = {"same-intent-twice": 5}            # a race between processes: seen once in five runs is enough
@@ -59,6 +59,8 @@ def problem(row):
         return "no expected message"
     if git("merge-base", "--is-ancestor", commit, "HEAD")[0]:
         return "commit %s is not in the history of HEAD" % commit
+    if not row["what"].startswith("Fixed %s. " % git("log", "-1", "--format=%cs", commit)[1].decode().strip()):
+        return "the row does not start with the day of commit %s" % commit
     if git("diff", "--quiet", commit + "^", commit, "--", name)[0] != 1:
         return "commit %s did not change %s" % (commit, name)
     code, old = git("show", "%s^:%s" % (commit, name))
@@ -139,7 +141,7 @@ class Incidents(unittest.TestCase):
         for change, why in (({"says": "no such text"}, "another reason"), ({"says": " "}, "no expected message"),
                             ({"test": good["test"] + "_gone"}, "did not run"),
                             ({"test": "test_lane_lock.LaneLockTests.test_free_then_active_then_released"}, "old file the test passed"),
-                            ({"commit": "0" * 40}, "not in the history"), ({"file": "SECURITY.md"}, "did not change")):
+                            ({"commit": "0" * 40}, "not in the history"), ({"what": "Fixed 2026-01-01. x"}, "the day of commit"), ({"file": "SECURITY.md"}, "did not change")):
             with self.subTest(why):
                 self.assertIn(why, str(problem(dict(good, **change))))
 
