@@ -1,0 +1,176 @@
+"""The facts block of the README is counted by docs/facts.py, never typed. These tests hold that.
+
+The README of 2026-12-22 said 227 tests while 235 ran, and a later page gave a split of the tests that did not add
+up. Both were typed by hand. Here: the committed block has to equal a fresh count, a block that states another
+number fails, and a count that could not be made is exit 2, never a pass.
+"""
+import contextlib
+import io
+import os
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.join(ROOT, "docs"))
+import facts  # noqa: E402
+
+FIXED = {"tests": 41, "tests_in_tests": 30, "tests_in_features": 11, "coverage_floor": 90,
+         "systems": {"Ubuntu": ["3.10"], "Windows": ["3.12"]}, "version": "1.2.3", "released": "2026-01-31",
+         "unreleased_sections": 1, "required_imports": [], "optional_imports": [],
+         "inside": {"adrs": 1, "skills": 2, "features": 3, "tools": 4, "incidents": 5, "refused": 6, "accepted": 7}}
+
+
+def run(argv):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = facts.main(argv)
+    return code, out.getvalue() + err.getvalue()
+
+
+def write(folder, rel, text):
+    path = os.path.join(folder, *rel.split("/"))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+class TheCommittedBlock(unittest.TestCase):
+    def test_the_readme_states_what_a_fresh_count_gives(self):
+        code, said = run(["--check"])
+        self.assertEqual(code, 0, said)
+        self.assertIn("RESULT: PASS", said)
+
+    def test_the_block_stands_before_the_first_long_section(self):
+        """Facts and limits come before the method and before any praise."""
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertLess(text.index(facts.START), text.index("\n## Limits"))
+        self.assertLess(text.index("\n## Limits"), text.index("\n## The method"))
+
+
+class CheckAndWrite(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = self.tmp.name
+        patch = mock.patch.object(facts, "build", return_value=FIXED)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.block = facts.render(FIXED)
+
+    def readme(self, text):
+        write(self.root, "README.md", text)
+
+    def test_an_equal_block_passes(self):
+        self.readme("# x\n\n" + self.block + "\n\nmore\n")
+        self.assertEqual(run(["--root", self.root, "--check"])[0], 0)
+
+    def test_another_number_in_the_block_fails(self):
+        self.readme("# x\n\n" + self.block.replace("Ran 41 tests", "Ran 40 tests") + "\n")
+        code, said = run(["--root", self.root, "--check"])
+        self.assertEqual(code, 1, said)
+        self.assertIn("RESULT: FAIL", said)
+        self.assertNotIn("RESULT: PASS", said)
+
+    def test_a_readme_without_the_block_is_exit_2_not_a_pass(self):
+        for text in ("# x\n", "# x\n" + facts.START + "\n", "# x\n" + facts.END + "\n" + facts.START + "\n",
+                     self.block + "\n" + self.block + "\n"):
+            self.readme(text)
+            for flag in ("--check", "--write"):
+                code, said = run(["--root", self.root, flag])
+                self.assertEqual(code, 2, (flag, text[:40]))
+                self.assertNotIn("RESULT: PASS", said)
+
+    def test_a_missing_readme_or_root_is_exit_2(self):
+        self.assertEqual(run(["--root", self.root, "--check"])[0], 2)
+        for value in ("", "  ", os.path.join(self.root, "no-such-folder")):     # an unset shell variable
+            self.assertEqual(run(["--root", value, "--check"])[0], 2, value)
+
+    def test_write_replaces_the_block_and_nothing_else(self):
+        self.readme("# x\n\nabove\n\n" + facts.START + "\nold text\n" + facts.END + "\n\nbelow\n")
+        self.assertEqual(run(["--root", self.root, "--write"])[0], 0)
+        with open(os.path.join(self.root, "README.md"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), "# x\n\nabove\n\n" + self.block + "\n\nbelow\n")
+        self.assertEqual(run(["--root", self.root, "--check"])[0], 0)
+
+    def test_every_counted_value_is_in_the_block(self):
+        for value in ("| 41 |", "under 90%", "Ubuntu with Python 3.10; Windows with Python 3.12", "1.2.3 on 2026-01-31",
+                      "1 changelog section not yet released", "Python standard library only",
+                      "(30 in `tests/`, 11 in `features/`)", "1 architecture decision records", "2 `SKILL.md` files",
+                      "3 small standard-library reference implementations", "4 command-line tools", "5 incidents",
+                      "6 refused cases next to 7 accepted ones"):
+            self.assertIn(value, self.block)
+
+    def test_an_import_from_outside_is_named_in_the_block(self):
+        block = facts.render(dict(FIXED, required_imports=["tools/a.py: requests"], optional_imports=["tests/t.py: yaml"]))
+        self.assertIn("1 required imports from outside the standard library (tools/a.py: requests)", block)
+        self.assertIn("1 optional import, skipped when absent (tests/t.py: yaml)", block)
+        self.assertNotIn("standard library only", block)
+
+
+class TheSources(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = self.tmp.name
+
+    def test_the_real_workflow_file_is_read_whole(self):
+        floor, systems = facts.workflow(ROOT)
+        with open(os.path.join(ROOT, ".github", "workflows", "tests.yml"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertEqual(sum(len(v) for v in systems.values()), text.count("- {os:"))
+        self.assertIn("--fail-under=%d" % floor, text)
+
+    def test_two_coverage_floors_or_no_matrix_cannot_be_counted(self):
+        for text in ("run: coverage report --fail-under=90\n",
+                     '- {os: ubuntu-latest, python: "3.12"}\n--fail-under=90\n--fail-under=80\n'):
+            write(self.root, ".github/workflows/tests.yml", text)
+            with self.assertRaises(facts.CannotCount):
+                facts.workflow(self.root)
+
+    def test_changelog_and_citation_have_to_agree(self):
+        write(self.root, "CHANGELOG.md", "# Changelog\n\n## Unreleased - 2026-02-01\n- x\n\n## 1.2.3 - 2026-01-31\n- y\n")
+        write(self.root, "CITATION.cff", "version: 1.2.3\n")
+        self.assertEqual(facts.release(self.root), ("1.2.3", "2026-01-31", 1))
+        write(self.root, "CITATION.cff", "version: 1.2.2\n")
+        with self.assertRaises(facts.CannotCount):
+            facts.release(self.root)
+        write(self.root, "CHANGELOG.md", "# Changelog\n\n## Unreleased\n- x\n")
+        with self.assertRaises(facts.CannotCount):
+            facts.release(self.root)
+
+    def test_imports_from_outside_are_found_and_optional_ones_told_apart(self):
+        write(self.root, "tools/a.py", "import os, json\nimport requests\nfrom b import thing\nfrom . import c\n")
+        write(self.root, "tools/b.py", "thing = 1\n")
+        write(self.root, "tests/test_a.py", "import a\ntry:\n    import yaml\nexcept ImportError:\n    yaml = None\n"
+                                           "try:\n    import numpy\nexcept ValueError:\n    pass\n")
+        self.assertEqual(facts.other_imports(self.root), (["tests/test_a.py: numpy", "tools/a.py: requests"],
+                                                          ["tests/test_a.py: yaml"]))
+
+    def test_this_repository_needs_nothing_from_outside(self):
+        self.assertEqual(facts.other_imports(ROOT)[0], [])
+
+    def test_a_test_file_that_does_not_load_is_not_counted_as_one_test(self):
+        write(self.root, "tests/test_ok.py", "import unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\n")
+        self.assertEqual(facts.tests(self.root), (1, 1, 0))
+        write(self.root, "tests/test_broken.py", "import no_such_module_anywhere\n")
+        with self.assertRaises(facts.CannotCount):
+            facts.tests(self.root)
+
+    def test_no_tests_at_all_cannot_be_counted(self):
+        os.makedirs(os.path.join(self.root, "tests"))
+        with self.assertRaises(facts.CannotCount):
+            facts.tests(self.root)
+
+    def test_rows_of_the_refusal_table_are_split_by_exit_code(self):
+        write(self.root, "docs/REFUSALS.md", "| Guard | Case | Exit | It prints |\n|---|---|---|---|\n"
+                                           "| `a.py` | good | 0 | `PASS` |\n| `a.py` | bad | 1 | `x` |\n| `a.py` | worse | 2 | `y` |\n")
+        write(self.root, "docs/INCIDENTS.md", "| Id |\n|---|\n| `one` | x |\n")
+        got = facts.inside(self.root)
+        self.assertEqual((got["refused"], got["accepted"], got["incidents"]), (2, 1, 1))
+
+
+if __name__ == "__main__":
+    unittest.main()
