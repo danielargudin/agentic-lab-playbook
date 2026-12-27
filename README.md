@@ -9,7 +9,7 @@ It is for a person or a small team that runs more than one AI agent session on t
 When nothing was checked, the checks do not end with exit code 0. They print UNKNOWN for a value nobody read. They refuse to repeat an action whose result is unknown until somebody has read the live state. It is not a framework, an agent runtime, a benchmark or a product.
 
 <!-- facts: written by docs/facts.py, do not edit by hand -->
-**Facts**, written by `python docs/facts.py` and checked by the tests: 399 tests (264 in `tests/`, 135 in `features/`); CI measures 93% line and branch coverage of `tools/` on Linux and fails under 91%; CI runs the tests on Linux (Python 3.10, 3.12, 3.13) and Windows (Python 3.12); last release 0.4.0 on 2026-12-22; changelog sections after it, not released: 3; 10 architecture decision records, 12 `SKILL.md` files, 10 reference programs, 12 command-line tools; 13 faults of the code listed, each held by a test; 66 refused and 17 accepted cases; no dependencies, Python 3.10 or newer; used only if installed: yaml in tests/test_workflow.py
+**Facts**, written by `python docs/facts.py` and checked by the tests: 405 tests (266 in `tests/`, 139 in `features/`); CI measures 93% line and branch coverage of `tools/` on Linux and fails under 91%; CI runs the tests on Linux (Python 3.10, 3.12, 3.13) and Windows (Python 3.12); last release 0.4.0 on 2026-12-22; changelog sections after it, not released: 3; 10 architecture decision records, 12 `SKILL.md` files, 10 reference programs, 12 command-line tools; 13 faults of the code listed, each held by a test; 69 refused and 17 accepted cases; no dependencies, Python 3.10 or newer; used only if installed: yaml in tests/test_workflow.py
 <!-- /facts -->
 
 ## Try it: one command, nothing to install

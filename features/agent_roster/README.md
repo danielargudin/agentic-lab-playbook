@@ -45,7 +45,7 @@ Triggers are plain words separated by `|`: `word`, `word*` (starts with), `^word
 - It refuses everything when one installed file was changed outside the source, and prints that file's hash. Carry the change into the source, or accept the loss with `--accept HASH`; the old text stays in the backup.
 - Files it did not install are listed and left alone.
 - If a write fails, the files already written are put back. If the process is killed, the next run stops and prints the right rollback command.
-- Records and backups are in `agent-roster-state` beside the target folder. A rollback moves added roles there; role files are never deleted. If it meets a file held open, it stops, says that it is partly done and prints the command to repeat.
+- Records and backups are in `agent-roster-state/<name of the target folder>`, beside the target folder. Two targets in the same folder keep separate records. A rollback moves added roles there; role files are never deleted. If it meets a file held open, it stops, says that it is partly done and prints the command to repeat.
 - A role that you removed from the source stays installed and counts as drift until you delete it by hand.
 
 ## Measure before you trust it

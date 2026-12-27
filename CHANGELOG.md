@@ -19,7 +19,8 @@
 - Fixed: a passing test run printed three error lines (`fatal: cannot change to ...`, `INPUT ERROR (nothing written)` twice), from two tests that let a refused case write to the screen. The tests now catch the message and require it.
 - Changed: the pull request template asks who tried to break the change, other than its author. "Not reviewed" is an allowed answer.
 - Changed: `REPO-MANIFEST.json` names `docs/INCIDENTS.md` and `docs/CORRECTIONS.md` as entry points, not the removed scorecard.
-- Tests: 399 (was 362).
+- Fixed: `lesson_lint` and `repo_check` printed PASS for a folder whose only page is blank, and `agent_roster` said "no drift" for a source without a role. All three now exit with 2.
+- Tests: 405 (was 365).
 
 ## Unreleased - 2026-12-23
 - Added: line and branch coverage in CI, with a floor.
@@ -45,7 +46,8 @@
 - Added: a receipt of which skills Claude Code lists: 12 of 12 when they are copied to `.claude/skills/` or given with `--plugin-dir`, 0 of 12 when the clone is only opened. A test checks the structure of each `SKILL.md` in a clean clone.
 - Fixed (found by that test): the description of the skill `post-preflight` had a colon without quotes, which a strict YAML reader refuses. Claude Code had read it anyway.
 - Added: `features/agent_roster`, a Claude Code hook that suggests a specialist for a generic agent launch, one source for role files (install, drift check, rollback), a scorecard and a held-out test of the suggestions; and `docs/CASE-STUDY-AGENT-ROUTING.md`, with what did not work.
-- Tests: 362 (was 273).
+- Fixed before release: in `agent_roster`, two target folders beside each other shared one install record, so a rollback of one could move out a file made by hand. Each target has its own record now. The scorecard left out launches of a reviewer whose work goes to another reviewer.
+- Tests: 365 (was 273).
 
 ## Unreleased - 2026-12-22
 - Fixed: `lesson_lint` and `repo_check` printed PASS and exited 0 for a path that does not exist, or when there was nothing to scan. Both now exit 2.

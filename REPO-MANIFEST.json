@@ -288,7 +288,7 @@
       "id": "A2",
       "status": "VERIFIED",
       "status_text": "VERIFIED",
-      "claim": "`python -m pytest -q tests` collects only the tests in `tests/`, not the 399 total: it does not load the ones in `features/`."
+      "claim": "`python -m pytest -q tests` collects only the tests in `tests/`, not the 405 total: it does not load the ones in `features/`."
     },
     {
       "id": "A3",

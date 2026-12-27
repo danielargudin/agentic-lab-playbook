@@ -272,6 +272,29 @@ class Install(Base):
         safety = out.strip().rsplit(" in ", 1)[1]
         self.assertEqual(ar.read(os.path.join(safety, "files", "writer.md")), "edited\n")
 
+    def test_two_targets_in_one_folder_share_no_record(self):
+        """One record for both: a rollback of the first moved out a file made by hand, because the second has a role of that name."""
+        other = os.path.join(self.d, "live", "agents-b")
+        put(os.path.join(self.live, "writer.md"), "by hand\n")
+        saved = self.backup_in(self.install("--accept", ar.digest("by hand\n"))[1])
+        put(os.path.join(self.live, "extra.md"), "by hand too\n")
+        put(os.path.join(self.source, "roles", "extra.md"), "---\nname: extra\ndescription: d\n---\nDo it.\n")
+        with open(os.path.join(self.source, "roster.tsv"), "a", encoding="utf-8") as f:
+            f.write("extra\tExtra\textra\treviewer\n")
+        self.edit("reviewer.md", "More.\n")
+        self.assertEqual(self.cmd("install", "--target", other, "--apply")[0], 0)
+        self.assertIn("update: reviewer.md", self.cmd("check", "--target", self.live)[1])      # not "changed outside the source"
+        code, out = run("rollback", saved)
+        self.assertEqual((code, self.bytes()), (0, {"writer.md": b"by hand\n", "extra.md": b"by hand too\n"}))
+        self.assertIn("kept extra.md", out)
+        self.assertEqual(self.cmd("check", "--target", other)[0], 0)
+
+    def test_a_cut_off_install_stops_only_its_own_target(self):
+        self.install()
+        put(ar.Target(self.live).pending_file, '{"backup": "x", "files": {}}')
+        self.assertEqual(self.check(), 1)
+        self.assertEqual(self.cmd("install", "--target", os.path.join(self.d, "live", "agents-b"), "--apply")[0], 0)
+
     def test_a_rollback_that_stops_half_way_says_so_and_can_be_repeated(self):
         old = {f: b"mine\n" for f in ("reviewer.md", "writer.md")}
         for f in old:
@@ -318,7 +341,7 @@ class Install(Base):
 
     def test_nothing_to_write_makes_no_backup(self):
         self.install()
-        folder = os.path.join(self.d, "live", "agent-roster-state", "backups")
+        folder = os.path.join(self.d, "live", "agent-roster-state", "agents", "backups")
         n = len(os.listdir(folder))
         self.assertIn("nothing to write", self.install()[1])
         self.assertEqual(len(os.listdir(folder)), n)
@@ -480,6 +503,13 @@ class Measuring(Base):
         self.assertIn(["launches of reviewers: 1"], lines)
         self.assertIn(["never launched: systems-engineer, web-operator, data-analyst"], lines)
         self.assertIn(["lines that could not be read: 1"], lines)
+
+    def test_a_reviewer_who_is_reviewed_by_another_role_has_a_separate_reviewer(self):
+        roster = [{"role": r, "reviewer": by} for r, by in (("writer", "reviewer"), ("reviewer", "senior"), ("senior", "senior"))]
+        log = ['{"ts": "2026-01-01T10:00:00Z", "role": "%s", "source": "named"}' % r for r in ("writer", "reviewer", "senior")]
+        out = ar.scorecard(log, roster)[0]
+        self.assertIn(["launches of roles that have a separate reviewer: 2"], out)
+        self.assertIn(["launches of reviewers: 2"], out)
 
     def test_an_unreadable_log_is_an_error_not_a_zero(self):
         put(os.path.join(self.d, "log"), "nothing\n")
