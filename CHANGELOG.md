@@ -19,7 +19,11 @@
 - Added: two limits of the commit e-mail check are now written down (`mergetag`, `--force`).
 - **Fixed, may need action:** an empty option value (a shell variable that was not set) skipped a check and the tool said PASS: `repo_check --deny-file ""` ran without the deny list, `verify_handoff --sha256 ""` did not compare, and `post_lint --text-file ""` read standard input instead. All three now refuse, and so do `repo_manifest --check ""` (which compared nothing and exited 0), `--write ""` and `sha_verify check --root ""`.
 - Fixed: the tree screen did not read the names or messages of tags, so a private string in an annotated tag could be pushed. It now screens the names and messages of local tags (bypasses are listed in `docs/LIMITS.md`); an old local tag with such a string stops the next push until it is made again.
-- Tests: 301 (was 273).
+- Added: `docs/INCIDENTS.md`, seven faults of this repository with the fix commit and today's test, which fails when the old file comes back. `python tests/test_incidents.py` checks both.
+- Added: `docs/REFUSALS.md`, what each guard refuses. `tests/test_refusals.py` runs every row through the real command.
+- Added: a receipt of which skills Claude Code lists: 12 of 12 when they are copied to `.claude/skills/` or given with `--plugin-dir`, 0 of 12 when the clone is only opened. A test checks the structure of each `SKILL.md` in a clean clone.
+- Fixed (found by that test): the description of the skill `post-preflight` had a colon without quotes, which a strict YAML reader refuses. Claude Code had read it anyway.
+- Tests: 319 (was 273).
 
 ## Unreleased - 2026-12-22
 - Fixed: `lesson_lint` and `repo_check` printed PASS and exited 0 for a path that does not exist, or when there was nothing to scan. Both now exit 2.
