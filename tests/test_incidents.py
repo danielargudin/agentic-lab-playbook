@@ -4,7 +4,7 @@
 
 For one row it copies the tracked files to a temporary folder and runs the named test there (it has to pass), then puts
 back the file as it was just before the fix commit, with its old file mode, and runs the test again. It has to fail with
-an AssertionError that holds the text in the last column. Any other error, or a test that did not run, is not proof.
+an AssertionError that holds the text in the last column (" ... " separates parts that all have to be there). Any other error, or a test that did not run, is not proof.
 """
 import glob
 import os
@@ -82,7 +82,7 @@ def problem(row):
                 break
     if result != "failed":
         return "with the old file the test %s: %s" % (result, said)
-    return None if row["says"] in said else "the test failed for another reason: " + said
+    return None if all(part in said for part in row["says"].split(" ... ")) else "the test failed for another reason: " + said
 
 
 def main():

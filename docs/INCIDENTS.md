@@ -6,11 +6,11 @@ Each row is one chain: what went wrong, the commit that fixed it, and the test i
 
 | Id | What went wrong | Fixed in | File | Test | With the old file the test says |
 |---|---|---|---|---|---|
-| `hook-not-executable` | On Linux the pre-push hook never ran after the `cp` in the install line: the file was not marked as executable, so git ignored it and pushed. | `e817a55` | `tools/hooks/pre-push` | `test_commit_email_check.RealPush.test_the_hook_stops_another_address_before_anything_is_sent` | `(0, True) != (1, False)` |
+| `hook-not-executable` | On Linux the pre-push hook never ran after the `cp` in `tools/README.md`: the file was not marked as executable, so git ignored it and pushed. | `e817a55` | `tools/hooks/pre-push` | `test_commit_email_check.RealPush.test_the_hook_stops_another_address_before_anything_is_sent` | `(0, True) != (1, False)` |
 | `hook-without-python` | The same hook let the push through when it found no Python to check with. | `e817a55` | `tools/hooks/pre-push` | `test_commit_email_check.RealPush.test_the_hook_stops_the_push_if_it_finds_no_python` | `(0, True) != (1, False)` |
 | `pull-request-not-checked` | The commit e-mail check in CI passed pull requests without looking at their commits: CI checks them out without a local branch, and only branches and tags were read. | `8e25172` | `tools/commit_email_check.py` | `test_commit_email_check.Tests.test_commit_on_no_local_branch_is_scanned` | `Lists differ: [] != [` |
 | `cut-off-lock-line` | A lock line cut off by a writer that died swallowed the next line, so a release was lost and the lane stayed held. | `b099c15` | `features/lane_lock/lane_lock.py` | `test_lane_lock.LaneLockTests.test_cut_off_line_does_not_swallow_the_next_one` | `'STALE' != 'FREE'` |
-| `same-intent-twice` | Six processes that started together could each record the same intent, in the ledger whose one job is to allow it once. | `30206db` | `features/never_twice/never_twice.py` | `test_never_twice.ConcurrencyAndCrashTests.test_parallel_processes_record_one_intent_only` | `!= 1 : ['` |
+| `same-intent-twice` | Six processes that started together could each record the same intent, in the ledger whose one job is to allow it once. | `30206db` | `features/never_twice/never_twice.py` | `test_never_twice.ConcurrencyAndCrashTests.test_parallel_processes_record_one_intent_only` | `!= 1 : [' ... 'WON'` |
 | `missing-path-passes` | `lesson_lint` printed PASS for a path that does not exist. | `4b77997` | `tools/lesson_lint.py` | `test_lesson_lint.NothingScannedTests.test_missing_path_exit_2` | `0 != 2 : RESULT: PASS` |
 | `empty-option-passes` | `repo_check --deny-file ""`, as an unset shell variable gives it, ran without the deny list and printed PASS. | `f4676d0` | `tools/repo_check.py` | `test_repo_check.NothingCheckedTests.test_an_empty_deny_file_value_exits_2` | `0 != 2 : RESULT: PASS` |
 
@@ -26,7 +26,7 @@ For each row it looks up the commit, copies the repository to a temporary folder
 
 - The first row can only fail on Linux; on Windows it is reported as skipped, because git there runs the hook whatever its file mode.
 - One commit fixed both hook rows, and on Linux the first fault hides the second. So the first row puts back only the old file mode, and the second only the old text.
-- `same-intent-twice` is a race, so the old file may be tried up to five times until it shows. The number before `!= 1` is how many processes recorded the intent; we have seen 3 and 6.
+- `same-intent-twice` is a race, so the old file may be tried up to five times until it shows. Both parts of its text have to be there: with a winner in the list, a count other than 1 can only be too many. The number before `!= 1` is how many processes recorded the intent; we have seen 3 and 6.
 - In the other rows the old file is the whole file from just before the fix, so it also lacks later changes. That is why the text of the failure has to match.
 
 ## What they have in common

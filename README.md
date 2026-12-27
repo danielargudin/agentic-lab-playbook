@@ -70,7 +70,7 @@ python -W error::ResourceWarning -m unittest discover -s tests   # 319 tests: 12
 python tools/vram_calc.py --params 8 --quant q4_k_m --context 8192 --layers 32 --kv-heads 8 --head-dim 128 --vram 12
 ```
 
-Expect `Ran 319 tests ... OK (skipped=1)` (one test is skipped on the author's machine) in a few minutes (2 minutes 20 on the author's machine on 2026-12-27, with other jobs running; most of it is real `git push` runs and old files put back). Use `python3` or `py` if `python` is not on your PATH; the CI matrix and the versions actually run are listed in [`SCORECARD.md`](SCORECARD.md). The vram command ends with `verdict : FITS COMFORTABLY (57% of VRAM)`.
+Expect `Ran 319 tests ... OK (skipped=1)` (one test is skipped on the author's machine, two in CI) in a few minutes (2 minutes 20 on the author's machine on 2026-12-27, with other jobs running; most of it is real `git push` runs and old files put back). Use `python3` or `py` if `python` is not on your PATH; the CI matrix and the versions actually run are listed in [`SCORECARD.md`](SCORECARD.md). The vram command ends with `verdict : FITS COMFORTABLY (57% of VRAM)`.
 
 Windows PowerShell: the commands above are single-line and run as written (the only change is `py` or `python` for `python3`). For the multi-line and `<`-redirect examples in the guides, PowerShell versions are given next to them (see section 6 and 7 of [`guides/RECIPES.md`](guides/RECIPES.md)); the KV-cache lines printed there are checked by a test.
 
