@@ -1,0 +1,54 @@
+{
+ "utc": "2026-12-27T06:30:24+00:00",
+ "commit": "f5b703ddff05db2dc907a29a2e258c38c87ce627",
+ "claude_code_version": [
+  "2.1.265"
+ ],
+ "signed_in": false,
+ "system": "win32",
+ "skills": {
+  "domain-modeling": "dfdbe421e85a2752",
+  "five-questions-speed-claims": "991d372737a059d8",
+  "grill-with-ledger": "f753248edd62bb3c",
+  "post-preflight": "05f303a12d795f36",
+  "red-seat": "5ad837b54b92caad",
+  "retro-to-gate": "449c0d33aff62344",
+  "split-a-monster-task": "88a2de1ae04c380c",
+  "teach": "fad2388b70407b71",
+  "to-handoff": "234daa9c69b3a0de",
+  "to-spec": "13e9d885bc18932b",
+  "unslop-the-claims": "6fec0d415eecba23",
+  "verify-handoff": "4088c5071008ade4"
+ },
+ "listed": {
+  "clone as it is": [],
+  "copied to .claude/skills": [
+   "domain-modeling",
+   "five-questions-speed-claims",
+   "grill-with-ledger",
+   "post-preflight",
+   "red-seat",
+   "retro-to-gate",
+   "split-a-monster-task",
+   "teach",
+   "to-handoff",
+   "to-spec",
+   "unslop-the-claims",
+   "verify-handoff"
+  ],
+  "--plugin-dir": [
+   "domain-modeling",
+   "five-questions-speed-claims",
+   "grill-with-ledger",
+   "post-preflight",
+   "red-seat",
+   "retro-to-gate",
+   "split-a-monster-task",
+   "teach",
+   "to-handoff",
+   "to-spec",
+   "unslop-the-claims",
+   "verify-handoff"
+  ]
+ }
+}

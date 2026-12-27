@@ -6,6 +6,14 @@
 
 The third column is the start of the sha256 of the `SKILL.md` that was read. `tests/test_receipts.py` fails when a skill changes after its receipt, when a skill is missing in the table, or when the receipt does not name the skill.
 
+**Do they load?** All twelve are listed by Claude Code, but not by opening a clone. On 2026-12-27 version 2.1.265 (Windows) was started three times on a clean clone, with an empty configuration and not signed in, so no model answered:
+
+- in the clone as it is: 0 of 12, because `skills/` is not a folder it looks in;
+- in a project with the skill folders copied to `.claude/skills/`, as the README says: 12 of 12;
+- with `--plugin-dir <clone>`: 12 of 12.
+
+The lists are in [skill-load.json](skill-load.json); [skill_load_check.py](skill_load_check.py) makes them again if you have the program. CI does not have it. There, `tests/test_skills_load.py` checks only the structure of each `SKILL.md` in a clean clone, and that the receipt was made from the same files. Listed means that the program found and read the skill, not that anybody used it.
+
 | Skill | Work receipt | SKILL.md | What was done |
 |---|---|---|---|
 | `domain-modeling` | not exercised here | - | - |
