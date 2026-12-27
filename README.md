@@ -6,7 +6,7 @@ This repository holds the working rules of one small studio. In that studio AI c
 
 ## Try it
 
-The command needs git and Python 3.10 or newer in a clone of the repository, not a zip download. A zip download has no history. It installs nothing and took 12 seconds in a fresh clone on the author's Windows machine on 2026-12-27.
+The command needs git and Python 3.10 or newer in a clone of the repository, not a zip download. A zip download has no history. It installs nothing and took 17 seconds in a fresh clone on the author's Windows machine on 2026-12-27.
 
 ```console
 $ git clone https://github.com/danielargudin/agentic-lab-playbook.git
@@ -41,7 +41,7 @@ The command reads the faults listed in [`docs/INCIDENTS.md`](docs/INCIDENTS.md),
 Counted by [`docs/facts.py`](docs/facts.py); CI fails when this block and the count differ. `python -W error::ResourceWarning -m unittest discover -s tests` prints `Ran 386 tests` (255 in `tests/`, 131 in `features/`). Inside: 10 architecture decision records, 12 `SKILL.md` files, 10 small standard-library reference implementations, 12 command-line tools, 8 incidents with a test that guards the fix, and 57 refused cases next to 17 accepted ones.
 <!-- facts:end -->
 
-On 2026-12-27 the command that runs every test took 2 minutes 30 seconds on the author's machine (383 tests then; Windows, Python 3.14, other jobs running). Most of that time is real `git push` runs into temporary repositories and old files put back.
+On 2026-12-27 the command that runs every test took 2 minutes 24 seconds in a fresh clone on the author's machine (386 tests then; Windows, Python 3.14, other jobs running). Most of that time is real `git push` runs into temporary repositories and old files put back.
 
 ## Limits
 
