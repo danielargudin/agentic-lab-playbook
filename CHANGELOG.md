@@ -11,6 +11,7 @@
 - Removed: the picture at the top of the README (`assets/hero.png`). It held counts that no script could keep right, and how it was made was not recorded. Claim D3 goes with it.
 - Removed from the README: three badges that nothing checked, the line that asked for a star, and the table "What is distinctive here".
 - Fixed: in a copy without git history (a download), `python tests/test_incidents.py` printed NOT PROVEN for every row and did not mention the history. In a copy that lay in a folder of another repository, git answered for that repository and the test run failed ten times. The check now prints COULD NOT CHECK and exits with 2, and the test run skips. `docs/INCIDENTS.md` has the row.
+- Fixed: a passing test run printed three error lines (`fatal: cannot change to ...`, `INPUT ERROR (nothing written)` twice), from two tests that let a refused case write to the screen. The tests now catch the message and require it.
 - Changed: the pull request template asks who tried to break the change, other than its author. "Not reviewed" is an allowed answer.
 - Changed: `REPO-MANIFEST.json` names `docs/INCIDENTS.md` and `docs/CORRECTIONS.md` as entry points, not the removed scorecard.
 - Tests: 386 (was 362).

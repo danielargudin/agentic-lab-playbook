@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import io
 
 TOOLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools")
@@ -103,7 +103,10 @@ class Tests(Repo):
             self.commit("b", author=BAD)
             self.assertEqual(cec.main([self.r]), 1)
             self.assertNotIn(BAD, out.getvalue())
-        self.assertEqual(cec.main([os.path.join(self.r, "nope")]), 2)
+        said = io.StringIO()                 # the message goes to stderr; a passing run must not show it
+        with redirect_stderr(said):
+            self.assertEqual(cec.main([os.path.join(self.r, "nope")]), 2)
+        self.assertIn("commit_email_check:", said.getvalue())
 
 
 class PushRepo(Repo):
