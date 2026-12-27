@@ -9,11 +9,9 @@ Read this before adopting anything. It is deliberately blunt.
 - **No outside review.** No person other than the owner has reviewed this repository, and it has had no security audit. Until 2026-12-27 a file here held our own grade of it (4.74 out of 5); a reader could not check a grade, so the file is removed ([`CORRECTIONS.md`](CORRECTIONS.md)).
 - **No outside use that we know of.** On 2026-12-27: 0 stars, 0 forks, no issue or pull request from anyone but the owner's account.
 - **Review by a different agent is a habit, not a check.** Nothing in this repository can tell who reviewed a change. Of the 18 pull request descriptions up to 2026-12-27, two (11, 18) say what an agent's review found, and three (6, 13, 16) only ask for a review or say that one is pending. The other 13 do not mention one. The branch `main` is not protected: GitHub does not refuse a merge while a check fails.
-- **The automated review sees the first version only.** Codex, OpenAI's review bot, read 16 of those 18 pull requests when they were opened and stopped on two (14, 15) at its usage limit. It left eight findings on five of them (3, 10, 12, 17, 18). No finding has a written answer on its pull request. Four are fixed; these four are open on 2026-12-27:
+- **The automated review sees the first version only.** Codex, OpenAI's review bot, read 16 of those 18 pull requests when they were opened and stopped on two (14, 15) at its usage limit. It left eight findings on five of them (3, 10, 12, 17, 18). The three on 18 have a written answer there; the other five have none. Six are fixed; these two are open on 2026-12-27:
   - [3](https://github.com/danielargudin/agentic-lab-playbook/pull/3#discussion_r5019609167): an extra private rule that also matches the made-up leak in `test_scan_would_catch_a_planted_leak` makes that test fail on a clean tree.
   - [12](https://github.com/danielargudin/agentic-lab-playbook/pull/12#discussion_r5036539894): if the name of a git worktree folder holds a line break, the tree screen does not find the extra private rules in it.
-  - [18](https://github.com/danielargudin/agentic-lab-playbook/pull/18#discussion_r5065519725): `agent_roster` keeps one record for all target folders with the same parent, so an install into one can lose what it knew about the other.
-  - [18](https://github.com/danielargudin/agentic-lab-playbook/pull/18#discussion_r5065519728): the scorecard of `agent_roster` does not count a reviewer role that has a reviewer of its own.
 
 ## Code limits
 
