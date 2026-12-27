@@ -4,3 +4,4 @@ __pycache__/
 /tests/fixtures/untracked_*
 .coverage
 .coverage.*
+/features/agent_roster/demo/

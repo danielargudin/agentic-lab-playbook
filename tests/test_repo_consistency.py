@@ -42,10 +42,10 @@ class CountsMatchDocs(unittest.TestCase):
         skills = tracked("skills/*/SKILL.md")
         features = [d for d in glob.glob(os.path.join(ROOT, "features", "*")) if os.path.isdir(d)]
         tools = [f for f in tracked("tools/*.py")]
-        self.assertEqual((len(adrs), len(skills), len(features), len(tools)), (10, 12, 9, 12))
+        self.assertEqual((len(adrs), len(skills), len(features), len(tools)), (10, 12, 10, 12))
         readme = read(os.path.join(ROOT, "README.md"))
         for needle in ("10 architecture decision records", "12 `SKILL.md` files",
-                       "9 small standard-library reference implementations"):
+                       "10 small standard-library reference implementations"):
             self.assertIn(needle, readme)
 
     def test_stated_test_totals_are_the_real_ones(self):

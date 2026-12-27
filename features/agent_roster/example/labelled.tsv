@@ -1,0 +1,25 @@
+description	role
+Fix the login test	systems-engineer
+Refactor the import script	systems-engineer
+Find the bug in the date parser	systems-engineer
+Repo clean-up, wave 2	systems-engineer
+Make the nightly job survive a restart	systems-engineer
+Database migration for orders	systems-engineer
+Review the parser change	reviewer
+Check the invoice totals	reviewer
+Recheck after the fixes	reviewer
+Audit the release checklist	reviewer
+Verify the numbers in the article	reviewer
+Is the new page safe to ship?	reviewer
+Post the release announcement	web-operator
+Upload the price list	web-operator
+Schedule three posts	web-operator
+Fill in the vendor form	web-operator
+Write the release notes	writer
+Draft a blog article on backups	writer
+Documentation for the import script	writer
+Make the newsletter friendlier	writer
+Count failed jobs per week	data-analyst
+Chart of sign-ups from the csv	data-analyst
+Which plan do people leave?	data-analyst
+Measure page load times	data-analyst

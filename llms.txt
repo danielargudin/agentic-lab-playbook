@@ -26,7 +26,8 @@
 - [docs/adr/0009-unknown-is-not-zero-reporting.md](docs/adr/0009-unknown-is-not-zero-reporting.md): UNKNOWN is not zero
 
 ## Reference code (tested, stdlib only)
-- [features/README.md](features/README.md): never_twice, decisions_ledger, lane_lock, preflight_gate, handoff_bundle, unknown_not_zero, gpu_hum, standup_digest, lessons_to_gate
+- [features/README.md](features/README.md): never_twice, decisions_ledger, lane_lock, preflight_gate, handoff_bundle, unknown_not_zero, gpu_hum, standup_digest, lessons_to_gate, agent_roster
+- [docs/CASE-STUDY-AGENT-ROUTING.md](docs/CASE-STUDY-AGENT-ROUTING.md): what a launch hook and one source for role files did and did not do, with the held-out test
 - [tools/README.md](tools/README.md): twelve CLI tools with exit-code contracts: sha_verify, closure_merge, rubric_panel, retro_gate, lesson_lint, post_lint, repo_check, repo_manifest, commit_email_check, verify_handoff, vram_calc, token_estimate
 
 ## Local-model guides

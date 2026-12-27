@@ -23,7 +23,8 @@
 - Added: `docs/REFUSALS.md`, what each guard refuses. `tests/test_refusals.py` runs every row through the real command.
 - Added: a receipt of which skills Claude Code lists: 12 of 12 when they are copied to `.claude/skills/` or given with `--plugin-dir`, 0 of 12 when the clone is only opened. A test checks the structure of each `SKILL.md` in a clean clone.
 - Fixed (found by that test): the description of the skill `post-preflight` had a colon without quotes, which a strict YAML reader refuses. Claude Code had read it anyway.
-- Tests: 319 (was 273).
+- Added: `features/agent_roster`, a Claude Code hook that suggests a specialist for a generic agent launch, one source for role files (install, drift check, rollback), a scorecard and a held-out test of the suggestions; and `docs/CASE-STUDY-AGENT-ROUTING.md`, with what did not work.
+- Tests: 354 (was 273).
 
 ## Unreleased - 2026-12-22
 - Fixed: `lesson_lint` and `repo_check` printed PASS and exited 0 for a path that does not exist, or when there was nothing to scan. Both now exit 2.

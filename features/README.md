@@ -15,5 +15,6 @@ Run everything: `python -m unittest discover -s tests` from the repo root (`test
 | [gpu_hum](gpu_hum/) | Polls `nvidia-smi` (or replays a CSV fixture) and flags GPUs idle for N consecutive samples; unreadable counts as unknown. |
 | [standup_digest](standup_digest/) | Renders a daily digest (landed, stuck, needs the owner) from JSON status rows, with STALE-after-N-hours logic. |
 | [lessons_to_gate](lessons_to_gate/) | Turns a written lesson into an executable lint, with a coverage report of lessons that are still prose only (ADR 0002). |
+| [agent_roster](agent_roster/) | Suggests the best specialist when a generic agent is launched, keeps one source for role files with drift check and rollback, and measures how often the suggestion is right ([case study](../docs/CASE-STUDY-AGENT-ROUTING.md)). |
 
 Honest limits: these are reference implementations with unit tests, not hardened products. They are single-machine, file-based and unaudited for adversarial use. The test count says the code does what its tests say, nothing about your environment.

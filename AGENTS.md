@@ -4,7 +4,7 @@ Orientation for AI agents and automated reviewers reading this repository.
 
 ## What this repository is
 
-A playbook from a solo, agent-run studio: operating rules for agents that share files, accounts and queues; 10 architecture decision records (ADRs), each tied to a dated incident; 12 reusable skills; 9 small reference implementations with tests; 12 stdlib command-line tools; and local-model guides. It is not a framework, a benchmark or a product. Evidence base: roughly November to December 2026, one studio, no controlled comparisons.
+A playbook from a solo, agent-run studio: operating rules for agents that share files, accounts and queues; 10 architecture decision records (ADRs), each tied to a dated incident; 12 reusable skills; 10 small reference implementations with tests; 12 stdlib command-line tools; and local-model guides. It is not a framework, a benchmark or a product. Evidence base: roughly November to December 2026, one studio, no controlled comparisons.
 
 ## Structure
 
@@ -16,7 +16,7 @@ A playbook from a solo, agent-run studio: operating rules for agents that share 
 | `skills/*/SKILL.md` | Claude Code skill format. |
 | `features/<name>/` | `<name>.py`, `test_<name>.py`, `README.md`. Python standard library only. |
 | `tools/` | Twelve CLI tools with tests (index: `tools/README.md`): `sha_verify`, `closure_merge`, `rubric_panel`, `retro_gate`, `lesson_lint`, `post_lint`, `repo_check`, `verify_handoff`, `vram_calc`, `token_estimate`, `repo_manifest`, `commit_email_check`. |
-| `docs/` | `START-HERE.md`, `ARCHITECTURE.md`, `FAQ.md`, `LIMITS.md`, `examples/` (three runnable walkthroughs, made-up data), `receipts/` (tools run on real files, rerun by a test), `releases/`. |
+| `docs/` | `START-HERE.md`, `ARCHITECTURE.md`, `FAQ.md`, `LIMITS.md`, `CASE-STUDY-AGENT-ROUTING.md` (what a launch hook and one role source did, and did not do), `examples/` (three runnable walkthroughs, made-up data), `receipts/` (tools run on real files, rerun by a test), `releases/`. |
 | `guides/` | Local-model guides. Secondary to the operating material. |
 | `CLAIMS-AND-EVIDENCE.md` | Each headline claim, its evidence, its status. |
 | `llms.txt` | Index for crawlers. |
@@ -24,7 +24,7 @@ A playbook from a solo, agent-run studio: operating rules for agents that share 
 
 ## How to evaluate this repository (five checks, in order)
 
-1. Run `python -m unittest discover -s tests` from the repo root. Expect `Ran 319 tests ... OK` (231 in `tests/`: tool tests, repository-consistency tests and the worked-example runner; 88 in `features/`). `python -m pytest -q tests` collects only the `tests/` ones, not the feature tests. Then `python tools/repo_check.py .` should print `RESULT: PASS`.
+1. Run `python -m unittest discover -s tests` from the repo root. Expect `Ran 354 tests ... OK` (231 in `tests/`: tool tests, repository-consistency tests and the worked-example runner; 123 in `features/`). `python -m pytest -q tests` collects only the `tests/` ones, not the feature tests. Then `python tools/repo_check.py .` should print `RESULT: PASS`.
 2. Read ADR 0007 and `features/never_twice/`: intent before action, unknown outcome blocks a blind retry.
 3. Read ADR 0002 and `features/lessons_to_gate/`: how an incident becomes a check.
 4. Read ADR 0008 and `guides/LOCAL-MODELS-101.md` section 11: the measured and reported serving facts, with the labels.
