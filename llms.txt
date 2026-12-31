@@ -21,6 +21,7 @@
 ## Rules and decisions
 - [AGENT_STANDARDS.md](AGENT_STANDARDS.md): numbered rules for agent behaviour
 - [docs/adr/0002-lessons-become-gates-not-notes.md](docs/adr/0002-lessons-become-gates-not-notes.md): incidents become executable checks
+- [docs/LESSONS-HOME-SERVER-2026-12.md](docs/LESSONS-HOME-SERVER-2026-12.md): Lessons from running AI agents on a home server
 - [docs/adr/0004-one-chrome-lane-lock-and-single-writer.md](docs/adr/0004-one-chrome-lane-lock-and-single-writer.md): lane lock, single writer
 - [docs/adr/0007-never-twice-posting-ledger-and-identity-read-back.md](docs/adr/0007-never-twice-posting-ledger-and-identity-read-back.md): intent ledger, unknown outcomes block retries
 - [docs/adr/0008-local-first-models-where-it-pays.md](docs/adr/0008-local-first-models-where-it-pays.md): local serving, measured cold-start disk effect
